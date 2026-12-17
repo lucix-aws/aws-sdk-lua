@@ -677,9 +677,24 @@ local record M
         "CONFIGURATION_SET_NAME_CONTAINS"
     end
 
+    -- An object that contains the contact list, and optionally the topic, that Amazon SES applies
+    -- to emails that you send using a configuration set. It has the same members as the
+    -- ListManagementOptions of a send request.
+    record ConfigurationSetListManagementOptions
+        -- The name of the contact list.
+        ContactListName: string
+        -- The name of the topic.
+        TopicName: string
+    end
+
     -- If there is already an ongoing account details update under review.
     record ConflictException
         message: string
+    end
+
+    enum DefaultContactSubscriptionStatus
+        "INHERIT"
+        "OPT_OUT"
     end
 
     enum SubscriptionStatus
@@ -700,15 +715,233 @@ local record M
     record Contact
         -- The contact's email address.
         EmailAddress: string
-        -- The contact's preference for being opted-in to or opted-out of a topic.
+        -- The contact's preference for being opted-in to or opted-out of a topic. This list
+        -- doesn't include topics whose SubscriptionManagement is
+        -- DISABLED.
         TopicPreferences: {TopicPreference}
-        -- The default topic preferences applied to the contact.
+        -- The default topic preferences applied to the contact. This list doesn't include
+        -- topics whose SubscriptionManagement is DISABLED.
         TopicDefaultPreferences: {TopicPreference}
         -- A boolean value status noting if the contact is unsubscribed from all contact list
         -- topics.
         UnsubscribeAll: boolean
+        -- The attribute data attached to the contact. In a ListContacts response,
+        -- this value contains only the attributes that the request names in
+        -- AttributesToGet. Without AttributesToGet,
+        -- ListContacts doesn't return attribute data, even if the request contains
+        -- an AttributeFilter.
+        AttributesData: string
         -- A timestamp noting the last time the contact's information was updated.
         LastUpdatedTimestamp: number
+        -- The time at or after which Amazon SES deletes the contact, unless the contact opts in to a
+        -- topic or you set DefaultSubscriptionStatus to INHERIT.
+        -- ListContacts can omit this value, so a missing value doesn't mean that
+        -- Amazon SES keeps the contact. To check, call GetContact.
+        ContactExpiryTime: number
+        -- The default subscription status of the contact. ListContacts can omit
+        -- this value. A missing value means that the value isn't known. It doesn't mean
+        -- INHERIT.
+        DefaultSubscriptionStatus: string
+    end
+
+    enum ContactAttributeBooleanOperator
+        "IS_TRUE"
+        "IS_FALSE"
+    end
+
+    -- An expression that tests the value of a boolean attribute.
+    record ContactAttributeBooleanExpression
+        -- The name of the attribute.
+        AttributeName: string
+        -- The operator to apply. IS_TRUE matches contacts whose attribute is true.
+        -- IS_FALSE matches contacts that have the attribute and whose attribute is
+        -- false.
+        Operator: string
+    end
+
+    enum ContactAttributeDateOperator
+        "BEFORE"
+        "AFTER"
+    end
+
+    -- An expression that compares a date attribute with a timestamp.
+    record ContactAttributeDateExpression
+        -- The name of the attribute.
+        AttributeName: string
+        -- The operator to apply. BEFORE matches contacts whose attribute is before
+        -- Value. AFTER matches contacts whose attribute is after
+        -- Value.
+        Operator: string
+        -- The timestamp to compare the attribute with.
+        Value: number
+    end
+
+    enum ContactAttributeExistenceOperator
+        "EXISTS"
+        "NOT_EXISTS"
+    end
+
+    -- An expression that tests whether a contact has an attribute.
+    record ContactAttributeExistenceExpression
+        -- The name of the attribute.
+        AttributeName: string
+        -- The operator to apply. EXISTS matches contacts that have the attribute.
+        -- NOT_EXISTS matches contacts that don't have the attribute.
+        Operator: string
+    end
+
+    enum ContactAttributeNumberOperator
+        "EQUALS"
+        "NOT_EQUALS"
+        "GREATER_THAN"
+        "GREATER_THAN_OR_EQUAL"
+        "LESS_THAN"
+        "LESS_THAN_OR_EQUAL"
+    end
+
+    -- An expression that compares a number attribute with one or more values.
+    -- For the EQUALS and NOT_EQUALS operators, specify
+    -- Values and not Value. For the other operators, specify
+    -- Value and not Values. Amazon SES API v2 rejects any other combination
+    -- with a BadRequestException.
+    record ContactAttributeNumberExpression
+        -- The name of the attribute.
+        AttributeName: string
+        -- The operator to apply. The following are the possible values:
+        -- EQUALS – The attribute equals at least one of the
+        -- Values.
+        -- NOT_EQUALS – The contact has the attribute, and the
+        -- attribute equals none of the Values.
+        -- GREATER_THAN, GREATER_THAN_OR_EQUAL,
+        -- LESS_THAN, and LESS_THAN_OR_EQUAL – The
+        -- attribute is greater than, greater than or equal to, less than, or less than or
+        -- equal to Value, respectively.
+        Operator: string
+        -- The values to compare the attribute with, for the EQUALS and
+        -- NOT_EQUALS operators. You can specify from 1 to 10 values.
+        Values: {number}
+        -- The value to compare the attribute with, for the GREATER_THAN,
+        -- GREATER_THAN_OR_EQUAL, LESS_THAN, and
+        -- LESS_THAN_OR_EQUAL operators.
+        Value: number
+    end
+
+    enum ContactAttributeStringOperator
+        "EQUALS"
+        "NOT_EQUALS"
+        "CONTAINS"
+        "NOT_CONTAINS"
+    end
+
+    -- An expression that compares a string attribute with one or more values.
+    record ContactAttributeStringExpression
+        -- The name of the attribute.
+        AttributeName: string
+        -- The operator to apply. The following are the possible values:
+        -- EQUALS – The attribute equals at least one of the
+        -- values.
+        -- NOT_EQUALS – The contact has the attribute, and the
+        -- attribute equals none of the values.
+        -- CONTAINS – The attribute contains at least one of the
+        -- values. Each value must have at least 3 characters, or Amazon SES API v2 rejects the
+        -- request with a BadRequestException.
+        -- NOT_CONTAINS – The contact has the attribute, and the
+        -- attribute contains none of the values.
+        Operator: string
+        -- The values to compare the attribute with. You can specify from 1 to 10 values, and
+        -- each value can have from 1 to 256 characters.
+        Values: {string}
+    end
+
+    -- An expression on one contact attribute. This is a union type, so you specify exactly
+    -- one of its members.
+    -- Every Operator value except NOT_EXISTS matches only
+    -- contacts that have the attribute. This includes NOT_EQUALS,
+    -- NOT_CONTAINS, and IS_FALSE. To also match contacts that don't
+    -- have the attribute, add an ExistenceExpression whose Operator
+    -- is NOT_EXISTS to the same filter group, and set the
+    -- LogicalOperator of the filter group to OR.
+    -- Amazon SES API v2 rejects the request with a BadRequestException, and returns no
+    -- contacts, if an expression names one of the following attributes:
+    -- An attribute that isn't in the contact attributes schema of the contact list.
+    -- If the contact list has no schema, this applies to every attribute.
+    -- An attribute whose status is PENDING.
+    -- An attribute whose type in the schema doesn't match the type of the
+    -- expression. An ExistenceExpression accepts an attribute of any
+    -- type.
+    -- An attribute name that starts with ses: is an Amazon SES attribute, and the
+    -- preceding schema rules don't apply to it. The name must be a supported Amazon SES attribute,
+    -- the expression must match the type of that attribute unless it is an
+    -- ExistenceExpression, and the attribute must support the
+    -- Operator value. Otherwise, Amazon SES API v2 rejects the request with a
+    -- BadRequestException.
+    record ContactAttributeExpression
+        -- An expression on an attribute of type STRING.
+        StringExpression: ContactAttributeStringExpression
+        -- An expression on an attribute of type NUMBER.
+        NumberExpression: ContactAttributeNumberExpression
+        -- An expression on an attribute of type BOOLEAN.
+        BooleanExpression: ContactAttributeBooleanExpression
+        -- An expression on an attribute of type DATE.
+        DateExpression: ContactAttributeDateExpression
+        -- An expression that tests whether a contact has an attribute, for an attribute of any
+        -- type.
+        ExistenceExpression: ContactAttributeExistenceExpression
+    end
+
+    enum ContactAttributeLogicalOperator
+        "AND"
+        "OR"
+    end
+
+    -- A group of expressions on contact attributes.
+    record ContactAttributeFilterGroup
+        -- The operator that combines the expressions of the filter group. If the value is
+        -- AND, a contact must match every expression. If the value is
+        -- OR, a contact must match at least one expression.
+        LogicalOperator: string
+        -- The expressions of the filter group. You can specify from 1 to 30 expressions. The
+        -- filter can have at most 30 expressions across all of its filter groups.
+        Expressions: {ContactAttributeExpression}
+    end
+
+    -- A filter that selects contacts by the values of their contact attributes. The filter
+    -- contains from 1 to 5 filter groups, and each filter group contains from 1 to 30
+    -- expressions. If the filter contains more than 30 expressions in total across all of its
+    -- filter groups, or more than 30 CONTAINS values in total, Amazon SES API v2 rejects
+    -- the request with a BadRequestException.
+    record ContactAttributeFilter
+        -- The operator that combines the filter groups. If the value is AND, a
+        -- contact must match every filter group. If the value is OR, a contact must
+        -- match at least one filter group.
+        LogicalOperator: string
+        -- The filter groups of the filter. You can specify from 1 to 5 filter groups.
+        FilterGroups: {ContactAttributeFilterGroup}
+    end
+
+    enum ContactAttributeType
+        "STRING"
+        "NUMBER"
+        "BOOLEAN"
+        "DATE"
+    end
+
+    enum ContactAttributesSchemaStatus
+        "PENDING"
+        "ACTIVE"
+    end
+
+    -- The details of an attribute in the contact attributes schema of a contact list.
+    record ContactAttributesSchemaDetail
+        -- The type of the attribute: STRING, NUMBER,
+        -- BOOLEAN, or DATE.
+        Type: string
+        -- The status of the attribute. The following are the possible values:
+        -- PENDING – Amazon SES API v2 is indexing the existing contacts of the
+        -- contact list for this attribute. You can't filter contacts by the attribute
+        -- yet.
+        -- ACTIVE – You can filter contacts by the attribute.
+        Status: string
     end
 
     -- A list that contains contacts that have subscribed to a particular topic or
@@ -725,6 +958,33 @@ local record M
         "PUT"
     end
 
+    enum EmailAddressValidationConfidenceVerdictThreshold
+        "MEDIUM"
+        "HIGH"
+        "MANAGED"
+    end
+
+    -- An object that defines the email address validation options for a contact list import
+    -- job.
+    -- When validation is enabled, Amazon SES doesn't import a contact whose email address is on
+    -- the account-level suppression list, or whose email address validation confidence is below
+    -- ConfidenceVerdictThreshold. Each contact that isn't imported is counted in
+    -- FailedRecordsCount and listed, with the reason, in the failed records file
+    -- of the import job.
+    -- To create an import job with validation enabled, you need permission for
+    -- ses:GetEmailAddressInsights and ses:GetSuppressedDestination,
+    -- in addition to ses:CreateImportJob.
+    record EmailAddressValidation
+        -- Specifies whether Amazon SES validates the email addresses of the import job. If the value
+        -- is ENABLED, Amazon SES validates each email address before it imports the
+        -- contact. If the value is DISABLED, Amazon SES imports the contacts without
+        -- validation and ignores ConfidenceVerdictThreshold.
+        Status: string
+        -- The lowest email address validation confidence for which Amazon SES imports a contact.
+        -- If you don't specify a value, Amazon SES uses MANAGED.
+        ConfidenceVerdictThreshold: string
+    end
+
     -- An object that contains details about the action of a contact list.
     record ContactListDestination
         -- The name of the contact list.
@@ -735,6 +995,38 @@ local record M
         -- will override it with the new value.
         -- DELETE: remove the addresses from the contact list.
         ContactListImportAction: string
+        -- The email address validation options for the import job. Use these options to import
+        -- only the contacts whose email addresses meet a confidence threshold. You can specify
+        -- these options only when ContactListImportAction is PUT.
+        -- Otherwise, Amazon SES API v2 rejects the request with a BadRequestException.
+        EmailAddressValidation: EmailAddressValidation
+    end
+
+    -- Specifies that Amazon SES applies no contact list or topic to emails that you send using a
+    -- configuration set.
+    record NoContactListOptions
+    end
+
+    -- Specifies the contact list, and optionally the topic, that Amazon SES applies to emails
+    -- that you send using a configuration set. This is a union type, so you specify exactly
+    -- one of its members.
+    -- For each email that you send, the SubscriptionManagement setting of the
+    -- topic determines whether Amazon SES manages subscriptions for the email.
+    -- While a configuration set uses a contact list, a DeleteContactList
+    -- request for that list fails with a BadRequestException. While a
+    -- configuration set uses a topic, an UpdateContactList request that removes
+    -- that topic fails with a BadRequestException. To release the list, set each
+    -- configuration set that uses it to NoContactListOptions, or delete the
+    -- configuration set. To release the topic, set each configuration set that uses it to
+    -- NoContactListOptions or to a different topic, or delete the configuration
+    -- set.
+    record ContactListOptions
+        -- Specifies that Amazon SES applies no contact list or topic to emails that you send using
+        -- the configuration set.
+        NoContactListOptions: NoContactListOptions
+        -- The contact list, and optionally the topic, to apply to emails that you send using the
+        -- configuration set.
+        ListManagementOptions: ConfigurationSetListManagementOptions
     end
 
     enum SharedPoolDeliveryMode
@@ -748,7 +1040,9 @@ local record M
         "OPTIONAL"
     end
 
-    -- Used to associate a configuration set with a dedicated IP pool.
+    -- The delivery options that apply to email that you send with a configuration set.
+    -- They include the dedicated IP pool, the TLS policy, the maximum delivery time, and the
+    -- shared pool delivery mode.
     record DeliveryOptions
         -- Specifies whether messages that use the configuration set are required to use
         -- Transport Layer Security (TLS). If the value is REQUIRE, messages are only
@@ -1081,6 +1375,16 @@ local record M
         -- The message security options to apply to the configuration set, such as the signing
         -- scheme used for messages that you send with the configuration set.
         MessageSecurityOptions: MessageSecurityOptions
+        -- An object that contains the contact list, and optionally the topic, that Amazon SES applies
+        -- to emails that you send using the configuration set.
+        -- If the contact list or the topic that you specify doesn't exist, the request fails
+        -- with a NotFoundException.
+        -- When you specify a contact list, Amazon SES API v2 authorizes the request against both the
+        -- configuration set and the contact list. Your IAM policy must allow
+        -- ses:CreateConfigurationSet on the contact list's ARN as well as on the
+        -- configuration set's ARN. Otherwise, the request fails with an
+        -- AccessDeniedException.
+        ContactListOptions: ContactListOptions
     end
 
     -- An HTTP 200 response if the request succeeds, or an error message if the request
@@ -1199,8 +1503,26 @@ local record M
         -- A boolean value status noting if the contact is unsubscribed from all contact list
         -- topics.
         UnsubscribeAll: boolean
-        -- The attribute data attached to a contact.
+        -- The attribute data attached to a contact. The value can have a maximum of 1,000
+        -- characters.
+        -- If the contact list has a non-empty contact attributes schema, Amazon SES API v2 rejects the
+        -- request with a BadRequestException and doesn't create the contact in any of
+        -- the following cases:
+        -- The attribute data isn't a single JSON object. Amazon SES API v2 rejects duplicate
+        -- keys.
+        -- The attribute data has a key, at any nesting level, that isn't in the
+        -- schema.
+        -- A schema attribute's value isn't of its declared type. Attribute values can't be
+        -- arrays. To store several values, use separate attributes.
+        -- A nested schema attribute is sent as one dotted key, such as
+        -- {"address.city": "Seattle"} instead of
+        -- {"address": {"city": "Seattle"}}.
+        -- Schema attributes are optional, and a null value counts as an absent
+        -- attribute.
         AttributesData: string
+        -- The default subscription status of the contact. If you don't specify a value, the
+        -- contact uses INHERIT.
+        DefaultSubscriptionStatus: string
     end
 
     record CreateContactOutput
@@ -1218,6 +1540,19 @@ local record M
         -- The default subscription status to be applied to a contact if the contact has not
         -- noted their preference for subscribing to a topic.
         DefaultSubscriptionStatus: string
+        -- Specifies whether Amazon SES manages subscriptions for the topic. If the value is
+        -- DISABLED, Amazon SES doesn't add an unsubscribe link or unsubscribe headers for
+        -- the topic to your emails, and doesn't check subscriptions to the topic before it sends.
+        -- If you don't specify a value, the topic uses ENABLED.
+        -- You set this value when you create the topic. An UpdateContactList
+        -- request that specifies a different value for an existing topic fails. If you don't
+        -- specify a value, or you specify the stored value, the stored value doesn't
+        -- change.
+        -- A topic whose value is DISABLED isn't in
+        -- TopicDefaultPreferences, and isn't in the TopicPreferences of a
+        -- GetContact or ListContacts response, even when the contact has
+        -- an explicit preference for it. Amazon SES still stores that preference.
+        SubscriptionManagement: string
     end
 
     record CreateContactListInput
@@ -1230,6 +1565,27 @@ local record M
         Description: string
         -- The tags associated with a contact list.
         Tags: {Tag}
+        -- The contact attributes schema of the contact list. The schema maps each attribute name
+        -- to its type. If you don't specify a schema, or you specify an empty map, the contact
+        -- list has no schema. Each attribute that you declare is ACTIVE as soon as
+        -- the contact list is created.
+        -- The schema can have a maximum of 20 attributes. An attribute name can have from 1 to
+        -- 64 characters. It can't contain spaces or other separator characters, control or format
+        -- characters, private-use or unassigned characters, or a dollar sign ($). It can't start
+        -- with ses:. An attribute can't be named *, because
+        -- ListContacts reserves that name in AttributesToGet. Each
+        -- type must be STRING,
+        -- NUMBER, BOOLEAN, or DATE. Amazon SES API v2 rejects a
+        -- schema that doesn't meet these requirements with a
+        -- BadRequestException.
+        -- In an attribute name, a period (.) separates nesting levels. For example,
+        -- address.city names the city value inside address,
+        -- written as {"address": {"city": ...}}. A name can have at most 5 levels, a
+        -- level can't be empty or contain [, ], or \, and a
+        -- level can't have whitespace at its start or end. In a schema, a name can't also be the
+        -- parent of another name, such as address together with
+        -- address.city.
+        AttributesSchema: {string : string}
     end
 
     record CreateContactListOutput
@@ -1397,6 +1753,165 @@ local record M
     -- The message can't be sent because the account's ability to send email is currently
     -- paused.
     record SendingPausedException
+        message: string
+    end
+
+    -- Requests a BIMI record for the identity, that Amazon SES recommends at
+    -- default._bimi below the domain identity.
+    record DnsSetupBimi
+        -- The HTTPS URL of the brand logo to reference in the BIMI record. This value is
+        -- required when you request a BIMI record.
+        LogoUrl: string
+        -- The HTTPS URL of the Verified Mark Certificate (VMC) to reference in the BIMI record.
+        -- This value is optional.
+        CertificateUrl: string
+    end
+
+    -- Requests the Easy DKIM CNAME records for the identity. To request these records,
+    -- include this empty structure in the request.
+    record DnsSetupDkim
+    end
+
+    -- Requests a DMARC record for the identity. To request this record, include this empty
+    -- structure in the request.
+    record DnsSetupDmarc
+    end
+
+    -- Requests the MX and SPF records for the identity's custom MAIL FROM domain. To request
+    -- these records, include this empty structure in the request.
+    record DnsSetupMailFrom
+    end
+
+    -- Requests the open and click tracking CNAME record for the identity. Amazon SES recommends
+    -- this record at SubdomainPrefix below the domain identity.
+    record DnsSetupTracking
+        -- The subdomain where the open and click tracking record is published, below the domain
+        -- identity.
+        SubdomainPrefix: string
+    end
+
+    -- A request to create a DNS setup URL for a domain identity. Supply one block for
+    -- each Domain Name System (DNS) record set that you want to request. You must supply at
+    -- least one of Dkim, MailFrom, Dmarc,
+    -- Tracking, or Bimi. If you don't, the request returns a
+    -- BadRequestException. Every record uses a name at or below the domain
+    -- identity.
+    record CreateDnsSetupUrlInput
+        -- The domain identity that the DNS records apply to. This must be a domain identity in
+        -- your account.
+        EmailIdentity: string
+        -- Include this block to request the Easy DKIM CNAME records for the identity.
+        Dkim: DnsSetupDkim
+        -- Include this block to request the MX and Sender Policy Framework (SPF) records for the
+        -- identity's custom MAIL FROM domain.
+        MailFrom: DnsSetupMailFrom
+        -- Include this block to request a Domain-based Message Authentication, Reporting, and
+        -- Conformance (DMARC) record for the identity. Amazon SES leaves this record out when
+        -- a DMARC record already exists at the identity, or at a parent domain whose DMARC policy
+        -- a receiver would apply.
+        Dmarc: DnsSetupDmarc
+        -- Include this block to request the open and click tracking CNAME record for the
+        -- identity, at the subdomain that you specify.
+        Tracking: DnsSetupTracking
+        -- Include this block to request a Brand Indicators for Message Identification (BIMI)
+        -- record for the identity, at default._bimi below the domain identity. Amazon SES
+        -- leaves this record out when a BIMI record already exists there, or is inherited from the
+        -- identity's organizational domain.
+        Bimi: DnsSetupBimi
+    end
+
+    enum DnsSetupRecordsOutcome
+        "INCLUDED"
+        "SKIPPED"
+    end
+
+    enum DnsSetupSkipReason
+        "EXISTING_RECORD"
+        "CONFLICT"
+        "NOT_CONFIGURED"
+        "EXTERNAL_KEY"
+    end
+
+    -- The outcome for a single requested record set. The Reason field is
+    -- present only when Outcome is SKIPPED.
+    record DnsSetupRecordsResult
+        -- Specifies whether the records for this set are included in the URL.
+        Outcome: string
+        -- The reason the record set was skipped. This field is present only when
+        -- Outcome is SKIPPED.
+        Reason: string
+    end
+
+    -- The outcome for each requested record set. There is one entry for each block supplied
+    -- in the request.
+    record DnsSetupRecords
+        -- The outcome for the Easy DKIM record set. This entry is present only when you request
+        -- DKIM. The value can be one of the following:
+        -- INCLUDED – The identity uses Easy DKIM.
+        -- SKIPPED with the reason EXTERNAL_KEY –
+        -- The identity doesn't use Easy DKIM for signing.
+        -- SKIPPED with the reason NOT_CONFIGURED
+        -- – The identity has no DKIM configured.
+        Dkim: DnsSetupRecordsResult
+        -- The outcome for the custom MAIL FROM record set. This entry is present only when you
+        -- request MAIL FROM. The value can be one of the following:
+        -- INCLUDED – The identity has a custom MAIL FROM domain
+        -- below the identity.
+        -- SKIPPED with the reason NOT_CONFIGURED
+        -- – The identity has no custom MAIL FROM domain.
+        -- SKIPPED with the reason CONFLICT – The
+        -- custom MAIL FROM domain isn't below the identity.
+        MailFrom: DnsSetupRecordsResult
+        -- The outcome for the DMARC record set. This entry is present only when you request
+        -- DMARC. The value can be one of the following:
+        -- INCLUDED – No DMARC record exists at the identity, or
+        -- at a parent domain whose DMARC policy a receiver would apply.
+        -- SKIPPED with the reason EXISTING_RECORD
+        -- – A DMARC record already exists there.
+        -- SKIPPED with the reason CONFLICT –
+        -- Amazon SES can't resolve the DNS name.
+        Dmarc: DnsSetupRecordsResult
+        -- The outcome for the open and click tracking record set. This entry is present only
+        -- when you request tracking. The value can be one of the following:
+        -- INCLUDED – The tracking subdomain holds no
+        -- record.
+        -- SKIPPED with the reason EXISTING_RECORD
+        -- – The tracking subdomain already holds a record.
+        -- SKIPPED with the reason CONFLICT – The
+        -- tracking subdomain is the same as the custom MAIL FROM domain, or Amazon SES can't
+        -- resolve the DNS name.
+        Tracking: DnsSetupRecordsResult
+        -- The outcome for the BIMI record set. This entry is present only when you request BIMI.
+        -- The value can be one of the following:
+        -- INCLUDED – No BIMI record exists at
+        -- default._bimi below the identity or inherited from its organizational
+        -- domain.
+        -- SKIPPED with the reason EXISTING_RECORD
+        -- – A BIMI record already exists there.
+        -- SKIPPED with the reason CONFLICT –
+        -- Amazon SES can't resolve the DNS name.
+        Bimi: DnsSetupRecordsResult
+    end
+
+    -- The result of a CreateDnsSetupUrl request. The SetupRecords
+    -- field reports the outcome for each requested record set. The SetupUrl field
+    -- is present only when at least one record set is INCLUDED.
+    record CreateDnsSetupUrlOutput
+        -- The setup URL to open at the DNS provider to approve the record updates.
+        -- This field is present only when at least one requested record set is
+        -- INCLUDED.
+        SetupUrl: string
+        -- The outcome for each requested record set. There is one entry for each block that you
+        -- supplied in the request.
+        SetupRecords: DnsSetupRecords
+        -- This field contains the name of the DNS provider that Amazon SES identified for the domain.
+        DnsProvider: string
+    end
+
+    -- The DNS provider of the domain doesn't support automatic setup. This can happen because
+    -- Amazon SES couldn't identify a provider that offers automatic setup for the domain, or the
+    -- provider it found isn't one Amazon SES supports.
+    record DnsSetupNotSupportedException
         message: string
     end
 
@@ -2613,6 +3128,11 @@ local record M
         ValidationAttributes: SuppressionValidationAttributes
     end
 
+    enum RecommendationActionMode
+        "MANUAL"
+        "AUTO"
+    end
+
     -- An object containing additional settings for your VDM configuration as applicable to
     -- the Guardian.
     record GuardianAttributes
@@ -2623,6 +3143,11 @@ local record M
         -- DISABLED – Amazon SES disables optimized shared delivery for
         -- your account.
         OptimizedSharedDelivery: string
+        -- Eligible accounts can set the action mode for recommendations.
+        -- MANUAL – Every change waits for you to accept it.
+        -- AUTO – Amazon SES applies eligible changes itself.
+        -- The default for eligible accounts is MANUAL.
+        ActionMode: string
     end
 
     -- The VDM attributes that apply to your Amazon SES account.
@@ -2740,6 +3265,9 @@ local record M
         -- The message security options that are applied to the configuration set, such as the
         -- signing scheme used for messages that you send with the configuration set.
         MessageSecurityOptions: MessageSecurityOptions
+        -- An object that contains the contact list, and optionally the topic, that Amazon SES applies
+        -- to emails that you send using the configuration set.
+        ContactListOptions: ContactListOptions
     end
 
     -- A request to obtain information about the event destinations for a configuration
@@ -2768,9 +3296,12 @@ local record M
         ContactListName: string
         -- The contact's email address.
         EmailAddress: string
-        -- The contact's preference for being opted-in to or opted-out of a topic.>
+        -- The contact's preference for being opted-in to or opted-out of a topic. This list
+        -- doesn't include topics whose SubscriptionManagement is
+        -- DISABLED.
         TopicPreferences: {TopicPreference}
-        -- The default topic preferences applied to the contact.
+        -- The default topic preferences applied to the contact. This list doesn't include
+        -- topics whose SubscriptionManagement is DISABLED.
         TopicDefaultPreferences: {TopicPreference}
         -- A boolean value status noting if the contact is unsubscribed from all contact list
         -- topics.
@@ -2781,6 +3312,12 @@ local record M
         CreatedTimestamp: number
         -- A timestamp noting the last time the contact's information was updated.
         LastUpdatedTimestamp: number
+        -- The time at or after which Amazon SES deletes the contact, unless the contact opts in to a
+        -- topic or you set DefaultSubscriptionStatus to INHERIT. If this
+        -- value is absent, Amazon SES doesn't delete the contact.
+        ContactExpiryTime: number
+        -- The default subscription status of the contact.
+        DefaultSubscriptionStatus: string
     end
 
     record GetContactListInput
@@ -2802,6 +3339,9 @@ local record M
         LastUpdatedTimestamp: number
         -- The tags associated with a contact list.
         Tags: {Tag}
+        -- The contact attributes schema of the contact list. The map contains the type and the
+        -- status of each attribute, keyed by attribute name.
+        AttributesSchemaDetails: {string : ContactAttributesSchemaDetail}
     end
 
     -- Represents a request to retrieve an existing custom verification email
@@ -3268,6 +3808,81 @@ local record M
         Statistics: ExportStatistics
     end
 
+    -- A request to retrieve the health of your account in the current Amazon Web Services Region.
+    record GetHealthInput
+    end
+
+    enum HealthStatus
+        "HEALTHY"
+        "INFO"
+        "WARNING"
+        "INSUFFICIENT_DATA"
+        "DISABLED"
+    end
+
+    -- One problem that lowers a vital.
+    record HealthIssue
+        -- The problem, in one line.
+        Title: string
+        -- The number of points this issue deducts from the vital's score.
+        Points: number
+        -- Up to 100 IDs of the recommendations that address this problem, one for each affected resource.
+        -- ListRecommendations with the VITAL and STATUS filters returns
+        -- all matching recommendations for the vital, including recommendations for other issues.
+        RecommendationIds: {string}
+    end
+
+    enum HealthStatusReason
+        "PENDING"
+        "STALE"
+        "NOT_APPLICABLE"
+        "PROBATION"
+        "SHUTDOWN"
+    end
+
+    enum HealthVitalName
+        "READINESS"
+        "DELIVERY"
+        "ENGAGEMENT"
+    end
+
+    -- An assessment of one aspect of email deliverability. READINESS covers your sending
+    -- setup, DELIVERY covers whether messages reach recipients' mail servers, and
+    -- ENGAGEMENT covers how recipients respond to your messages.
+    record HealthVital
+        -- The name of the vital: READINESS, DELIVERY, or
+        -- ENGAGEMENT.
+        VitalName: string
+        -- The status of the vital. Amazon SES returns HEALTHY, WARNING, or
+        -- INSUFFICIENT_DATA.
+        Status: string
+        -- When present, explains why the vital has the status INSUFFICIENT_DATA.
+        Reason: string
+        -- The current score for this vital. Absent when Status is
+        -- INSUFFICIENT_DATA.
+        Score: number
+        -- The maximum possible score for this vital. For a scored vital, the difference between
+        -- MaxScore and Score is the total points deducted by its issues.
+        MaxScore: number
+        -- The issues that lower the vital, one entry for each problem.
+        Issues: {HealthIssue}
+    end
+
+    -- The health of your account.
+    record GetHealthOutput
+        -- The health score, out of 100. It is the sum of the vitals' scores, and the vitals'
+        -- MaxScore values add up to 100 when fully scored. Absent when Amazon SES has no account health
+        -- score to report.
+        Score: number
+        -- The account health status. Amazon SES returns HEALTHY, INFO,
+        -- WARNING, or INSUFFICIENT_DATA.
+        Status: string
+        -- The time when Amazon SES last updated the health of the account.
+        LastUpdatedTimestamp: number
+        -- The deliverability categories that make up your account health score.
+        Vitals: {HealthVital}
+    end
+
     -- Represents a request for information about an import job using the import job
     -- ID.
     record GetImportJobInput
@@ -3354,6 +3969,112 @@ local record M
         LastUpdatedTimestamp: number
     end
 
+    -- A request to retrieve a recommendation.
+    record GetRecommendationInput
+        -- The ID of the recommendation to retrieve.
+        RecommendationId: string
+    end
+
+    enum RecommendationActionType
+        "SES_MANAGED"
+        "CUSTOMER_MANAGED"
+    end
+
+    enum RecommendationActionReversibility
+        "REVERSIBLE"
+        "NOT_REVERSIBLE"
+    end
+
+    enum RecommendationActionStatus
+        "PENDING"
+        "IN_PROGRESS"
+        "SUCCESS"
+        "FAILED"
+    end
+
+    -- The change that Amazon SES proposes to fix a recommendation.
+    record RecommendationAction
+        -- A description of the proposed change.
+        Description: string
+        -- Amazon SES returns SES_MANAGED for changes it can make.
+        -- CUSTOMER_MANAGED is reserved.
+        ActionType: string
+        -- The execution status of the action. Amazon SES returns PENDING, IN_PROGRESS,
+        -- or SUCCESS. FAILED is reserved. SUCCESS means the action
+        -- completed. The recommendation becomes FIXED when its success condition is met.
+        -- The recommendation's status reflects its lifecycle, including any decision you record.
+        Status: string
+        -- Whether the change itself is reversible. Undo through UpdateRecommendation is
+        -- unavailable, including for actions marked REVERSIBLE.
+        Reversibility: string
+    end
+
+    enum RecommendationImpact
+        "LOW"
+        "HIGH"
+        "NONE"
+        "MEDIUM"
+        "CRITICAL"
+    end
+
+    enum RecommendationStatus
+        "OPEN"
+        "FIXED"
+        "PENDING_REVIEW"
+        "ACCEPTED"
+        "REJECTED"
+        "MONITORING"
+        "REVERTED"
+    end
+
+    enum RecommendationType
+        "DKIM"
+        "DMARC"
+        "SPF"
+        "BIMI"
+        "COMPLAINT"
+        "BOUNCE"
+        "FEEDBACK_3P"
+        "IP_LISTING"
+    end
+
+    -- Details about a recommendation, including its deliverability category, success condition, and
+    -- proposed action.
+    record RecommendationDetails
+        -- The ID of the recommendation.
+        RecommendationId: string
+        -- A one-line summary of the recommendation.
+        Title: string
+        -- The optional ARN of the resource affected by the recommendation.
+        ResourceArn: string
+        -- The recommendation type.
+        Type: string
+        -- A description of the problem and how to address it.
+        Description: string
+        -- The status of the recommendation.
+        Status: string
+        -- How much the problem affects your sending: NONE, LOW, MEDIUM,
+        -- HIGH, or CRITICAL.
+        Impact: string
+        -- The aspect of email deliverability that the recommendation concerns: READINESS,
+        -- DELIVERY, or ENGAGEMENT.
+        Vital: string
+        -- The condition that must be met for Amazon SES to mark the recommendation FIXED.
+        SuccessCondition: string
+        -- The time when Amazon SES first found the problem.
+        CreatedTimestamp: number
+        -- The time when the recommendation last changed.
+        LastUpdatedTimestamp: number
+        -- The optional change that Amazon SES proposes to fix the recommendation.
+        Action: RecommendationAction
+    end
+
+    -- The recommendation that you requested.
+    record GetRecommendationOutput
+        -- The details of the requested recommendation.
+        Recommendation: RecommendationDetails
+    end
+
     enum ReputationEntityType
         "RESOURCE"
     end
@@ -3380,11 +4101,6 @@ local record M
         Cause: string
         -- The timestamp when this status was last updated.
         LastUpdatedTimestamp: number
-    end
-
-    enum RecommendationImpact
-        "LOW"
-        "HIGH"
     end
 
     -- An object that contains information about a reputation entity, including its
@@ -3654,6 +4370,18 @@ local record M
         FilteredStatus: string
         -- Used for filtering by a specific topic preference.
         TopicFilter: TopicFilter
+        -- The filter that selects contacts by the values of their contact attributes. You
+        -- can't use this filter together with FilteredStatus or
+        -- TopicFilter. If you do, Amazon SES API v2 rejects the request with a
+        -- BadRequestException.
+        -- This filter selects contacts by their attribute values, so the contacts that it
+        -- returns reveal those values. A ListContacts request that contains this
+        -- filter therefore also requires permission for ses:GetContact on the
+        -- contact list, in addition to ses:ListContacts. Without that permission,
+        -- the request fails with an AccessDeniedException.
+        -- This filter doesn't return attribute data. To return attributes, use
+        -- AttributesToGet.
+        AttributeFilter: ContactAttributeFilter
     end
 
     record ListContactsInput
@@ -3672,6 +4400,32 @@ local record M
         -- listed. Use the token provided in the Response to use in the subsequent call to
         -- ListContacts with the same parameters to retrieve the next page of contacts.
         NextToken: string
+        -- The names of the contact attributes to return in the AttributesData of
+        -- each contact. You can specify up to 20 names. You can use this parameter with any
+        -- filter, or with no filter. If you don't specify this parameter, or if you specify an
+        -- empty list, ListContacts doesn't return attribute data.
+        -- To return every attribute in the contact attributes schema of the contact list,
+        -- specify * as the only name in the list. If the list contains
+        -- * and any other name, Amazon SES API v2 rejects the request with a
+        -- BadRequestException.
+        -- If the contact list has a contact attributes schema, each name other than
+        -- * must be an attribute in the schema. Otherwise, Amazon SES API v2 rejects the
+        -- request with a BadRequestException.
+        -- If the contact list has no schema, each name other than * must still be a
+        -- valid attribute path, or Amazon SES API v2 rejects the request with a
+        -- BadRequestException. A period (.) separates nesting levels, so
+        -- address.city names the city value inside address,
+        -- never a key that contains a period. A name can have at most 5 levels, and a level can't
+        -- be empty, contain [, ], or \, or have whitespace
+        -- at its start or end. Amazon SES API v2 returns the value at each listed path, nested the same way
+        -- in AttributesData, and * returns every top-level key of each
+        -- contact. A stored key that itself contains a period can be returned only with
+        -- *.
+        -- A request that specifies one or more names also requires permission for
+        -- ses:GetContact on the contact list, in addition to
+        -- ses:ListContacts. Without that permission, the request fails with an
+        -- AccessDeniedException.
+        AttributesToGet: {string}
     end
 
     record ListContactsOutput
@@ -3992,18 +4746,77 @@ local record M
         NextToken: string
     end
 
+    enum SortOrder
+        "ASCENDING"
+        "DESCENDING"
+    end
+
+    enum RecommendationEventType
+        "EVIDENCE"
+        "ACTION"
+        "OUTCOME"
+    end
+
+    -- A request to list the history of a recommendation.
+    record ListRecommendationEventsInput
+        -- The ID of the recommendation whose history you want to list.
+        RecommendationId: string
+        -- Lists only the events of this type. Without it, the list has every type.
+        Type: string
+        -- The order of the events by Timestamp. The default is DESCENDING, which
+        -- lists the newest event first.
+        SortOrder: string
+        -- A token returned from a previous call to ListRecommendationEvents to indicate the
+        -- position in the list of events.
+        NextToken: string
+        -- The maximum number of events to return in one call. Specify a value between 1 and 100. If the response
+        -- includes a NextToken, use it to continue listing events.
+        PageSize: number
+    end
+
+    -- An event in the history of a recommendation.
+    record RecommendationEvent
+        -- The ID of the event.
+        EventId: string
+        -- The type of the event: EVIDENCE, ACTION, or OUTCOME.
+        Type: string
+        -- The time when the event occurred.
+        Timestamp: number
+        -- A sentence that describes the event.
+        Description: string
+        -- Data about the event that depends on the recommendation type, such as the email addresses or message
+        -- IDs in the evidence. Each name has one or more values.
+        Metadata: {string : {string}}
+    end
+
+    -- A page of events from the history of a recommendation.
+    record ListRecommendationEventsOutput
+        -- The events on this page. An empty page can still include a NextToken.
+        Events: {RecommendationEvent}
+        -- A token that indicates that there are additional events to list. To view additional events, issue
+        -- another request to ListRecommendationEvents, and pass this token in the
+        -- NextToken parameter. A page can contain fewer events than the page size, or none, and still
+        -- include a token. The last page has no token.
+        NextToken: string
+    end
+
     enum ListRecommendationsFilterKey
         "TYPE"
         "IMPACT"
         "STATUS"
         "RESOURCE_ARN"
+        "VITAL"
     end
 
     -- Represents a request to list the existing recommendations for your account.
     record ListRecommendationsInput
-        -- Filters applied when retrieving recommendations. Can eiter be an individual filter, or
-        -- combinations of STATUS and IMPACT or
-        -- STATUS and TYPE
+        -- Use a single filter, or combine STATUS with IMPACT or
+        -- TYPE. See ListRecommendationsFilterKey for the filter keys and their
+        -- values.
+        -- Eligible accounts can combine the listed filter keys and use comma-separated STATUS
+        -- values to match any of the specified statuses. The filter
+        -- {"VITAL":"DELIVERY","STATUS":"OPEN,PENDING_REVIEW"} matches delivery recommendations
+        -- with either status.
         Filter: {string : string}
         -- A token returned from a previous call to ListRecommendations to
         -- indicate the position in the list of recommendations.
@@ -4017,43 +4830,37 @@ local record M
         PageSize: number
     end
 
-    enum RecommendationStatus
-        "OPEN"
-        "FIXED"
-    end
-
-    enum RecommendationType
-        "DKIM"
-        "DMARC"
-        "SPF"
-        "BIMI"
-        "COMPLAINT"
-        "BOUNCE"
-        "FEEDBACK_3P"
-        "IP_LISTING"
-    end
-
     -- A recommendation generated for your account.
+    -- RecommendationId, Title, and Vital are optional fields.
     record Recommendation
-        -- The resource affected by the recommendation,
-        -- with values like arn:aws:ses:us-east-1:123456789012:identity/example.com.
+        -- The optional ARN of the resource affected by the recommendation, for example
+        -- arn:aws:ses:us-east-1:123456789012:identity/example.com.
         ResourceArn: string
         -- The recommendation type, with values like DKIM,
         -- SPF, DMARC, BIMI, or COMPLAINT.
         Type: string
-        -- The recommendation description / disambiguator - e.g. DKIM1 and DKIM2
-        -- are different recommendations about your DKIM setup.
+        -- A description of the problem or a code identifying the specific issue, such as DKIM1
+        -- or DKIM2.
         Description: string
-        -- The recommendation status, with values like
-        -- OPEN or FIXED.
+        -- The status of the recommendation. See RecommendationStatus for possible values.
         Status: string
         -- The first time this issue was encountered and the recommendation was generated.
         CreatedTimestamp: number
         -- The last time the recommendation was updated.
         LastUpdatedTimestamp: number
-        -- The recommendation impact, with values like
-        -- HIGH or LOW.
+        -- How much the recommendation affects your sending. Possible values are NONE,
+        -- LOW, MEDIUM, HIGH, and CRITICAL.
         Impact: string
+        -- The ID of the recommendation, when available. Use an ID returned by Amazon SES to call
+        -- GetRecommendation, UpdateRecommendation, and
+        -- ListRecommendationEvents. GetHealth also returns IDs for recommendations
+        -- associated with a health issue. The recommendation ID is the only identifier these operations accept.
+        RecommendationId: string
+        -- A one-line summary of the recommendation.
+        Title: string
+        -- The aspect of email deliverability that the recommendation concerns: READINESS,
+        -- DELIVERY, or ENGAGEMENT.
+        Vital: string
     end
 
     -- Contains the response to your request to retrieve the list of recommendations for your account.
@@ -4422,9 +5229,9 @@ local record M
     record PutConfigurationSetArchivingOptionsOutput
     end
 
-    -- A request to associate a configuration set with a dedicated IP pool.
+    -- A request to change the delivery options for a configuration set.
     record PutConfigurationSetDeliveryOptionsInput
-        -- The name of the configuration set to associate with a dedicated IP pool.
+        -- The name of the configuration set to change the delivery options for.
         ConfigurationSetName: string
         -- Specifies whether messages that use the configuration set are required to use
         -- Transport Layer Security (TLS). If the value is REQUIRE, messages are only
@@ -4794,6 +5601,12 @@ local record M
     record PutTenantSuppressionAttributesOutput
     end
 
+    enum RecommendationDecision
+        "ACCEPTED"
+        "REJECTED"
+        "REVERTED"
+    end
+
     -- Represents a request to send email messages to multiple destinations using Amazon SES. For
     -- more information, see the Amazon SES Developer
     -- Guide.
@@ -4938,7 +5751,9 @@ local record M
         -- (identities, configuration sets, and templates) are associated with this tenant.
         TenantName: string
         -- An object used to specify a list or topic to which an email belongs, which will be
-        -- used when a contact chooses to unsubscribe.
+        -- used when a contact chooses to unsubscribe. If the configuration set that the email uses
+        -- specifies ContactListOptions, this value overrides it for this
+        -- email.
         ListManagementOptions: ListManagementOptions
         -- An object that overrides, for this message only, settings that would otherwise apply to
         -- it. Each setting that you don't override keeps the value that already applies.
@@ -5019,6 +5834,18 @@ local record M
         -- To change the custom tracking domain, use
         -- PutConfigurationSetTrackingOptions.
         TrackingOptions: TrackingOptions
+        -- An object that contains the contact list, and optionally the topic, that Amazon SES applies
+        -- to emails that you send using the configuration set. If you specify this value, it
+        -- replaces the stored value. To stop applying a contact list or topic, specify
+        -- NoContactListOptions.
+        -- If the contact list or the topic that you specify doesn't exist, the request fails
+        -- with a NotFoundException.
+        -- When you specify a contact list, Amazon SES API v2 authorizes the request against both the
+        -- configuration set and the contact list. Your IAM policy must allow
+        -- ses:UpdateConfigurationSet on the contact list's ARN as well as on the
+        -- configuration set's ARN. Otherwise, the request fails with an
+        -- AccessDeniedException.
+        ContactListOptions: ContactListOptions
     end
 
     -- An HTTP 200 response if the request succeeds, or an error message if the request
@@ -5053,8 +5880,26 @@ local record M
         -- A boolean value status noting if the contact is unsubscribed from all contact list
         -- topics.
         UnsubscribeAll: boolean
-        -- The attribute data attached to a contact.
+        -- The attribute data attached to a contact. The value can have a maximum of 1,000
+        -- characters.
+        -- If the contact list has a non-empty contact attributes schema, Amazon SES API v2 rejects the
+        -- request with a BadRequestException and doesn't change the contact in any of
+        -- the following cases:
+        -- The attribute data isn't a single JSON object. Amazon SES API v2 rejects duplicate
+        -- keys.
+        -- The attribute data has a key, at any nesting level, that isn't in the
+        -- schema.
+        -- A schema attribute's value isn't of its declared type. Attribute values can't be
+        -- arrays. To store several values, use separate attributes.
+        -- A nested schema attribute is sent as one dotted key, such as
+        -- {"address.city": "Seattle"} instead of
+        -- {"address": {"city": "Seattle"}}.
+        -- Schema attributes are optional, and a null value counts as an absent
+        -- attribute.
         AttributesData: string
+        -- The default subscription status of the contact. If you don't specify a value, the
+        -- stored value doesn't change.
+        DefaultSubscriptionStatus: string
     end
 
     record UpdateContactOutput
@@ -5068,6 +5913,37 @@ local record M
         Topics: {Topic}
         -- A description of what the contact list is about.
         Description: string
+        -- The contact attributes schema of the contact list. The schema maps each attribute name
+        -- to its type.
+        -- If you don't specify this value, Amazon SES API v2 doesn't change the schema.
+        -- If you specify a map, it replaces the schema of the contact list. A map with
+        -- the same names and types as the current schema doesn't change the schema.
+        -- If you specify an empty map, Amazon SES API v2 removes the schema from the contact
+        -- list.
+        -- An attribute that you add, or whose type you change, is PENDING until
+        -- Amazon SES API v2 indexes the existing contacts of the contact list. You can't use a
+        -- PENDING attribute in a ListContacts filter. While any
+        -- attribute is PENDING, a request that changes the schema fails with a
+        -- ConcurrentModificationException.
+        -- Adding a schema to a contact list that already has contacts doesn't change those
+        -- contacts.
+        -- The schema can have a maximum of 20 attributes. An attribute name can have from 1 to
+        -- 64 characters. It can't contain spaces or other separator characters, control or format
+        -- characters, private-use or unassigned characters, or a dollar sign ($). It can't start
+        -- with ses:. An attribute can't be named *, because
+        -- ListContacts reserves that name in AttributesToGet. Each
+        -- type must be STRING,
+        -- NUMBER, BOOLEAN, or DATE. Amazon SES API v2 rejects a
+        -- schema that doesn't meet these requirements with a
+        -- BadRequestException.
+        -- In an attribute name, a period (.) separates nesting levels. For example,
+        -- address.city names the city value inside address,
+        -- written as {"address": {"city": ...}}. A name can have at most 5 levels, a
+        -- level can't be empty or contain [, ], or \, and a
+        -- level can't have whitespace at its start or end. In a schema, a name can't also be the
+        -- parent of another name, such as address together with
+        -- address.city.
+        AttributesSchema: {string : string}
     end
 
     record UpdateContactListOutput
@@ -5133,6 +6009,22 @@ local record M
     -- If the action is successful, the service sends back an HTTP 200 response with an empty
     -- HTTP body.
     record UpdateEmailTemplateOutput
+    end
+
+    -- A request to record your decision on a recommendation. You must specify Status.
+    -- Omitting it returns BadRequestException.
+    record UpdateRecommendationInput
+        -- The ID of the recommendation that you decide on.
+        RecommendationId: string
+        -- Your decision. Specify ACCEPTED or REJECTED. Omitting
+        -- Status returns BadRequestException.
+        -- REVERTED is reserved. Sending it for an existing action returns
+        -- ConflictException.
+        Status: string
+    end
+
+    -- An HTTP 200 response confirms that your decision is recorded. Action execution is asynchronous.
+    record UpdateRecommendationOutput
     end
 
     -- Represents a request to update the customer-managed sending status for a reputation entity.

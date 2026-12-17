@@ -22,11 +22,15 @@ M.TopicPreferenceList = schema.new({ type = "list", list_member = M.TopicPrefere
 
 M.Topics = schema.new({ type = "list", list_member = M.Topic })
 
+M.ContactAttributesSchema = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.BlacklistItemNames = schema.new({ type = "list", list_member = prelude.String })
 
 M.BlacklistReport = schema.new({ type = "map", map_key = prelude.String, map_value = M.BlacklistEntries })
 
 M.EventDestinations = schema.new({ type = "list", list_member = M.EventDestination })
+
+M.ContactAttributesSchemaDetailsMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.ContactAttributesSchemaDetail })
 
 M.DedicatedIpList = schema.new({ type = "list", list_member = M.DedicatedIp })
 
@@ -37,6 +41,8 @@ M.IspPlacements = schema.new({ type = "list", list_member = M.IspPlacement })
 M.DailyVolumes = schema.new({ type = "list", list_member = M.DailyVolume })
 
 M.PolicyMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.HealthVitalList = schema.new({ type = "list", list_member = M.HealthVital })
 
 M.MessageTagList = schema.new({ type = "list", list_member = M.MessageTag })
 
@@ -49,6 +55,8 @@ M.ConfigurationSetFilter = schema.new({ type = "map", map_key = prelude.String, 
 M.ConfigurationSetNameList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ListOfContactLists = schema.new({ type = "list", list_member = M.ContactList })
+
+M.ContactAttributesToGet = schema.new({ type = "list", list_member = prelude.String })
 
 M.ListOfContacts = schema.new({ type = "list", list_member = M.Contact })
 
@@ -73,6 +81,8 @@ M.ExportJobSummaryList = schema.new({ type = "list", list_member = M.ExportJobSu
 M.ImportJobSummaryList = schema.new({ type = "list", list_member = M.ImportJobSummary })
 
 M.MultiRegionEndpoints = schema.new({ type = "list", list_member = M.MultiRegionEndpoint })
+
+M.RecommendationEventList = schema.new({ type = "list", list_member = M.RecommendationEvent })
 
 M.ListRecommendationsFilter = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -136,9 +146,15 @@ M.ExportDimensions = schema.new({ type = "map", map_key = prelude.String, map_va
 
 M.ExportMetrics = schema.new({ type = "list", list_member = M.ExportMetric })
 
+M.HealthIssueList = schema.new({ type = "list", list_member = M.HealthIssue })
+
 M.InsightsEvents = schema.new({ type = "list", list_member = M.InsightsEvent })
 
+M.ContactAttributeFilterGroups = schema.new({ type = "list", list_member = M.ContactAttributeFilterGroup })
+
 M.Regions = schema.new({ type = "list", list_member = prelude.String })
+
+M.RecommendationEventMetadata = schema.new({ type = "map", map_key = prelude.String, map_value = M.RecommendationEventMetadataValues })
 
 M.ExportDimensionValue = schema.new({ type = "list", list_member = prelude.String })
 
@@ -155,6 +171,16 @@ M.LastDeliveryEventList = schema.new({ type = "list", list_member = prelude.Stri
 M.LastEngagementEventList = schema.new({ type = "list", list_member = prelude.String })
 
 M.IspNameList = schema.new({ type = "list", list_member = prelude.String })
+
+M.RecommendationEventMetadataValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.RecommendationIdList = schema.new({ type = "list", list_member = prelude.String })
+
+M.ContactAttributeExpressions = schema.new({ type = "list", list_member = M.ContactAttributeExpression })
+
+M.ContactAttributeStringValues = schema.new({ type = "list", list_member = prelude.String })
+
+M.ContactAttributeNumberValues = schema.new({ type = "list", list_member = prelude.Double })
 
 M.ReviewDetails = schema.new({
     id = id.from(_N, "ReviewDetails"),
@@ -1057,6 +1083,28 @@ M.ConfigurationOverrides = schema.new({
     },
 })
 
+M.ConfigurationSetListManagementOptions = schema.new({
+    id = id.from(_N, "ConfigurationSetListManagementOptions"),
+    type = "structure",
+    members = {
+        ContactListName = schema.new({
+            id = id.from(_N, "ConfigurationSetListManagementOptions", "ContactListName"),
+            type = "string",
+            name = "ContactListName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TopicName = schema.new({
+            id = id.from(_N, "ConfigurationSetListManagementOptions", "TopicName"),
+            type = "string",
+            name = "TopicName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ConflictException = schema.new({
     id = id.from(_N, "ConflictException"),
     type = "structure",
@@ -1131,11 +1179,305 @@ M.Contact = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        AttributesData = schema.new({
+            id = id.from(_N, "Contact", "AttributesData"),
+            type = "string",
+            name = "AttributesData",
+            target_id = prelude.String.id,
+        }),
         LastUpdatedTimestamp = schema.new({
             id = id.from(_N, "Contact", "LastUpdatedTimestamp"),
             type = "timestamp",
             name = "LastUpdatedTimestamp",
             target_id = prelude.Timestamp.id,
+        }),
+        ContactExpiryTime = schema.new({
+            id = id.from(_N, "Contact", "ContactExpiryTime"),
+            type = "timestamp",
+            name = "ContactExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DefaultSubscriptionStatus = schema.new({
+            id = id.from(_N, "Contact", "DefaultSubscriptionStatus"),
+            type = "string",
+            name = "DefaultSubscriptionStatus",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ContactAttributeBooleanExpression = schema.new({
+    id = id.from(_N, "ContactAttributeBooleanExpression"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "ContactAttributeBooleanExpression", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operator = schema.new({
+            id = id.from(_N, "ContactAttributeBooleanExpression", "Operator"),
+            type = "string",
+            name = "Operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributeDateExpression = schema.new({
+    id = id.from(_N, "ContactAttributeDateExpression"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "ContactAttributeDateExpression", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operator = schema.new({
+            id = id.from(_N, "ContactAttributeDateExpression", "Operator"),
+            type = "string",
+            name = "Operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ContactAttributeDateExpression", "Value"),
+            type = "timestamp",
+            name = "Value",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributeExistenceExpression = schema.new({
+    id = id.from(_N, "ContactAttributeExistenceExpression"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "ContactAttributeExistenceExpression", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operator = schema.new({
+            id = id.from(_N, "ContactAttributeExistenceExpression", "Operator"),
+            type = "string",
+            name = "Operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributeNumberExpression = schema.new({
+    id = id.from(_N, "ContactAttributeNumberExpression"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "ContactAttributeNumberExpression", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operator = schema.new({
+            id = id.from(_N, "ContactAttributeNumberExpression", "Operator"),
+            type = "string",
+            name = "Operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "ContactAttributeNumberExpression", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.Double,
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ContactAttributeNumberExpression", "Value"),
+            type = "double",
+            name = "Value",
+            target_id = prelude.Double.id,
+        }),
+    },
+})
+
+M.ContactAttributeStringExpression = schema.new({
+    id = id.from(_N, "ContactAttributeStringExpression"),
+    type = "structure",
+    members = {
+        AttributeName = schema.new({
+            id = id.from(_N, "ContactAttributeStringExpression", "AttributeName"),
+            type = "string",
+            name = "AttributeName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Operator = schema.new({
+            id = id.from(_N, "ContactAttributeStringExpression", "Operator"),
+            type = "string",
+            name = "Operator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "ContactAttributeStringExpression", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributeExpression = schema.new({
+    id = id.from(_N, "ContactAttributeExpression"),
+    type = "union",
+    members = {
+        StringExpression = schema.new({
+            id = id.from(_N, "ContactAttributeExpression", "StringExpression"),
+            type = "structure",
+            name = "StringExpression",
+            target_id = id.from(_N, "ContactAttributeStringExpression"),
+            target = M.ContactAttributeStringExpression,
+        }),
+        NumberExpression = schema.new({
+            id = id.from(_N, "ContactAttributeExpression", "NumberExpression"),
+            type = "structure",
+            name = "NumberExpression",
+            target_id = id.from(_N, "ContactAttributeNumberExpression"),
+            target = M.ContactAttributeNumberExpression,
+        }),
+        BooleanExpression = schema.new({
+            id = id.from(_N, "ContactAttributeExpression", "BooleanExpression"),
+            type = "structure",
+            name = "BooleanExpression",
+            target_id = id.from(_N, "ContactAttributeBooleanExpression"),
+            target = M.ContactAttributeBooleanExpression,
+        }),
+        DateExpression = schema.new({
+            id = id.from(_N, "ContactAttributeExpression", "DateExpression"),
+            type = "structure",
+            name = "DateExpression",
+            target_id = id.from(_N, "ContactAttributeDateExpression"),
+            target = M.ContactAttributeDateExpression,
+        }),
+        ExistenceExpression = schema.new({
+            id = id.from(_N, "ContactAttributeExpression", "ExistenceExpression"),
+            type = "structure",
+            name = "ExistenceExpression",
+            target_id = id.from(_N, "ContactAttributeExistenceExpression"),
+            target = M.ContactAttributeExistenceExpression,
+        }),
+    },
+})
+
+M.ContactAttributeFilterGroup = schema.new({
+    id = id.from(_N, "ContactAttributeFilterGroup"),
+    type = "structure",
+    members = {
+        LogicalOperator = schema.new({
+            id = id.from(_N, "ContactAttributeFilterGroup", "LogicalOperator"),
+            type = "string",
+            name = "LogicalOperator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Expressions = schema.new({
+            id = id.from(_N, "ContactAttributeFilterGroup", "Expressions"),
+            type = "list",
+            name = "Expressions",
+            target_id = prelude.Document.id,
+            list_member = M.ContactAttributeExpression,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributeFilter = schema.new({
+    id = id.from(_N, "ContactAttributeFilter"),
+    type = "structure",
+    members = {
+        LogicalOperator = schema.new({
+            id = id.from(_N, "ContactAttributeFilter", "LogicalOperator"),
+            type = "string",
+            name = "LogicalOperator",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FilterGroups = schema.new({
+            id = id.from(_N, "ContactAttributeFilter", "FilterGroups"),
+            type = "list",
+            name = "FilterGroups",
+            target_id = prelude.Document.id,
+            list_member = M.ContactAttributeFilterGroup,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ContactAttributesSchemaDetail = schema.new({
+    id = id.from(_N, "ContactAttributesSchemaDetail"),
+    type = "structure",
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "ContactAttributesSchemaDetail", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ContactAttributesSchemaDetail", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1155,6 +1497,28 @@ M.ContactList = schema.new({
             type = "timestamp",
             name = "LastUpdatedTimestamp",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.EmailAddressValidation = schema.new({
+    id = id.from(_N, "EmailAddressValidation"),
+    type = "structure",
+    members = {
+        Status = schema.new({
+            id = id.from(_N, "EmailAddressValidation", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ConfidenceVerdictThreshold = schema.new({
+            id = id.from(_N, "EmailAddressValidation", "ConfidenceVerdictThreshold"),
+            type = "string",
+            name = "ConfidenceVerdictThreshold",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1180,6 +1544,39 @@ M.ContactListDestination = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        EmailAddressValidation = schema.new({
+            id = id.from(_N, "ContactListDestination", "EmailAddressValidation"),
+            type = "structure",
+            name = "EmailAddressValidation",
+            target_id = id.from(_N, "EmailAddressValidation"),
+            target = M.EmailAddressValidation,
+        }),
+    },
+})
+
+M.NoContactListOptions = schema.new({
+    id = id.from(_N, "NoContactListOptions"),
+    type = "structure",
+})
+
+M.ContactListOptions = schema.new({
+    id = id.from(_N, "ContactListOptions"),
+    type = "union",
+    members = {
+        NoContactListOptions = schema.new({
+            id = id.from(_N, "ContactListOptions", "NoContactListOptions"),
+            type = "structure",
+            name = "NoContactListOptions",
+            target_id = id.from(_N, "NoContactListOptions"),
+            target = M.NoContactListOptions,
+        }),
+        ListManagementOptions = schema.new({
+            id = id.from(_N, "ContactListOptions", "ListManagementOptions"),
+            type = "structure",
+            name = "ListManagementOptions",
+            target_id = id.from(_N, "ConfigurationSetListManagementOptions"),
+            target = M.ConfigurationSetListManagementOptions,
         }),
     },
 })
@@ -1597,6 +1994,13 @@ M.CreateConfigurationSetInput = schema.new({
             target_id = id.from(_N, "MessageSecurityOptions"),
             target = M.MessageSecurityOptions,
         }),
+        ContactListOptions = schema.new({
+            id = id.from(_N, "CreateConfigurationSetInput", "ContactListOptions"),
+            type = "union",
+            name = "ContactListOptions",
+            target_id = id.from(_N, "ContactListOptions"),
+            target = M.ContactListOptions,
+        }),
     },
 })
 
@@ -1835,6 +2239,12 @@ M.CreateContactInput = schema.new({
             name = "AttributesData",
             target_id = prelude.String.id,
         }),
+        DefaultSubscriptionStatus = schema.new({
+            id = id.from(_N, "CreateContactInput", "DefaultSubscriptionStatus"),
+            type = "string",
+            name = "DefaultSubscriptionStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1880,6 +2290,12 @@ M.Topic = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        SubscriptionManagement = schema.new({
+            id = id.from(_N, "Topic", "SubscriptionManagement"),
+            type = "string",
+            name = "SubscriptionManagement",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -1915,6 +2331,14 @@ M.CreateContactListInput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        AttributesSchema = schema.new({
+            id = id.from(_N, "CreateContactListInput", "AttributesSchema"),
+            type = "map",
+            name = "AttributesSchema",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -2221,6 +2645,220 @@ M.SendingPausedException = schema.new({
     members = {
         message = schema.new({
             id = id.from(_N, "SendingPausedException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DnsSetupBimi = schema.new({
+    id = id.from(_N, "DnsSetupBimi"),
+    type = "structure",
+    members = {
+        LogoUrl = schema.new({
+            id = id.from(_N, "DnsSetupBimi", "LogoUrl"),
+            type = "string",
+            name = "LogoUrl",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CertificateUrl = schema.new({
+            id = id.from(_N, "DnsSetupBimi", "CertificateUrl"),
+            type = "string",
+            name = "CertificateUrl",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DnsSetupDkim = schema.new({
+    id = id.from(_N, "DnsSetupDkim"),
+    type = "structure",
+})
+
+M.DnsSetupDmarc = schema.new({
+    id = id.from(_N, "DnsSetupDmarc"),
+    type = "structure",
+})
+
+M.DnsSetupMailFrom = schema.new({
+    id = id.from(_N, "DnsSetupMailFrom"),
+    type = "structure",
+})
+
+M.DnsSetupTracking = schema.new({
+    id = id.from(_N, "DnsSetupTracking"),
+    type = "structure",
+    members = {
+        SubdomainPrefix = schema.new({
+            id = id.from(_N, "DnsSetupTracking", "SubdomainPrefix"),
+            type = "string",
+            name = "SubdomainPrefix",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateDnsSetupUrlInput = schema.new({
+    id = id.from(_N, "CreateDnsSetupUrlRequest"),
+    type = "structure",
+    members = {
+        EmailIdentity = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "EmailIdentity"),
+            type = "string",
+            name = "EmailIdentity",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Dkim = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "Dkim"),
+            type = "structure",
+            name = "Dkim",
+            target_id = id.from(_N, "DnsSetupDkim"),
+            target = M.DnsSetupDkim,
+        }),
+        MailFrom = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "MailFrom"),
+            type = "structure",
+            name = "MailFrom",
+            target_id = id.from(_N, "DnsSetupMailFrom"),
+            target = M.DnsSetupMailFrom,
+        }),
+        Dmarc = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "Dmarc"),
+            type = "structure",
+            name = "Dmarc",
+            target_id = id.from(_N, "DnsSetupDmarc"),
+            target = M.DnsSetupDmarc,
+        }),
+        Tracking = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "Tracking"),
+            type = "structure",
+            name = "Tracking",
+            target_id = id.from(_N, "DnsSetupTracking"),
+            target = M.DnsSetupTracking,
+        }),
+        Bimi = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlInput", "Bimi"),
+            type = "structure",
+            name = "Bimi",
+            target_id = id.from(_N, "DnsSetupBimi"),
+            target = M.DnsSetupBimi,
+        }),
+    },
+})
+
+M.DnsSetupRecordsResult = schema.new({
+    id = id.from(_N, "DnsSetupRecordsResult"),
+    type = "structure",
+    members = {
+        Outcome = schema.new({
+            id = id.from(_N, "DnsSetupRecordsResult", "Outcome"),
+            type = "string",
+            name = "Outcome",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "DnsSetupRecordsResult", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DnsSetupRecords = schema.new({
+    id = id.from(_N, "DnsSetupRecords"),
+    type = "structure",
+    members = {
+        Dkim = schema.new({
+            id = id.from(_N, "DnsSetupRecords", "Dkim"),
+            type = "structure",
+            name = "Dkim",
+            target_id = id.from(_N, "DnsSetupRecordsResult"),
+            target = M.DnsSetupRecordsResult,
+        }),
+        MailFrom = schema.new({
+            id = id.from(_N, "DnsSetupRecords", "MailFrom"),
+            type = "structure",
+            name = "MailFrom",
+            target_id = id.from(_N, "DnsSetupRecordsResult"),
+            target = M.DnsSetupRecordsResult,
+        }),
+        Dmarc = schema.new({
+            id = id.from(_N, "DnsSetupRecords", "Dmarc"),
+            type = "structure",
+            name = "Dmarc",
+            target_id = id.from(_N, "DnsSetupRecordsResult"),
+            target = M.DnsSetupRecordsResult,
+        }),
+        Tracking = schema.new({
+            id = id.from(_N, "DnsSetupRecords", "Tracking"),
+            type = "structure",
+            name = "Tracking",
+            target_id = id.from(_N, "DnsSetupRecordsResult"),
+            target = M.DnsSetupRecordsResult,
+        }),
+        Bimi = schema.new({
+            id = id.from(_N, "DnsSetupRecords", "Bimi"),
+            type = "structure",
+            name = "Bimi",
+            target_id = id.from(_N, "DnsSetupRecordsResult"),
+            target = M.DnsSetupRecordsResult,
+        }),
+    },
+})
+
+M.CreateDnsSetupUrlOutput = schema.new({
+    id = id.from(_N, "CreateDnsSetupUrlResponse"),
+    type = "structure",
+    members = {
+        SetupUrl = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlOutput", "SetupUrl"),
+            type = "string",
+            name = "SetupUrl",
+            target_id = prelude.String.id,
+        }),
+        SetupRecords = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlOutput", "SetupRecords"),
+            type = "structure",
+            name = "SetupRecords",
+            target_id = id.from(_N, "DnsSetupRecords"),
+            target = M.DnsSetupRecords,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DnsProvider = schema.new({
+            id = id.from(_N, "CreateDnsSetupUrlOutput", "DnsProvider"),
+            type = "string",
+            name = "DnsProvider",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DnsSetupNotSupportedException = schema.new({
+    id = id.from(_N, "DnsSetupNotSupportedException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "DnsSetupNotSupportedException", "message"),
             type = "string",
             name = "message",
             target_id = prelude.String.id,
@@ -4218,6 +4856,12 @@ M.GuardianAttributes = schema.new({
             name = "OptimizedSharedDelivery",
             target_id = prelude.String.id,
         }),
+        ActionMode = schema.new({
+            id = id.from(_N, "GuardianAttributes", "ActionMode"),
+            type = "string",
+            name = "ActionMode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4459,6 +5103,13 @@ M.GetConfigurationSetOutput = schema.new({
             target_id = id.from(_N, "MessageSecurityOptions"),
             target = M.MessageSecurityOptions,
         }),
+        ContactListOptions = schema.new({
+            id = id.from(_N, "GetConfigurationSetOutput", "ContactListOptions"),
+            type = "union",
+            name = "ContactListOptions",
+            target_id = id.from(_N, "ContactListOptions"),
+            target = M.ContactListOptions,
+        }),
     },
 })
 
@@ -4577,6 +5228,18 @@ M.GetContactOutput = schema.new({
             name = "LastUpdatedTimestamp",
             target_id = prelude.Timestamp.id,
         }),
+        ContactExpiryTime = schema.new({
+            id = id.from(_N, "GetContactOutput", "ContactExpiryTime"),
+            type = "timestamp",
+            name = "ContactExpiryTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        DefaultSubscriptionStatus = schema.new({
+            id = id.from(_N, "GetContactOutput", "DefaultSubscriptionStatus"),
+            type = "string",
+            name = "DefaultSubscriptionStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4638,6 +5301,14 @@ M.GetContactListOutput = schema.new({
             name = "Tags",
             target_id = prelude.Document.id,
             list_member = M.Tag,
+        }),
+        AttributesSchemaDetails = schema.new({
+            id = id.from(_N, "GetContactListOutput", "AttributesSchemaDetails"),
+            type = "map",
+            name = "AttributesSchemaDetails",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.ContactAttributesSchemaDetail,
         }),
     },
 })
@@ -5527,6 +6198,137 @@ M.GetExportJobOutput = schema.new({
     },
 })
 
+M.GetHealthInput = schema.new({
+    id = id.from(_N, "GetHealthRequest"),
+    type = "structure",
+})
+
+M.HealthIssue = schema.new({
+    id = id.from(_N, "HealthIssue"),
+    type = "structure",
+    members = {
+        Title = schema.new({
+            id = id.from(_N, "HealthIssue", "Title"),
+            type = "string",
+            name = "Title",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Points = schema.new({
+            id = id.from(_N, "HealthIssue", "Points"),
+            type = "integer",
+            name = "Points",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RecommendationIds = schema.new({
+            id = id.from(_N, "HealthIssue", "RecommendationIds"),
+            type = "list",
+            name = "RecommendationIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.HealthVital = schema.new({
+    id = id.from(_N, "HealthVital"),
+    type = "structure",
+    members = {
+        VitalName = schema.new({
+            id = id.from(_N, "HealthVital", "VitalName"),
+            type = "string",
+            name = "VitalName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "HealthVital", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reason = schema.new({
+            id = id.from(_N, "HealthVital", "Reason"),
+            type = "string",
+            name = "Reason",
+            target_id = prelude.String.id,
+        }),
+        Score = schema.new({
+            id = id.from(_N, "HealthVital", "Score"),
+            type = "integer",
+            name = "Score",
+            target_id = prelude.Integer.id,
+        }),
+        MaxScore = schema.new({
+            id = id.from(_N, "HealthVital", "MaxScore"),
+            type = "integer",
+            name = "MaxScore",
+            target_id = prelude.Integer.id,
+        }),
+        Issues = schema.new({
+            id = id.from(_N, "HealthVital", "Issues"),
+            type = "list",
+            name = "Issues",
+            target_id = prelude.Document.id,
+            list_member = M.HealthIssue,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetHealthOutput = schema.new({
+    id = id.from(_N, "GetHealthResponse"),
+    type = "structure",
+    members = {
+        Score = schema.new({
+            id = id.from(_N, "GetHealthOutput", "Score"),
+            type = "integer",
+            name = "Score",
+            target_id = prelude.Integer.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "GetHealthOutput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastUpdatedTimestamp = schema.new({
+            id = id.from(_N, "GetHealthOutput", "LastUpdatedTimestamp"),
+            type = "timestamp",
+            name = "LastUpdatedTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        Vitals = schema.new({
+            id = id.from(_N, "GetHealthOutput", "Vitals"),
+            type = "list",
+            name = "Vitals",
+            target_id = prelude.Document.id,
+            list_member = M.HealthVital,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetImportJobInput = schema.new({
     id = id.from(_N, "GetImportJobRequest"),
     type = "structure",
@@ -5737,6 +6539,166 @@ M.GetMultiRegionEndpointOutput = schema.new({
             type = "timestamp",
             name = "LastUpdatedTimestamp",
             target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.GetRecommendationInput = schema.new({
+    id = id.from(_N, "GetRecommendationRequest"),
+    type = "structure",
+    members = {
+        RecommendationId = schema.new({
+            id = id.from(_N, "GetRecommendationInput", "RecommendationId"),
+            type = "string",
+            name = "RecommendationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.RecommendationAction = schema.new({
+    id = id.from(_N, "RecommendationAction"),
+    type = "structure",
+    members = {
+        Description = schema.new({
+            id = id.from(_N, "RecommendationAction", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ActionType = schema.new({
+            id = id.from(_N, "RecommendationAction", "ActionType"),
+            type = "string",
+            name = "ActionType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "RecommendationAction", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Reversibility = schema.new({
+            id = id.from(_N, "RecommendationAction", "Reversibility"),
+            type = "string",
+            name = "Reversibility",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RecommendationDetails = schema.new({
+    id = id.from(_N, "RecommendationDetails"),
+    type = "structure",
+    members = {
+        RecommendationId = schema.new({
+            id = id.from(_N, "RecommendationDetails", "RecommendationId"),
+            type = "string",
+            name = "RecommendationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Title = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Title"),
+            type = "string",
+            name = "Title",
+            target_id = prelude.String.id,
+        }),
+        ResourceArn = schema.new({
+            id = id.from(_N, "RecommendationDetails", "ResourceArn"),
+            type = "string",
+            name = "ResourceArn",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Impact = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Impact"),
+            type = "string",
+            name = "Impact",
+            target_id = prelude.String.id,
+        }),
+        Vital = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Vital"),
+            type = "string",
+            name = "Vital",
+            target_id = prelude.String.id,
+        }),
+        SuccessCondition = schema.new({
+            id = id.from(_N, "RecommendationDetails", "SuccessCondition"),
+            type = "string",
+            name = "SuccessCondition",
+            target_id = prelude.String.id,
+        }),
+        CreatedTimestamp = schema.new({
+            id = id.from(_N, "RecommendationDetails", "CreatedTimestamp"),
+            type = "timestamp",
+            name = "CreatedTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastUpdatedTimestamp = schema.new({
+            id = id.from(_N, "RecommendationDetails", "LastUpdatedTimestamp"),
+            type = "timestamp",
+            name = "LastUpdatedTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        Action = schema.new({
+            id = id.from(_N, "RecommendationDetails", "Action"),
+            type = "structure",
+            name = "Action",
+            target_id = id.from(_N, "RecommendationAction"),
+            target = M.RecommendationAction,
+        }),
+    },
+})
+
+M.GetRecommendationOutput = schema.new({
+    id = id.from(_N, "GetRecommendationResponse"),
+    type = "structure",
+    members = {
+        Recommendation = schema.new({
+            id = id.from(_N, "GetRecommendationOutput", "Recommendation"),
+            type = "structure",
+            name = "Recommendation",
+            target_id = id.from(_N, "RecommendationDetails"),
+            target = M.RecommendationDetails,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -6304,6 +7266,13 @@ M.ListContactsFilter = schema.new({
             target_id = id.from(_N, "TopicFilter"),
             target = M.TopicFilter,
         }),
+        AttributeFilter = schema.new({
+            id = id.from(_N, "ListContactsFilter", "AttributeFilter"),
+            type = "structure",
+            name = "AttributeFilter",
+            target_id = id.from(_N, "ContactAttributeFilter"),
+            target = M.ContactAttributeFilter,
+        }),
     },
 })
 
@@ -6339,6 +7308,13 @@ M.ListContactsInput = schema.new({
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
+        }),
+        AttributesToGet = schema.new({
+            id = id.from(_N, "ListContactsInput", "AttributesToGet"),
+            type = "list",
+            name = "AttributesToGet",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -6926,6 +7902,121 @@ M.ListMultiRegionEndpointsOutput = schema.new({
     },
 })
 
+M.ListRecommendationEventsInput = schema.new({
+    id = id.from(_N, "ListRecommendationEventsRequest"),
+    type = "structure",
+    members = {
+        RecommendationId = schema.new({
+            id = id.from(_N, "ListRecommendationEventsInput", "RecommendationId"),
+            type = "string",
+            name = "RecommendationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListRecommendationEventsInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "ListRecommendationEventsInput", "SortOrder"),
+            type = "string",
+            name = "SortOrder",
+            target_id = prelude.String.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListRecommendationEventsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        PageSize = schema.new({
+            id = id.from(_N, "ListRecommendationEventsInput", "PageSize"),
+            type = "integer",
+            name = "PageSize",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
+M.RecommendationEvent = schema.new({
+    id = id.from(_N, "RecommendationEvent"),
+    type = "structure",
+    members = {
+        EventId = schema.new({
+            id = id.from(_N, "RecommendationEvent", "EventId"),
+            type = "string",
+            name = "EventId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "RecommendationEvent", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Timestamp = schema.new({
+            id = id.from(_N, "RecommendationEvent", "Timestamp"),
+            type = "timestamp",
+            name = "Timestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "RecommendationEvent", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Metadata = schema.new({
+            id = id.from(_N, "RecommendationEvent", "Metadata"),
+            type = "map",
+            name = "Metadata",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = schema.new({ type = "list", list_member = prelude.String }),
+        }),
+    },
+})
+
+M.ListRecommendationEventsOutput = schema.new({
+    id = id.from(_N, "ListRecommendationEventsResponse"),
+    type = "structure",
+    members = {
+        Events = schema.new({
+            id = id.from(_N, "ListRecommendationEventsOutput", "Events"),
+            type = "list",
+            name = "Events",
+            target_id = prelude.Document.id,
+            list_member = M.RecommendationEvent,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListRecommendationEventsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListRecommendationsInput = schema.new({
     id = id.from(_N, "ListRecommendationsRequest"),
     type = "structure",
@@ -6997,6 +8088,24 @@ M.Recommendation = schema.new({
             id = id.from(_N, "Recommendation", "Impact"),
             type = "string",
             name = "Impact",
+            target_id = prelude.String.id,
+        }),
+        RecommendationId = schema.new({
+            id = id.from(_N, "Recommendation", "RecommendationId"),
+            type = "string",
+            name = "RecommendationId",
+            target_id = prelude.String.id,
+        }),
+        Title = schema.new({
+            id = id.from(_N, "Recommendation", "Title"),
+            type = "string",
+            name = "Title",
+            target_id = prelude.String.id,
+        }),
+        Vital = schema.new({
+            id = id.from(_N, "Recommendation", "Vital"),
+            type = "string",
+            name = "Vital",
             target_id = prelude.String.id,
         }),
     },
@@ -8651,6 +9760,13 @@ M.UpdateConfigurationSetInput = schema.new({
             target_id = id.from(_N, "TrackingOptions"),
             target = M.TrackingOptions,
         }),
+        ContactListOptions = schema.new({
+            id = id.from(_N, "UpdateConfigurationSetInput", "ContactListOptions"),
+            type = "union",
+            name = "ContactListOptions",
+            target_id = id.from(_N, "ContactListOptions"),
+            target = M.ContactListOptions,
+        }),
     },
 })
 
@@ -8747,6 +9863,12 @@ M.UpdateContactInput = schema.new({
             name = "AttributesData",
             target_id = prelude.String.id,
         }),
+        DefaultSubscriptionStatus = schema.new({
+            id = id.from(_N, "UpdateContactInput", "DefaultSubscriptionStatus"),
+            type = "string",
+            name = "DefaultSubscriptionStatus",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -8781,6 +9903,14 @@ M.UpdateContactListInput = schema.new({
             type = "string",
             name = "Description",
             target_id = prelude.String.id,
+        }),
+        AttributesSchema = schema.new({
+            id = id.from(_N, "UpdateContactListInput", "AttributesSchema"),
+            type = "map",
+            name = "AttributesSchema",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -8927,6 +10057,34 @@ M.UpdateEmailTemplateInput = schema.new({
 
 M.UpdateEmailTemplateOutput = schema.new({
     id = id.from(_N, "UpdateEmailTemplateResponse"),
+    type = "structure",
+})
+
+M.UpdateRecommendationInput = schema.new({
+    id = id.from(_N, "UpdateRecommendationRequest"),
+    type = "structure",
+    members = {
+        RecommendationId = schema.new({
+            id = id.from(_N, "UpdateRecommendationInput", "RecommendationId"),
+            type = "string",
+            name = "RecommendationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateRecommendationInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateRecommendationOutput = schema.new({
+    id = id.from(_N, "UpdateRecommendationResponse"),
     type = "structure",
 })
 
@@ -9151,6 +10309,18 @@ M.CreateDeliverabilityTestReport = schema.operation({
     output = M.CreateDeliverabilityTestReportOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/v2/email/deliverability-dashboard/test" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateDnsSetupUrl = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "CreateDnsSetupUrl"),
+    input = M.CreateDnsSetupUrlInput,
+    output = M.CreateDnsSetupUrlOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/email/identities/{EmailIdentity}/dns-setup-url" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -9649,6 +10819,18 @@ M.GetExportJob = schema.operation({
     },
 })
 
+M.GetHealth = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "GetHealth"),
+    input = M.GetHealthInput,
+    output = M.GetHealthOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v2/email/vdm/health" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetImportJob = schema.operation({
     id = id.from("com.amazonaws.sesv2", "GetImportJob"),
     input = M.GetImportJobInput,
@@ -9679,6 +10861,18 @@ M.GetMultiRegionEndpoint = schema.operation({
     output = M.GetMultiRegionEndpointOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v2/email/multi-region-endpoints/{EndpointName}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetRecommendation = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "GetRecommendation"),
+    input = M.GetRecommendationInput,
+    output = M.GetRecommendationOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/v2/email/vdm/recommendations/{RecommendationId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -9871,6 +11065,18 @@ M.ListMultiRegionEndpoints = schema.operation({
     output = M.ListMultiRegionEndpointsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/v2/email/multi-region-endpoints" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListRecommendationEvents = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "ListRecommendationEvents"),
+    input = M.ListRecommendationEventsInput,
+    output = M.ListRecommendationEventsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/v2/email/vdm/recommendations/{RecommendationId}/events/list" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -10417,6 +11623,18 @@ M.UpdateEmailTemplate = schema.operation({
     output = M.UpdateEmailTemplateOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/v2/email/templates/{TemplateName}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateRecommendation = schema.operation({
+    id = id.from("com.amazonaws.sesv2", "UpdateRecommendation"),
+    input = M.UpdateRecommendationInput,
+    output = M.UpdateRecommendationOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/v2/email/vdm/recommendations/{RecommendationId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

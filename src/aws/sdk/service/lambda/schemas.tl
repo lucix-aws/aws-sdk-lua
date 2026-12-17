@@ -52,11 +52,17 @@ M.LayersReferenceList = schema.new({ type = "list", list_member = M.Layer })
 
 M.ProvisionedConcurrencyConfigList = schema.new({ type = "list", list_member = M.ProvisionedConcurrencyConfigListItem })
 
+M.DurableExecutionJobStatusList = schema.new({ type = "list", list_member = prelude.String })
+
+M.DurableExecutionJobList = schema.new({ type = "list", list_member = M.DurableExecutionJob })
+
 M.ExecutionStatusList = schema.new({ type = "list", list_member = prelude.String })
 
 M.DurableExecutions = schema.new({ type = "list", list_member = M.Execution })
 
 M.FunctionUrlConfigList = schema.new({ type = "list", list_member = M.FunctionUrlConfig })
+
+M.StopDurableExecutionsByFunctionStatusFilterList = schema.new({ type = "list", list_member = prelude.String })
 
 M.AliasList = schema.new({ type = "list", list_member = M.AliasConfiguration })
 
@@ -1900,6 +1906,12 @@ M.ChainedInvokeOptions = schema.new({
             id = id.from(_N, "ChainedInvokeOptions", "TenantId"),
             type = "string",
             name = "TenantId",
+            target_id = prelude.String.id,
+        }),
+        ClientContext = schema.new({
+            id = id.from(_N, "ChainedInvokeOptions", "ClientContext"),
+            type = "string",
+            name = "ClientContext",
             target_id = prelude.String.id,
         }),
         XAmznTraceId = schema.new({
@@ -3811,6 +3823,28 @@ M.PauseDurableExecutionOutput = schema.new({
     type = "structure",
 })
 
+M.ServiceQuotaExceededException = schema.new({
+    id = id.from(_N, "ServiceQuotaExceededException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        Type = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+        }),
+        Message = schema.new({
+            id = id.from(_N, "ServiceQuotaExceededException", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ResumeDurableExecutionInput = schema.new({
     id = id.from(_N, "ResumeDurableExecutionRequest"),
     type = "structure",
@@ -5701,6 +5735,67 @@ M.UpdateEventSourceMappingOutput = schema.new({
     },
 })
 
+M.CancelDurableExecutionJobInput = schema.new({
+    id = id.from(_N, "CancelDurableExecutionJobRequest"),
+    type = "structure",
+    members = {
+        FunctionName = schema.new({
+            id = id.from(_N, "CancelDurableExecutionJobInput", "FunctionName"),
+            type = "string",
+            name = "FunctionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        JobId = schema.new({
+            id = id.from(_N, "CancelDurableExecutionJobInput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "JobId" },
+            },
+        }),
+    },
+})
+
+M.CancelDurableExecutionJobOutput = schema.new({
+    id = id.from(_N, "CancelDurableExecutionJobResponse"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "CancelDurableExecutionJobOutput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobStatus = schema.new({
+            id = id.from(_N, "CancelDurableExecutionJobOutput", "JobStatus"),
+            type = "string",
+            name = "JobStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobType = schema.new({
+            id = id.from(_N, "CancelDurableExecutionJobOutput", "JobType"),
+            type = "string",
+            name = "JobType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CodeSigningConfigNotFoundException = schema.new({
     id = id.from(_N, "CodeSigningConfigNotFoundException"),
     type = "structure",
@@ -7078,6 +7173,154 @@ M.DeleteFunctionUrlConfigInput = schema.new({
 })
 
 M.DeleteFunctionUrlConfigOutput = prelude.Unit
+
+M.GetDurableExecutionJobInput = schema.new({
+    id = id.from(_N, "GetDurableExecutionJobRequest"),
+    type = "structure",
+    members = {
+        FunctionName = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobInput", "FunctionName"),
+            type = "string",
+            name = "FunctionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        JobId = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobInput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_QUERY] = { name = "JobId" },
+            },
+        }),
+    },
+})
+
+M.StopDurableExecutionsByFunctionDetails = schema.new({
+    id = id.from(_N, "StopDurableExecutionsByFunctionDetails"),
+    type = "structure",
+    members = {
+        Qualifier = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "Qualifier"),
+            type = "string",
+            name = "Qualifier",
+            target_id = prelude.String.id,
+        }),
+        ExecutionStatuses = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "ExecutionStatuses"),
+            type = "list",
+            name = "ExecutionStatuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        StartedBefore = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "StartedBefore"),
+            type = "timestamp",
+            name = "StartedBefore",
+            target_id = prelude.Timestamp.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        ApproximateExecutionsToStopCount = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "ApproximateExecutionsToStopCount"),
+            type = "long",
+            name = "ApproximateExecutionsToStopCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        StoppedExecutionCount = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "StoppedExecutionCount"),
+            type = "long",
+            name = "StoppedExecutionCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.DEFAULT] = { value = 0 },
+            },
+        }),
+        StopReason = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionDetails", "StopReason"),
+            type = "string",
+            name = "StopReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetDurableExecutionJobOutput = schema.new({
+    id = id.from(_N, "GetDurableExecutionJobResponse"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobStatus = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "JobStatus"),
+            type = "string",
+            name = "JobStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobType = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "JobType"),
+            type = "string",
+            name = "JobType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTimestamp = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "StartTimestamp"),
+            type = "timestamp",
+            name = "StartTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndTimestamp = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "EndTimestamp"),
+            type = "timestamp",
+            name = "EndTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        FailureReason = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "FailureReason"),
+            type = "string",
+            name = "FailureReason",
+            target_id = prelude.String.id,
+        }),
+        StopDurableExecutionsByFunctionDetails = schema.new({
+            id = id.from(_N, "GetDurableExecutionJobOutput", "StopDurableExecutionsByFunctionDetails"),
+            type = "structure",
+            name = "StopDurableExecutionsByFunctionDetails",
+            target_id = id.from(_N, "StopDurableExecutionsByFunctionDetails"),
+            target = M.StopDurableExecutionsByFunctionDetails,
+        }),
+    },
+})
 
 M.GetFunctionInput = schema.new({
     id = id.from(_N, "GetFunctionRequest"),
@@ -9013,28 +9256,6 @@ M.SerializedRequestEntityTooLargeException = schema.new({
     },
 })
 
-M.ServiceQuotaExceededException = schema.new({
-    id = id.from(_N, "ServiceQuotaExceededException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        Type = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "Type"),
-            type = "string",
-            name = "Type",
-            target_id = prelude.String.id,
-        }),
-        Message = schema.new({
-            id = id.from(_N, "ServiceQuotaExceededException", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.SnapStartException = schema.new({
     id = id.from(_N, "SnapStartException"),
     type = "structure",
@@ -9394,6 +9615,167 @@ M.InvokeWithResponseStreamOutput = schema.new({
             traits = {
                 [traits.HTTP_HEADER] = { name = "Content-Type" },
             },
+        }),
+    },
+})
+
+M.ListDurableExecutionJobsInput = schema.new({
+    id = id.from(_N, "ListDurableExecutionJobsRequest"),
+    type = "structure",
+    members = {
+        FunctionName = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "FunctionName"),
+            type = "string",
+            name = "FunctionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Qualifier = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "Qualifier"),
+            type = "string",
+            name = "Qualifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "Qualifier" },
+            },
+        }),
+        JobStatuses = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "JobStatuses"),
+            type = "list",
+            name = "JobStatuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "JobStatuses" },
+            },
+        }),
+        JobType = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "JobType"),
+            type = "string",
+            name = "JobType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "JobType" },
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+                [traits.HTTP_QUERY] = { name = "DryRun" },
+            },
+        }),
+        Marker = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "Marker"),
+            type = "string",
+            name = "Marker",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "Marker" },
+            },
+        }),
+        MaxItems = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsInput", "MaxItems"),
+            type = "integer",
+            name = "MaxItems",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.DEFAULT] = { value = 100 },
+                [traits.HTTP_QUERY] = { name = "MaxItems" },
+            },
+        }),
+    },
+})
+
+M.DurableExecutionJob = schema.new({
+    id = id.from(_N, "DurableExecutionJob"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobStatus = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "JobStatus"),
+            type = "string",
+            name = "JobStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobType = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "JobType"),
+            type = "string",
+            name = "JobType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTimestamp = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "StartTimestamp"),
+            type = "timestamp",
+            name = "StartTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EndTimestamp = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "EndTimestamp"),
+            type = "timestamp",
+            name = "EndTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
+        Qualifier = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "Qualifier"),
+            type = "string",
+            name = "Qualifier",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "DurableExecutionJob", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.ListDurableExecutionJobsOutput = schema.new({
+    id = id.from(_N, "ListDurableExecutionJobsResponse"),
+    type = "structure",
+    members = {
+        Jobs = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsOutput", "Jobs"),
+            type = "list",
+            name = "Jobs",
+            target_id = prelude.Document.id,
+            list_member = M.DurableExecutionJob,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextMarker = schema.new({
+            id = id.from(_N, "ListDurableExecutionJobsOutput", "NextMarker"),
+            type = "string",
+            name = "NextMarker",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -10107,6 +10489,106 @@ M.PutRuntimeManagementConfigOutput = schema.new({
             type = "string",
             name = "RuntimeVersionArn",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.StopDurableExecutionsByFunctionInput = schema.new({
+    id = id.from(_N, "StopDurableExecutionsByFunctionRequest"),
+    type = "structure",
+    members = {
+        FunctionName = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "FunctionName"),
+            type = "string",
+            name = "FunctionName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ExecutionStatuses = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "ExecutionStatuses"),
+            type = "list",
+            name = "ExecutionStatuses",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Qualifier = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "Qualifier"),
+            type = "string",
+            name = "Qualifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "Qualifier" },
+            },
+        }),
+        StartedBefore = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "StartedBefore"),
+            type = "timestamp",
+            name = "StartedBefore",
+            target_id = prelude.Timestamp.id,
+        }),
+        StopReason = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "StopReason"),
+            type = "string",
+            name = "StopReason",
+            target_id = prelude.String.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.StopDurableExecutionsByFunctionOutput = schema.new({
+    id = id.from(_N, "StopDurableExecutionsByFunctionResponse"),
+    type = "structure",
+    members = {
+        JobId = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionOutput", "JobId"),
+            type = "string",
+            name = "JobId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobStatus = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionOutput", "JobStatus"),
+            type = "string",
+            name = "JobStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        JobType = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionOutput", "JobType"),
+            type = "string",
+            name = "JobType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartTimestamp = schema.new({
+            id = id.from(_N, "StopDurableExecutionsByFunctionOutput", "StartTimestamp"),
+            type = "timestamp",
+            name = "StartTimestamp",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -13768,6 +14250,18 @@ M.AddPermission = schema.operation({
     },
 })
 
+M.CancelDurableExecutionJob = schema.operation({
+    id = id.from("com.amazonaws.lambda", "CancelDurableExecutionJob"),
+    input = M.CancelDurableExecutionJobInput,
+    output = M.CancelDurableExecutionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2025-12-01/functions/{FunctionName}/durable-execution-jobs/cancel" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CheckpointDurableExecution = schema.operation({
     id = id.from("com.amazonaws.lambda", "CheckpointDurableExecution"),
     input = M.CheckpointDurableExecutionInput,
@@ -14104,6 +14598,18 @@ M.GetDurableExecutionHistory = schema.operation({
     },
 })
 
+M.GetDurableExecutionJob = schema.operation({
+    id = id.from("com.amazonaws.lambda", "GetDurableExecutionJob"),
+    input = M.GetDurableExecutionJobInput,
+    output = M.GetDurableExecutionJobOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2025-12-01/functions/{FunctionName}/durable-execution-jobs/job" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetDurableExecutionState = schema.operation({
     id = id.from("com.amazonaws.lambda", "GetDurableExecutionState"),
     input = M.GetDurableExecutionStateInput,
@@ -14387,6 +14893,18 @@ M.ListCodeSigningConfigs = schema.operation({
     output = M.ListCodeSigningConfigsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/2020-04-22/code-signing-configs" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListDurableExecutionJobs = schema.operation({
+    id = id.from("com.amazonaws.lambda", "ListDurableExecutionJobs"),
+    input = M.ListDurableExecutionJobsInput,
+    output = M.ListDurableExecutionJobsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/2025-12-01/functions/{FunctionName}/durable-execution-jobs" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -14747,6 +15265,18 @@ M.StopDurableExecution = schema.operation({
     output = M.StopDurableExecutionOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/2025-12-01/durable-executions/{DurableExecutionArn}/stop" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StopDurableExecutionsByFunction = schema.operation({
+    id = id.from("com.amazonaws.lambda", "StopDurableExecutionsByFunction"),
+    input = M.StopDurableExecutionsByFunctionInput,
+    output = M.StopDurableExecutionsByFunctionOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/2025-12-01/functions/{FunctionName}/durable-executions/stop" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

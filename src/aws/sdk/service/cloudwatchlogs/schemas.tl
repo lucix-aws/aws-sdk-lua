@@ -160,6 +160,8 @@ M.EntityKeyAttributes = schema.new({ type = "map", map_key = prelude.String, map
 
 M.EntityAttributes = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.HttpHeaders = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
 M.AllowedFields = schema.new({ type = "list", list_member = M.RecordField })
 
 M.OutputFormats = schema.new({ type = "list", list_member = prelude.String })
@@ -704,6 +706,31 @@ M.AnomalyDetector = schema.new({
     },
 })
 
+M.ApiKeyAuthentication = schema.new({
+    id = id.from(_N, "ApiKeyAuthentication"),
+    type = "structure",
+    members = {
+        headerName = schema.new({
+            id = id.from(_N, "ApiKeyAuthentication", "headerName"),
+            type = "string",
+            name = "headerName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        secretArn = schema.new({
+            id = id.from(_N, "ApiKeyAuthentication", "secretArn"),
+            type = "string",
+            name = "secretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AssociateKmsKeyInput = schema.new({
     id = id.from(_N, "AssociateKmsKeyRequest"),
     type = "structure",
@@ -903,6 +930,22 @@ M.ValidationException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BearerTokenAuthentication = schema.new({
+    id = id.from(_N, "BearerTokenAuthentication"),
+    type = "structure",
+    members = {
+        secretArn = schema.new({
+            id = id.from(_N, "BearerTokenAuthentication", "secretArn"),
+            type = "string",
+            name = "secretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -4763,6 +4806,108 @@ M.DescribeSubscriptionFiltersInput = schema.new({
     },
 })
 
+M.HttpBasicAuthentication = schema.new({
+    id = id.from(_N, "HttpBasicAuthentication"),
+    type = "structure",
+    members = {
+        username = schema.new({
+            id = id.from(_N, "HttpBasicAuthentication", "username"),
+            type = "string",
+            name = "username",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        secretArn = schema.new({
+            id = id.from(_N, "HttpBasicAuthentication", "secretArn"),
+            type = "string",
+            name = "secretArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.HttpAuthentication = schema.new({
+    id = id.from(_N, "HttpAuthentication"),
+    type = "union",
+    members = {
+        apiKey = schema.new({
+            id = id.from(_N, "HttpAuthentication", "apiKey"),
+            type = "structure",
+            name = "apiKey",
+            target_id = id.from(_N, "ApiKeyAuthentication"),
+            target = M.ApiKeyAuthentication,
+        }),
+        bearerToken = schema.new({
+            id = id.from(_N, "HttpAuthentication", "bearerToken"),
+            type = "structure",
+            name = "bearerToken",
+            target_id = id.from(_N, "BearerTokenAuthentication"),
+            target = M.BearerTokenAuthentication,
+        }),
+        httpBasic = schema.new({
+            id = id.from(_N, "HttpAuthentication", "httpBasic"),
+            type = "structure",
+            name = "httpBasic",
+            target_id = id.from(_N, "HttpBasicAuthentication"),
+            target = M.HttpBasicAuthentication,
+        }),
+    },
+})
+
+M.OtlpDestinationConfiguration = schema.new({
+    id = id.from(_N, "OtlpDestinationConfiguration"),
+    type = "structure",
+    members = {
+        endpoint = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "endpoint"),
+            type = "string",
+            name = "endpoint",
+            target_id = prelude.String.id,
+        }),
+        logsEndpoint = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "logsEndpoint"),
+            type = "string",
+            name = "logsEndpoint",
+            target_id = prelude.String.id,
+        }),
+        tracesEndpoint = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "tracesEndpoint"),
+            type = "string",
+            name = "tracesEndpoint",
+            target_id = prelude.String.id,
+        }),
+        maxPayloadSizeInBytes = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "maxPayloadSizeInBytes"),
+            type = "integer",
+            name = "maxPayloadSizeInBytes",
+            target_id = prelude.Integer.id,
+        }),
+        headers = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "headers"),
+            type = "map",
+            name = "headers",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        authentication = schema.new({
+            id = id.from(_N, "OtlpDestinationConfiguration", "authentication"),
+            type = "union",
+            name = "authentication",
+            target_id = id.from(_N, "HttpAuthentication"),
+            target = M.HttpAuthentication,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.SubscriptionFilter = schema.new({
     id = id.from(_N, "SubscriptionFilter"),
     type = "structure",
@@ -4830,6 +4975,13 @@ M.SubscriptionFilter = schema.new({
             name = "emitSystemFields",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        otlpDestination = schema.new({
+            id = id.from(_N, "SubscriptionFilter", "otlpDestination"),
+            type = "structure",
+            name = "otlpDestination",
+            target_id = id.from(_N, "OtlpDestinationConfiguration"),
+            target = M.OtlpDestinationConfiguration,
         }),
     },
 })
@@ -9279,9 +9431,6 @@ M.PutSubscriptionFilterInput = schema.new({
             type = "string",
             name = "destinationArn",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         roleArn = schema.new({
             id = id.from(_N, "PutSubscriptionFilterInput", "roleArn"),
@@ -9316,6 +9465,13 @@ M.PutSubscriptionFilterInput = schema.new({
             name = "emitSystemFields",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+        otlpDestination = schema.new({
+            id = id.from(_N, "PutSubscriptionFilterInput", "otlpDestination"),
+            type = "structure",
+            name = "otlpDestination",
+            target_id = id.from(_N, "OtlpDestinationConfiguration"),
+            target = M.OtlpDestinationConfiguration,
         }),
     },
 })

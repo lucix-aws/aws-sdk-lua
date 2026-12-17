@@ -28,6 +28,7 @@ local record Client
     createCustomVerificationEmailTemplate: function(Client, types.CreateCustomVerificationEmailTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateCustomVerificationEmailTemplateOutput>
     createDedicatedIpPool: function(Client, types.CreateDedicatedIpPoolInput, ? base_client.InvokeOptions): async.Operation<types.CreateDedicatedIpPoolOutput>
     createDeliverabilityTestReport: function(Client, types.CreateDeliverabilityTestReportInput, ? base_client.InvokeOptions): async.Operation<types.CreateDeliverabilityTestReportOutput>
+    createDnsSetupUrl: function(Client, types.CreateDnsSetupUrlInput, ? base_client.InvokeOptions): async.Operation<types.CreateDnsSetupUrlOutput>
     createEmailIdentity: function(Client, types.CreateEmailIdentityInput, ? base_client.InvokeOptions): async.Operation<types.CreateEmailIdentityOutput>
     createEmailIdentityPolicy: function(Client, types.CreateEmailIdentityPolicyInput, ? base_client.InvokeOptions): async.Operation<types.CreateEmailIdentityPolicyOutput>
     createEmailTemplate: function(Client, types.CreateEmailTemplateInput, ? base_client.InvokeOptions): async.Operation<types.CreateEmailTemplateOutput>
@@ -69,9 +70,11 @@ local record Client
     getEmailIdentityPolicies: function(Client, types.GetEmailIdentityPoliciesInput, ? base_client.InvokeOptions): async.Operation<types.GetEmailIdentityPoliciesOutput>
     getEmailTemplate: function(Client, types.GetEmailTemplateInput, ? base_client.InvokeOptions): async.Operation<types.GetEmailTemplateOutput>
     getExportJob: function(Client, types.GetExportJobInput, ? base_client.InvokeOptions): async.Operation<types.GetExportJobOutput>
+    getHealth: function(Client, types.GetHealthInput, ? base_client.InvokeOptions): async.Operation<types.GetHealthOutput>
     getImportJob: function(Client, types.GetImportJobInput, ? base_client.InvokeOptions): async.Operation<types.GetImportJobOutput>
     getMessageInsights: function(Client, types.GetMessageInsightsInput, ? base_client.InvokeOptions): async.Operation<types.GetMessageInsightsOutput>
     getMultiRegionEndpoint: function(Client, types.GetMultiRegionEndpointInput, ? base_client.InvokeOptions): async.Operation<types.GetMultiRegionEndpointOutput>
+    getRecommendation: function(Client, types.GetRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.GetRecommendationOutput>
     getReputationEntity: function(Client, types.GetReputationEntityInput, ? base_client.InvokeOptions): async.Operation<types.GetReputationEntityOutput>
     getSuppressedDestination: function(Client, types.GetSuppressedDestinationInput, ? base_client.InvokeOptions): async.Operation<types.GetSuppressedDestinationOutput>
     getTenant: function(Client, types.GetTenantInput, ? base_client.InvokeOptions): async.Operation<types.GetTenantOutput>
@@ -88,6 +91,7 @@ local record Client
     listExportJobs: function(Client, types.ListExportJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListExportJobsOutput>
     listImportJobs: function(Client, types.ListImportJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListImportJobsOutput>
     listMultiRegionEndpoints: function(Client, types.ListMultiRegionEndpointsInput, ? base_client.InvokeOptions): async.Operation<types.ListMultiRegionEndpointsOutput>
+    listRecommendationEvents: function(Client, types.ListRecommendationEventsInput, ? base_client.InvokeOptions): async.Operation<types.ListRecommendationEventsOutput>
     listRecommendations: function(Client, types.ListRecommendationsInput, ? base_client.InvokeOptions): async.Operation<types.ListRecommendationsOutput>
     listReputationEntities: function(Client, types.ListReputationEntitiesInput, ? base_client.InvokeOptions): async.Operation<types.ListReputationEntitiesOutput>
     listResourceTenants: function(Client, types.ListResourceTenantsInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceTenantsOutput>
@@ -133,6 +137,7 @@ local record Client
     updateCustomVerificationEmailTemplate: function(Client, types.UpdateCustomVerificationEmailTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateCustomVerificationEmailTemplateOutput>
     updateEmailIdentityPolicy: function(Client, types.UpdateEmailIdentityPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEmailIdentityPolicyOutput>
     updateEmailTemplate: function(Client, types.UpdateEmailTemplateInput, ? base_client.InvokeOptions): async.Operation<types.UpdateEmailTemplateOutput>
+    updateRecommendation: function(Client, types.UpdateRecommendationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateRecommendationOutput>
     updateReputationEntityCustomerManagedStatus: function(Client, types.UpdateReputationEntityCustomerManagedStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateReputationEntityCustomerManagedStatusOutput>
     updateReputationEntityPolicy: function(Client, types.UpdateReputationEntityPolicyInput, ? base_client.InvokeOptions): async.Operation<types.UpdateReputationEntityPolicyOutput>
 end
@@ -217,6 +222,10 @@ end
 
 function C:createDeliverabilityTestReport(input: types.CreateDeliverabilityTestReportInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDeliverabilityTestReportOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDeliverabilityTestReport as schema.OperationSchema, input, options) as async.Operation<types.CreateDeliverabilityTestReportOutput>
+end
+
+function C:createDnsSetupUrl(input: types.CreateDnsSetupUrlInput, options?: base_client.InvokeOptions): async.Operation<types.CreateDnsSetupUrlOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateDnsSetupUrl as schema.OperationSchema, input, options) as async.Operation<types.CreateDnsSetupUrlOutput>
 end
 
 function C:createEmailIdentity(input: types.CreateEmailIdentityInput, options?: base_client.InvokeOptions): async.Operation<types.CreateEmailIdentityOutput>
@@ -383,6 +392,10 @@ function C:getExportJob(input: types.GetExportJobInput, options?: base_client.In
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetExportJob as schema.OperationSchema, input, options) as async.Operation<types.GetExportJobOutput>
 end
 
+function C:getHealth(input: types.GetHealthInput, options?: base_client.InvokeOptions): async.Operation<types.GetHealthOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetHealth as schema.OperationSchema, input, options) as async.Operation<types.GetHealthOutput>
+end
+
 function C:getImportJob(input: types.GetImportJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetImportJobOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetImportJob as schema.OperationSchema, input, options) as async.Operation<types.GetImportJobOutput>
 end
@@ -393,6 +406,10 @@ end
 
 function C:getMultiRegionEndpoint(input: types.GetMultiRegionEndpointInput, options?: base_client.InvokeOptions): async.Operation<types.GetMultiRegionEndpointOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetMultiRegionEndpoint as schema.OperationSchema, input, options) as async.Operation<types.GetMultiRegionEndpointOutput>
+end
+
+function C:getRecommendation(input: types.GetRecommendationInput, options?: base_client.InvokeOptions): async.Operation<types.GetRecommendationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetRecommendation as schema.OperationSchema, input, options) as async.Operation<types.GetRecommendationOutput>
 end
 
 function C:getReputationEntity(input: types.GetReputationEntityInput, options?: base_client.InvokeOptions): async.Operation<types.GetReputationEntityOutput>
@@ -457,6 +474,10 @@ end
 
 function C:listMultiRegionEndpoints(input: types.ListMultiRegionEndpointsInput, options?: base_client.InvokeOptions): async.Operation<types.ListMultiRegionEndpointsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListMultiRegionEndpoints as schema.OperationSchema, input, options) as async.Operation<types.ListMultiRegionEndpointsOutput>
+end
+
+function C:listRecommendationEvents(input: types.ListRecommendationEventsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRecommendationEventsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListRecommendationEvents as schema.OperationSchema, input, options) as async.Operation<types.ListRecommendationEventsOutput>
 end
 
 function C:listRecommendations(input: types.ListRecommendationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListRecommendationsOutput>
@@ -637,6 +658,10 @@ end
 
 function C:updateEmailTemplate(input: types.UpdateEmailTemplateInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateEmailTemplateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateEmailTemplate as schema.OperationSchema, input, options) as async.Operation<types.UpdateEmailTemplateOutput>
+end
+
+function C:updateRecommendation(input: types.UpdateRecommendationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateRecommendationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateRecommendation as schema.OperationSchema, input, options) as async.Operation<types.UpdateRecommendationOutput>
 end
 
 function C:updateReputationEntityCustomerManagedStatus(input: types.UpdateReputationEntityCustomerManagedStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateReputationEntityCustomerManagedStatusOutput>

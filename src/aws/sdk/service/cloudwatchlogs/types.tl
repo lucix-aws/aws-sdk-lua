@@ -245,6 +245,17 @@ local record M
         anomalyVisibilityTime: number
     end
 
+    -- Sends the secret value in the header named by headerName, for example
+    -- x-api-key: secret-value.
+    record ApiKeyAuthentication
+        -- The name of the HTTP header that carries the API key. The name can't start with
+        -- x-amz- or proxy-.
+        headerName: string
+        -- The ARN of the Secrets Manager secret whose value is the API key, exactly as the
+        -- endpoint expects it.
+        secretArn: string
+    end
+
     record AssociateKmsKeyInput
         -- The name of the log group.
         -- In your AssociateKmsKey operation, you must specify either the
@@ -331,6 +342,12 @@ local record M
     -- One of the parameters for the request is not valid.
     record ValidationException
         message: string
+    end
+
+    -- Sends Authorization: Bearer secret-value.
+    record BearerTokenAuthentication
+        -- The ARN of the Secrets Manager secret whose value is the bearer token.
+        secretArn: string
     end
 
     record CancelExportTaskInput
@@ -2291,6 +2308,79 @@ local record M
         "ByLogStream"
     end
 
+    -- Sends Authorization: Basic followed by the Base64 encoding of
+    -- username:secret-value.
+    record HttpBasicAuthentication
+        -- The user name for HTTP basic authentication. The user name can't contain a colon
+        -- (:).
+        username: string
+        -- The ARN of the Secrets Manager secret whose value is the password.
+        secretArn: string
+    end
+
+    -- The credential that CloudWatch Logs sends to an OTLP endpoint. Specify exactly one of
+    -- apiKey, bearerToken, and httpBasic.
+    -- Each method references a secret in Secrets Manager in the same account and Region
+    -- as the subscription filter. The entire secret string is sent as the credential, so store it
+    -- as plain text, not as a JSON key-value pair.
+    -- You must have secretsmanager:GetSecretValue permission on the secret and
+    -- kms:Decrypt permission on its key. The secret's resource policy must allow
+    -- the logs.amazonaws.com service principal to call
+    -- secretsmanager:GetSecretValue. The key policy of the customer managed KMS key that encrypts the secret must allow the same principal to call
+    -- kms:Decrypt. You can't use the
+    -- Amazon Web Services managed key aws/secretsmanager. When you update the secret value, CloudWatch Logs uses the new value without any change to the subscription filter.
+    record HttpAuthentication
+        -- Sends the secret value in a header that you name.
+        apiKey: ApiKeyAuthentication
+        -- Sends the secret value as a bearer token in the Authorization
+        -- header.
+        bearerToken: BearerTokenAuthentication
+        -- Sends HTTP Basic authentication, with a user name that you specify and the secret value as
+        -- the password.
+        httpBasic: HttpBasicAuthentication
+    end
+
+    -- The configuration for delivering log events to an HTTPS endpoint that accepts
+    -- OpenTelemetry Protocol (OTLP) data over HTTP. CloudWatch Logs sends gzip-compressed
+    -- protobuf payloads.
+    -- Each signal that the subscription filter delivers needs a URL. Spans, which are log events
+    -- whose @data_format is AWS-OTEL-TRACE-V1, go to
+    -- tracesEndpoint, or to endpoint with /v1/traces
+    -- appended. All other log events go to logsEndpoint, or to endpoint
+    -- with /v1/logs appended. Unless fieldSelectionCriteria limits
+    -- @data_format, the filter delivers both signals, so specify endpoint
+    -- or both logsEndpoint and tracesEndpoint.
+    -- Each URL must use HTTPS on port 443 or 4318, and must name a DNS host that resolves only to
+    -- public IP addresses. A URL can't be an IP address, and can't contain user information, a
+    -- query string, or a fragment. URLs can't point to CloudWatch Logs or X-Ray
+    -- endpoints. CloudWatch Logs doesn't follow HTTP redirects.
+    record OtlpDestinationConfiguration
+        -- The base HTTPS URL of the OTLP endpoint. CloudWatch Logs appends
+        -- /v1/logs for logs and /v1/traces for traces. If you also specify
+        -- logsEndpoint or tracesEndpoint, that URL is used for its signal
+        -- instead.
+        endpoint: string
+        -- The full HTTPS URL to send logs to. CloudWatch Logs uses this URL exactly as given.
+        -- If you specify both endpoint and logsEndpoint, logs are sent to
+        -- logsEndpoint.
+        logsEndpoint: string
+        -- The full HTTPS URL to send traces to. CloudWatch Logs uses this URL exactly as given.
+        -- If you specify both endpoint and tracesEndpoint, traces are sent to
+        -- tracesEndpoint.
+        tracesEndpoint: string
+        -- The maximum uncompressed size, in bytes, of the body of one request to the endpoint.
+        -- Valid values are from 65,536 to 4,194,304. The default is 1,048,576.
+        maxPayloadSizeInBytes: number
+        -- Up to 20 additional HTTP headers to send with every request, for example vendor-specific
+        -- settings. Header names can't be standard HTTP header names, can't start with
+        -- x-amz- or proxy-, and can't be the header that
+        -- authentication sets. Don't use headers for credentials. Use
+        -- authentication instead.
+        headers: {string : string}
+        -- How CloudWatch Logs authenticates to the endpoint. The credential is stored in Secrets Manager, and the subscription filter stores only the ARN of the secret.
+        authentication: HttpAuthentication
+    end
+
     -- Represents a subscription filter.
     record SubscriptionFilter
         -- The name of the subscription filter.
@@ -2298,7 +2388,8 @@ local record M
         -- The name of the log group.
         logGroupName: string
         filterPattern: string
-        -- The Amazon Resource Name (ARN) of the destination.
+        -- The Amazon Resource Name (ARN) of the destination. This is absent for subscription
+        -- filters that deliver to an OTLP endpoint. For those, see otlpDestination.
         destinationArn: string
         roleArn: string
         distribution: string
@@ -2318,6 +2409,12 @@ local record M
         -- destination. Returns the emitSystemFields value if it was specified when the
         -- subscription filter was created.
         emitSystemFields: {string}
+        -- The configuration of the OTLP endpoint that this subscription filter delivers log events
+        -- to. This is present only for subscription filters created with otlpDestination.
+        -- For these filters, destinationArn, roleArn, and
+        -- distribution are absent. Secret
+        -- values are never returned, only the ARNs of the secrets.
+        otlpDestination: OtlpDestinationConfiguration
     end
 
     record DescribeSubscriptionFiltersOutput
@@ -3506,7 +3603,7 @@ local record M
     -- specified type. It's a casting processor that changes the types of the specified fields.
     -- Values can be converted into one of the following datatypes: integer,
     -- double, string and boolean.
-    -- For more information about this processor including examples, see trimString in the CloudWatch Logs User Guide.
+    -- For more information about this processor including examples, see typeConverter in the CloudWatch Logs User Guide.
     record TypeConverter
         -- An array of TypeConverterEntry objects, where each object contains the
         -- information about one field to change the type of.
@@ -4335,10 +4432,14 @@ local record M
         -- EVENT_LOGS.
         -- For Amazon Bedrock Knowledge Bases, the valid values are
         -- APPLICATION_LOGS and TRACES.
+        -- For Claude Managed Agents for Amazon Bedrock, the valid value is
+        -- TRACES.
         -- For CloudFront, the valid value is ACCESS_LOGS.
         -- For query execution logs from CloudWatch Logs Insights, the valid value is
         -- INSIGHTS_QUERY_LOGS.
         -- For Amazon CodeWhisperer, the valid value is EVENT_LOGS.
+        -- For Config, the valid value is
+        -- AWS_CONFIG_CONFIGURATION_ITEM_LOGS.
         -- For DevOps Agent, the valid value is APPLICATION_LOGS.
         -- For Amazon EKS Auto Mode, the valid values are AUTO_MODE_BLOCK_STORAGE_LOGS,
         -- AUTO_MODE_COMPUTE_LOGS, AUTO_MODE_IPAM_LOGS, and
@@ -4360,6 +4461,8 @@ local record M
         -- For Entity Resolution, the valid value is WORKFLOW_LOGS.
         -- For Amazon EventBridge Event Bus (Custom), the valid values are INFO_LOGS and
         -- ERROR_LOGS.
+        -- For Amazon GameLift Servers, the valid value is
+        -- QUEUE_PLACEMENT_LOGS.
         -- For IAM Identity Center, the valid value is
         -- ERROR_LOGS.
         -- For Network Firewall Proxy, the valid values are ALERT_LOGS,
@@ -4373,8 +4476,8 @@ local record M
         -- For Amazon Q in Connect AI agents, the valid value is
         -- EVENT_LOGS.
         -- For Quick, the valid values are AGENT_HOURS_LOGS,
-        -- AGENT_METADATA_LOGS, CHAT_LOGS, DLP_LOGS,
-        -- FEEDBACK_LOGS, INDEX_USAGE_LOGS, and
+        -- AGENT_METADATA_LOGS, APPS_LOGS, CHAT_LOGS,
+        -- DLP_LOGS, FEEDBACK_LOGS, INDEX_USAGE_LOGS, and
         -- KB_FILE_SYNC_LOGS.
         -- For Route 53 Global Resolver, the valid value is
         -- GLOBAL_RESOLVER_LOGS.
@@ -4396,6 +4499,7 @@ local record M
         -- AUTHENTICATION_LOGS, WORKMAIL_AVAILABILITY_PROVIDER_LOGS,
         -- WORKMAIL_MAILBOX_ACCESS_LOGS, and
         -- WORKMAIL_PERSONAL_ACCESS_TOKEN_LOGS.
+        -- For Amazon WorkSpaces, the valid value is AGENTIC_WS_USAGE_LOGS.
         logType: string
         -- An optional list of key-value pairs to associate with the resource.
         -- For more information about tagging, see Tagging Amazon Web Services resources
@@ -4748,8 +4852,9 @@ local record M
         filterName: string
         -- A filter pattern for subscribing to a filtered stream of log events.
         filterPattern: string
-        -- The ARN of the destination to deliver matching log events to. Currently, the supported
-        -- destinations are:
+        -- The ARN of the destination to deliver matching log events to. You must specify exactly
+        -- one of destinationArn and otlpDestination. The supported destinations
+        -- for destinationArn are:
         -- An Amazon Kinesis stream belonging to the same account as the subscription filter,
         -- for same-account delivery.
         -- A logical destination (specified using an ARN) belonging to a different account,
@@ -4764,11 +4869,13 @@ local record M
         destinationArn: string
         -- The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log
         -- events to the destination stream. You don't need to provide the ARN when you are working with
-        -- a logical destination for cross-account delivery.
+        -- a logical destination for cross-account delivery. Don't specify roleArn with
+        -- otlpDestination.
         roleArn: string
         -- The method used to distribute log data to the destination. By default, log data is
         -- grouped by log stream, but the grouping can be set to random for a more even distribution.
-        -- This property is only applicable when the destination is an Amazon Kinesis data stream.
+        -- This property is only applicable when the destination is an Amazon Kinesis data stream. It
+        -- is ignored with otlpDestination.
         distribution: string
         -- This parameter is valid only for log groups that have an active log transformer. For more
         -- information about log transformers, see PutTransformer.
@@ -4782,12 +4889,29 @@ local record M
         -- AND, OR, IN, NOT IN. Example:
         -- @aws.region NOT IN ["cn-north-1"] or @aws.account = "123456789012" AND
         -- @aws.region = "us-east-1". Maximum length: 2000 characters.
+        -- With otlpDestination, you can also select on @data_format. For
+        -- example, @data_format = "AWS-OTEL-TRACE-V1" delivers only spans, and
+        -- @data_format != "AWS-OTEL-TRACE-V1" delivers only log events. You can't use
+        -- @data_format with destinationArn.
         fieldSelectionCriteria: string
         -- A list of system fields to include in the log events sent to the subscription destination.
         -- Valid values are @aws.account, @aws.region, and
         -- @source.log. These fields provide
-        -- source information for centralized log data in the forwarded payload.
+        -- source information for centralized log data in the forwarded payload. Don't specify
+        -- emitSystemFields with otlpDestination.
         emitSystemFields: {string}
+        -- The configuration for delivering matching log events to an HTTPS endpoint that accepts
+        -- OpenTelemetry Protocol (OTLP) data, such as a third-party observability platform. You must
+        -- specify exactly one of destinationArn and otlpDestination.
+        -- When you specify otlpDestination, don't specify roleArn or
+        -- emitSystemFields. The request fails if you do. distribution doesn't
+        -- apply.
+        -- Each time you create or update the subscription filter, CloudWatch Logs validates the
+        -- configuration. It checks that both you and CloudWatch Logs can read the secret referenced
+        -- in authentication. It then sends a small test record to the URL of each signal
+        -- that the filter delivers. Each URL must respond with a 2xx status. The request succeeds only if all
+        -- of these checks succeed. The test record might appear in your observability platform.
+        otlpDestination: OtlpDestinationConfiguration
     end
 
     record PutSubscriptionFilterOutput

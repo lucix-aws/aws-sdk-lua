@@ -162,6 +162,7 @@ local record M
         "ap-southeast-6"
         "us-isob-west-1"
         "eusc-de-east-1"
+        "sa-west-1"
     end
 
     -- A complex type that identifies the CloudWatch alarm that you want Amazon Route 53
@@ -505,6 +506,7 @@ local record M
         "ap-southeast-6"
         "us-isob-west-1"
         "eusc-de-east-1"
+        "sa-west-1"
     end
 
     -- (Private hosted zones only) A complex type that contains information about an Amazon VPC.
@@ -812,6 +814,7 @@ local record M
         "ap-east-2"
         "ap-southeast-6"
         "eusc-de-east-1"
+        "sa-west-1"
     end
 
     -- Information specific to the resource record.

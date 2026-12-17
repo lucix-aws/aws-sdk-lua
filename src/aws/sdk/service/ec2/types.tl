@@ -15854,6 +15854,12 @@ local record M
         VpcId: string
         -- The tags to assign to the security group.
         TagSpecifications: {TagSpecification}
+        -- The maximum number of inbound or outbound rules for the security group. Use this
+        -- parameter to set a limit that differs from your quota for inbound or outbound rules
+        -- per security group. The value applies separately to IPv4 inbound, IPv4 outbound, IPv6
+        -- inbound, and IPv6 outbound rules. The value must be at least 1 and can't exceed your
+        -- quota for security group rules per network interface.
+        MaxRules: number
         -- Checks whether you have the required permissions for the action, without actually making the request,
         -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
         -- Otherwise, it is UnauthorizedOperation.
@@ -15867,6 +15873,8 @@ local record M
         Tags: {Tag}
         -- The security group ARN.
         SecurityGroupArn: string
+        -- The maximum number of inbound or outbound rules for the security group.
+        MaxRules: number
     end
 
     record CreateSnapshotInput
@@ -32069,6 +32077,30 @@ local record M
         Filters: {Filter}
     end
 
+    enum MaxRulesUpdateStatusCode
+        "modify-in-progress"
+        "modify-complete"
+        "modify-failed"
+    end
+
+    -- Describes the status and requested value of an update to the maximum number of
+    -- inbound or outbound rules (MaxRules) for a security group.
+    record MaxRulesUpdate
+        -- The requested MaxRules value. This value isn't present if the update
+        -- removes MaxRules from the security group, or if you set
+        -- MaxRules when you created the security group.
+        Value: number
+        -- The status of the update can be one of the following:
+        -- modify-in-progress: The update is in progress.
+        -- modify-complete: The update succeeded.
+        -- modify-failed: The update failed. For the reason, see
+        -- message.
+        Status: string
+        -- The reason that the update failed. This value is present only if the status is
+        -- modify-failed.
+        Message: string
+    end
+
     -- Describes a security group.
     record SecurityGroup
         -- The ID of the security group.
@@ -32081,6 +32113,13 @@ local record M
         VpcId: string
         -- The ARN of the security group.
         SecurityGroupArn: string
+        -- The maximum number of inbound or outbound rules for the security group.
+        MaxRules: number
+        -- The status of the most recent update to MaxRules for the security group.
+        -- This information is present while an update is in progress and for a limited time after
+        -- it completes or fails. Setting MaxRules when you create a security group also
+        -- counts as an update. To find the current value, check maxRules.
+        MaxRulesUpdate: MaxRulesUpdate
         -- The Amazon Web Services account ID of the owner of the security group.
         OwnerId: string
         -- The name of the security group.
@@ -40707,6 +40746,8 @@ local record M
         Tags: {Tag}
         -- The VPC ID in which the security group was created.
         PrimaryVpcId: string
+        -- The maximum number of inbound or outbound rules for the security group.
+        MaxRules: number
     end
 
     record GetSecurityGroupsForVpcOutput
@@ -43748,6 +43789,27 @@ local record M
         RouteServer: RouteServer
     end
 
+    record ModifySecurityGroupAttributeInput
+        -- The ID of the security group.
+        GroupId: string
+        -- The maximum number of inbound or outbound rules for the security group. The value
+        -- must be at least 1 and can't exceed your quota for security group rules per network
+        -- interface. If the security group has a MaxRules value, the new value must
+        -- differ from it.
+        MaxRules: number
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record ModifySecurityGroupAttributeOutput
+        -- The ID of the security group.
+        GroupId: string
+        -- The status and requested value of the update.
+        MaxRulesUpdate: MaxRulesUpdate
+    end
+
     -- Describes a security group rule.
     -- You must specify exactly one of the following parameters, based on the rule type:
     -- CidrIpv4
@@ -46644,6 +46706,28 @@ local record M
     end
 
     record ResetNetworkInterfaceAttributeOutput
+    end
+
+    enum SecurityGroupAttributeName
+        "maxRules"
+    end
+
+    record ResetSecurityGroupAttributeInput
+        -- The ID of the security group.
+        GroupId: string
+        -- The name of the attribute to reset. Specify maxRules.
+        Attribute: string
+        -- Checks whether you have the required permissions for the action, without actually making the request,
+        -- and provides an error response. If you have the required permissions, the error response is DryRunOperation.
+        -- Otherwise, it is UnauthorizedOperation.
+        DryRun: boolean
+    end
+
+    record ResetSecurityGroupAttributeOutput
+        -- The ID of the security group.
+        GroupId: string
+        -- The status of the update.
+        MaxRulesUpdate: MaxRulesUpdate
     end
 
     record ResetSnapshotAttributeInput

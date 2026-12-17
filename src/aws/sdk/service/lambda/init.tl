@@ -20,6 +20,7 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     addLayerVersionPermission: function(Client, types.AddLayerVersionPermissionInput, ? base_client.InvokeOptions): async.Operation<types.AddLayerVersionPermissionOutput>
     addPermission: function(Client, types.AddPermissionInput, ? base_client.InvokeOptions): async.Operation<types.AddPermissionOutput>
+    cancelDurableExecutionJob: function(Client, types.CancelDurableExecutionJobInput, ? base_client.InvokeOptions): async.Operation<types.CancelDurableExecutionJobOutput>
     checkpointDurableExecution: function(Client, types.CheckpointDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.CheckpointDurableExecutionOutput>
     createAlias: function(Client, types.CreateAliasInput, ? base_client.InvokeOptions): async.Operation<types.CreateAliasOutput>
     createCapacityProvider: function(Client, types.CreateCapacityProviderInput, ? base_client.InvokeOptions): async.Operation<types.CreateCapacityProviderOutput>
@@ -48,6 +49,7 @@ local record Client
     getCodeSigningConfig: function(Client, types.GetCodeSigningConfigInput, ? base_client.InvokeOptions): async.Operation<types.GetCodeSigningConfigOutput>
     getDurableExecution: function(Client, types.GetDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.GetDurableExecutionOutput>
     getDurableExecutionHistory: function(Client, types.GetDurableExecutionHistoryInput, ? base_client.InvokeOptions): async.Operation<types.GetDurableExecutionHistoryOutput>
+    getDurableExecutionJob: function(Client, types.GetDurableExecutionJobInput, ? base_client.InvokeOptions): async.Operation<types.GetDurableExecutionJobOutput>
     getDurableExecutionState: function(Client, types.GetDurableExecutionStateInput, ? base_client.InvokeOptions): async.Operation<types.GetDurableExecutionStateOutput>
     getEventSourceMapping: function(Client, types.GetEventSourceMappingInput, ? base_client.InvokeOptions): async.Operation<types.GetEventSourceMappingOutput>
     getFunction: function(Client, types.GetFunctionInput, ? base_client.InvokeOptions): async.Operation<types.GetFunctionOutput>
@@ -72,6 +74,7 @@ local record Client
     listAliases: function(Client, types.ListAliasesInput, ? base_client.InvokeOptions): async.Operation<types.ListAliasesOutput>
     listCapacityProviders: function(Client, types.ListCapacityProvidersInput, ? base_client.InvokeOptions): async.Operation<types.ListCapacityProvidersOutput>
     listCodeSigningConfigs: function(Client, types.ListCodeSigningConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListCodeSigningConfigsOutput>
+    listDurableExecutionJobs: function(Client, types.ListDurableExecutionJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListDurableExecutionJobsOutput>
     listDurableExecutionsByFunction: function(Client, types.ListDurableExecutionsByFunctionInput, ? base_client.InvokeOptions): async.Operation<types.ListDurableExecutionsByFunctionOutput>
     listEventSourceMappings: function(Client, types.ListEventSourceMappingsInput, ? base_client.InvokeOptions): async.Operation<types.ListEventSourceMappingsOutput>
     listFunctionEventInvokeConfigs: function(Client, types.ListFunctionEventInvokeConfigsInput, ? base_client.InvokeOptions): async.Operation<types.ListFunctionEventInvokeConfigsOutput>
@@ -102,6 +105,7 @@ local record Client
     sendDurableExecutionCallbackHeartbeat: function(Client, types.SendDurableExecutionCallbackHeartbeatInput, ? base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackHeartbeatOutput>
     sendDurableExecutionCallbackSuccess: function(Client, types.SendDurableExecutionCallbackSuccessInput, ? base_client.InvokeOptions): async.Operation<types.SendDurableExecutionCallbackSuccessOutput>
     stopDurableExecution: function(Client, types.StopDurableExecutionInput, ? base_client.InvokeOptions): async.Operation<types.StopDurableExecutionOutput>
+    stopDurableExecutionsByFunction: function(Client, types.StopDurableExecutionsByFunctionInput, ? base_client.InvokeOptions): async.Operation<types.StopDurableExecutionsByFunctionOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAlias: function(Client, types.UpdateAliasInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAliasOutput>
@@ -163,6 +167,10 @@ end
 
 function C:addPermission(input: types.AddPermissionInput, options?: base_client.InvokeOptions): async.Operation<types.AddPermissionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AddPermission as schema.OperationSchema, input, options) as async.Operation<types.AddPermissionOutput>
+end
+
+function C:cancelDurableExecutionJob(input: types.CancelDurableExecutionJobInput, options?: base_client.InvokeOptions): async.Operation<types.CancelDurableExecutionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CancelDurableExecutionJob as schema.OperationSchema, input, options) as async.Operation<types.CancelDurableExecutionJobOutput>
 end
 
 function C:checkpointDurableExecution(input: types.CheckpointDurableExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.CheckpointDurableExecutionOutput>
@@ -277,6 +285,10 @@ function C:getDurableExecutionHistory(input: types.GetDurableExecutionHistoryInp
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDurableExecutionHistory as schema.OperationSchema, input, options) as async.Operation<types.GetDurableExecutionHistoryOutput>
 end
 
+function C:getDurableExecutionJob(input: types.GetDurableExecutionJobInput, options?: base_client.InvokeOptions): async.Operation<types.GetDurableExecutionJobOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDurableExecutionJob as schema.OperationSchema, input, options) as async.Operation<types.GetDurableExecutionJobOutput>
+end
+
 function C:getDurableExecutionState(input: types.GetDurableExecutionStateInput, options?: base_client.InvokeOptions): async.Operation<types.GetDurableExecutionStateOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetDurableExecutionState as schema.OperationSchema, input, options) as async.Operation<types.GetDurableExecutionStateOutput>
 end
@@ -371,6 +383,10 @@ end
 
 function C:listCodeSigningConfigs(input: types.ListCodeSigningConfigsInput, options?: base_client.InvokeOptions): async.Operation<types.ListCodeSigningConfigsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListCodeSigningConfigs as schema.OperationSchema, input, options) as async.Operation<types.ListCodeSigningConfigsOutput>
+end
+
+function C:listDurableExecutionJobs(input: types.ListDurableExecutionJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListDurableExecutionJobsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListDurableExecutionJobs as schema.OperationSchema, input, options) as async.Operation<types.ListDurableExecutionJobsOutput>
 end
 
 function C:listDurableExecutionsByFunction(input: types.ListDurableExecutionsByFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.ListDurableExecutionsByFunctionOutput>
@@ -491,6 +507,10 @@ end
 
 function C:stopDurableExecution(input: types.StopDurableExecutionInput, options?: base_client.InvokeOptions): async.Operation<types.StopDurableExecutionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopDurableExecution as schema.OperationSchema, input, options) as async.Operation<types.StopDurableExecutionOutput>
+end
+
+function C:stopDurableExecutionsByFunction(input: types.StopDurableExecutionsByFunctionInput, options?: base_client.InvokeOptions): async.Operation<types.StopDurableExecutionsByFunctionOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StopDurableExecutionsByFunction as schema.OperationSchema, input, options) as async.Operation<types.StopDurableExecutionsByFunctionOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>

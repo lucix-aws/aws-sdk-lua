@@ -332,6 +332,7 @@ local record M
 
     enum PrevalidationType
         "DNS_PREVALIDATION"
+        "DNS"
     end
 
     enum AcmeDomainValidationStatus

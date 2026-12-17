@@ -648,6 +648,8 @@ M.AIBenchmarkInferenceComponentList = schema.new({ type = "list", list_member = 
 
 M.AIMlReservationArnList = schema.new({ type = "list", list_member = prelude.String })
 
+M.AIRecommendationAcceleratorLimitList = schema.new({ type = "list", list_member = M.AIRecommendationAcceleratorLimit })
+
 M.CustomImageContainerArguments = schema.new({ type = "list", list_member = prelude.String })
 
 M.CustomImageContainerEntrypoint = schema.new({ type = "list", list_member = prelude.String })
@@ -737,6 +739,8 @@ M.RuleParameters = schema.new({ type = "map", map_key = prelude.String, map_valu
 M.AIRecommendationOptimizationDetailList = schema.new({ type = "list", list_member = M.AIRecommendationOptimizationDetail })
 
 M.ExpectedPerformanceList = schema.new({ type = "list", list_member = M.AIRecommendationPerformanceMetric })
+
+M.AIRecommendationTargetEvaluationList = schema.new({ type = "list", list_member = M.AIRecommendationTargetEvaluation })
 
 M.MetricDataList = schema.new({ type = "list", list_member = M.MetricDatum })
 
@@ -847,6 +851,8 @@ M.AttributeNames = schema.new({ type = "list", list_member = prelude.String })
 M.InstanceGroupNames = schema.new({ type = "list", list_member = prelude.String })
 
 M.AIRecommendationOptimizationConfigMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
+
+M.AIRecommendationPriceFilterList = schema.new({ type = "list", list_member = M.AIRecommendationPriceFilter })
 
 M.EksRoleAccessEntries = schema.new({ type = "list", list_member = prelude.String })
 
@@ -2510,6 +2516,22 @@ M.AIRecommendationAdapterDetails = schema.new({
     },
 })
 
+M.AIRecommendationRoutingConfig = schema.new({
+    id = id.from(_N, "AIRecommendationRoutingConfig"),
+    type = "structure",
+    members = {
+        RoutingStrategy = schema.new({
+            id = id.from(_N, "AIRecommendationRoutingConfig", "RoutingStrategy"),
+            type = "string",
+            name = "RoutingStrategy",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AIRecommendationDeploymentS3Channel = schema.new({
     id = id.from(_N, "AIRecommendationDeploymentS3Channel"),
     type = "structure",
@@ -2577,6 +2599,108 @@ M.AIRecommendationDeploymentConfiguration = schema.new({
             type = "integer",
             name = "MinCpuMemoryRequiredInMb",
             target_id = prelude.Integer.id,
+        }),
+        RoutingConfig = schema.new({
+            id = id.from(_N, "AIRecommendationDeploymentConfiguration", "RoutingConfig"),
+            type = "structure",
+            name = "RoutingConfig",
+            target_id = id.from(_N, "AIRecommendationRoutingConfig"),
+            target = M.AIRecommendationRoutingConfig,
+        }),
+    },
+})
+
+M.AIRecommendationPriceFilter = schema.new({
+    id = id.from(_N, "AIRecommendationPriceFilter"),
+    type = "structure",
+    members = {
+        Field = schema.new({
+            id = id.from(_N, "AIRecommendationPriceFilter", "Field"),
+            type = "string",
+            name = "Field",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "AIRecommendationPriceFilter", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationPriceSource = schema.new({
+    id = id.from(_N, "AIRecommendationPriceSource"),
+    type = "structure",
+    members = {
+        ServiceCode = schema.new({
+            id = id.from(_N, "AIRecommendationPriceSource", "ServiceCode"),
+            type = "string",
+            name = "ServiceCode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AIRecommendationPriceSource", "Filters"),
+            type = "list",
+            name = "Filters",
+            target_id = prelude.Document.id,
+            list_member = M.AIRecommendationPriceFilter,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationEstimatedCost = schema.new({
+    id = id.from(_N, "AIRecommendationEstimatedCost"),
+    type = "structure",
+    members = {
+        HourlyPrice = schema.new({
+            id = id.from(_N, "AIRecommendationEstimatedCost", "HourlyPrice"),
+            type = "double",
+            name = "HourlyPrice",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CostPerMillionTokens = schema.new({
+            id = id.from(_N, "AIRecommendationEstimatedCost", "CostPerMillionTokens"),
+            type = "double",
+            name = "CostPerMillionTokens",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Currency = schema.new({
+            id = id.from(_N, "AIRecommendationEstimatedCost", "Currency"),
+            type = "string",
+            name = "Currency",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PriceSource = schema.new({
+            id = id.from(_N, "AIRecommendationEstimatedCost", "PriceSource"),
+            type = "structure",
+            name = "PriceSource",
+            target_id = id.from(_N, "AIRecommendationPriceSource"),
+            target = M.AIRecommendationPriceSource,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -2693,6 +2817,55 @@ M.AIRecommendationOptimizationDetail = schema.new({
     },
 })
 
+M.AIRecommendationTargetEvaluation = schema.new({
+    id = id.from(_N, "AIRecommendationTargetEvaluation"),
+    type = "structure",
+    members = {
+        Metric = schema.new({
+            id = id.from(_N, "AIRecommendationTargetEvaluation", "Metric"),
+            type = "string",
+            name = "Metric",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Stat = schema.new({
+            id = id.from(_N, "AIRecommendationTargetEvaluation", "Stat"),
+            type = "string",
+            name = "Stat",
+            target_id = prelude.String.id,
+        }),
+        Target = schema.new({
+            id = id.from(_N, "AIRecommendationTargetEvaluation", "Target"),
+            type = "float",
+            name = "Target",
+            target_id = prelude.Float.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "AIRecommendationTargetEvaluation", "Value"),
+            type = "double",
+            name = "Value",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Result = schema.new({
+            id = id.from(_N, "AIRecommendationTargetEvaluation", "Result"),
+            type = "string",
+            name = "Result",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AIRecommendation = schema.new({
     id = id.from(_N, "AIRecommendation"),
     type = "structure",
@@ -2744,6 +2917,76 @@ M.AIRecommendation = schema.new({
             target_id = id.from(_N, "AIRecommendationAdapterDetails"),
             target = M.AIRecommendationAdapterDetails,
         }),
+        TargetEvaluations = schema.new({
+            id = id.from(_N, "AIRecommendation", "TargetEvaluations"),
+            type = "list",
+            name = "TargetEvaluations",
+            target_id = prelude.Document.id,
+            list_member = M.AIRecommendationTargetEvaluation,
+        }),
+        EstimatedCost = schema.new({
+            id = id.from(_N, "AIRecommendation", "EstimatedCost"),
+            type = "structure",
+            name = "EstimatedCost",
+            target_id = id.from(_N, "AIRecommendationEstimatedCost"),
+            target = M.AIRecommendationEstimatedCost,
+        }),
+    },
+})
+
+M.AIRecommendationNodeSelector = schema.new({
+    id = id.from(_N, "AIRecommendationNodeSelector"),
+    type = "structure",
+    members = {
+        InstanceType = schema.new({
+            id = id.from(_N, "AIRecommendationNodeSelector", "InstanceType"),
+            type = "string",
+            name = "InstanceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationAcceleratorLimit = schema.new({
+    id = id.from(_N, "AIRecommendationAcceleratorLimit"),
+    type = "structure",
+    members = {
+        Selector = schema.new({
+            id = id.from(_N, "AIRecommendationAcceleratorLimit", "Selector"),
+            type = "structure",
+            name = "Selector",
+            target_id = id.from(_N, "AIRecommendationNodeSelector"),
+            target = M.AIRecommendationNodeSelector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxAcceleratorDevices = schema.new({
+            id = id.from(_N, "AIRecommendationAcceleratorLimit", "MaxAcceleratorDevices"),
+            type = "integer",
+            name = "MaxAcceleratorDevices",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationResourceLimits = schema.new({
+    id = id.from(_N, "AIRecommendationResourceLimits"),
+    type = "structure",
+    members = {
+        AcceleratorLimits = schema.new({
+            id = id.from(_N, "AIRecommendationResourceLimits", "AcceleratorLimits"),
+            type = "list",
+            name = "AcceleratorLimits",
+            target_id = prelude.Document.id,
+            list_member = M.AIRecommendationAcceleratorLimit,
+        }),
     },
 })
 
@@ -2765,6 +3008,13 @@ M.AIRecommendationComputeSpec = schema.new({
             target_id = id.from(_N, "AICapacityReservationConfig"),
             target = M.AICapacityReservationConfig,
         }),
+        ResourceLimits = schema.new({
+            id = id.from(_N, "AIRecommendationComputeSpec", "ResourceLimits"),
+            type = "structure",
+            name = "ResourceLimits",
+            target_id = id.from(_N, "AIRecommendationResourceLimits"),
+            target = M.AIRecommendationResourceLimits,
+        }),
     },
 })
 
@@ -2780,6 +3030,18 @@ M.AIRecommendationConstraint = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        Stat = schema.new({
+            id = id.from(_N, "AIRecommendationConstraint", "Stat"),
+            type = "string",
+            name = "Stat",
+            target_id = prelude.String.id,
+        }),
+        Target = schema.new({
+            id = id.from(_N, "AIRecommendationConstraint", "Target"),
+            type = "float",
+            name = "Target",
+            target_id = prelude.Float.id,
         }),
     },
 })

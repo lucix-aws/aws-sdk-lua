@@ -3776,6 +3776,31 @@ M.VerifyMacOutput = schema.new({
     },
 })
 
+M.StoredPinBlockVerification = schema.new({
+    id = id.from(_N, "StoredPinBlockVerification"),
+    type = "structure",
+    members = {
+        EncryptedPinBlock = schema.new({
+            id = id.from(_N, "StoredPinBlockVerification", "EncryptedPinBlock"),
+            type = "string",
+            name = "EncryptedPinBlock",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PinBlockFormat = schema.new({
+            id = id.from(_N, "StoredPinBlockVerification", "PinBlockFormat"),
+            type = "string",
+            name = "PinBlockFormat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.VisaPinVerification = schema.new({
     id = id.from(_N, "VisaPinVerification"),
     type = "structure",
@@ -3818,6 +3843,13 @@ M.PinVerificationAttributes = schema.new({
             name = "Ibm3624Pin",
             target_id = id.from(_N, "Ibm3624PinVerification"),
             target = M.Ibm3624PinVerification,
+        }),
+        StoredPinBlock = schema.new({
+            id = id.from(_N, "PinVerificationAttributes", "StoredPinBlock"),
+            type = "structure",
+            name = "StoredPinBlock",
+            target_id = id.from(_N, "StoredPinBlockVerification"),
+            target = M.StoredPinBlockVerification,
         }),
     },
 })

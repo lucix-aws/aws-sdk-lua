@@ -3671,6 +3671,7 @@ local record M
     enum ProtectedJobWorkerComputeType
         "CR.1X"
         "CR.4X"
+        "CR.8X"
     end
 
     -- The configuration of the compute resources for a PySpark job.

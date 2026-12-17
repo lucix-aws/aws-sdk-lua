@@ -136,6 +136,24 @@ function M.items_list_multi_region_endpoints(client, input)
     })
 end
 
+--- Returns a page iterator for listRecommendationEvents.
+function M.pages_list_recommendation_events(client, input)
+    return paginator.pages(client, "listRecommendationEvents", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Events",
+    })
+end
+
+--- Returns an item iterator for listRecommendationEvents.
+function M.items_list_recommendation_events(client, input)
+    return paginator.items(client, "listRecommendationEvents", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Events",
+    })
+end
+
 --- Returns a page iterator for listRecommendations.
 function M.pages_list_recommendations(client, input)
     return paginator.pages(client, "listRecommendations", input, {

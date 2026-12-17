@@ -94,6 +94,24 @@ function M.items_list_code_signing_configs(client, input)
     })
 end
 
+--- Returns a page iterator for listDurableExecutionJobs.
+function M.pages_list_durable_execution_jobs(client, input)
+    return paginator.pages(client, "listDurableExecutionJobs", input, {
+        input_token = "Marker",
+        output_token = "NextMarker",
+        items = "Jobs",
+    })
+end
+
+--- Returns an item iterator for listDurableExecutionJobs.
+function M.items_list_durable_execution_jobs(client, input)
+    return paginator.items(client, "listDurableExecutionJobs", input, {
+        input_token = "Marker",
+        output_token = "NextMarker",
+        items = "Jobs",
+    })
+end
+
 --- Returns a page iterator for listDurableExecutionsByFunction.
 function M.pages_list_durable_executions_by_function(client, input)
     return paginator.pages(client, "listDurableExecutionsByFunction", input, {

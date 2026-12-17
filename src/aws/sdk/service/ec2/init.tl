@@ -761,6 +761,7 @@ local record Client
     modifyPublicIpDnsNameOptions: function(Client, types.ModifyPublicIpDnsNameOptionsInput, ? base_client.InvokeOptions): async.Operation<types.ModifyPublicIpDnsNameOptionsOutput>
     modifyReservedInstances: function(Client, types.ModifyReservedInstancesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyReservedInstancesOutput>
     modifyRouteServer: function(Client, types.ModifyRouteServerInput, ? base_client.InvokeOptions): async.Operation<types.ModifyRouteServerOutput>
+    modifySecurityGroupAttribute: function(Client, types.ModifySecurityGroupAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ModifySecurityGroupAttributeOutput>
     modifySecurityGroupRules: function(Client, types.ModifySecurityGroupRulesInput, ? base_client.InvokeOptions): async.Operation<types.ModifySecurityGroupRulesOutput>
     modifySnapshotAttribute: function(Client, types.ModifySnapshotAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ModifySnapshotAttributeOutput>
     modifySnapshotTier: function(Client, types.ModifySnapshotTierInput, ? base_client.InvokeOptions): async.Operation<types.ModifySnapshotTierOutput>
@@ -849,6 +850,7 @@ local record Client
     resetImageAttribute: function(Client, types.ResetImageAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ResetImageAttributeOutput>
     resetInstanceAttribute: function(Client, types.ResetInstanceAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ResetInstanceAttributeOutput>
     resetNetworkInterfaceAttribute: function(Client, types.ResetNetworkInterfaceAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ResetNetworkInterfaceAttributeOutput>
+    resetSecurityGroupAttribute: function(Client, types.ResetSecurityGroupAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ResetSecurityGroupAttributeOutput>
     resetSnapshotAttribute: function(Client, types.ResetSnapshotAttributeInput, ? base_client.InvokeOptions): async.Operation<types.ResetSnapshotAttributeOutput>
     restoreAddressToClassic: function(Client, types.RestoreAddressToClassicInput, ? base_client.InvokeOptions): async.Operation<types.RestoreAddressToClassicOutput>
     restoreImageFromRecycleBin: function(Client, types.RestoreImageFromRecycleBinInput, ? base_client.InvokeOptions): async.Operation<types.RestoreImageFromRecycleBinOutput>
@@ -3901,6 +3903,10 @@ function C:modifyRouteServer(input: types.ModifyRouteServerInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyRouteServer as schema.OperationSchema, input, options) as async.Operation<types.ModifyRouteServerOutput>
 end
 
+function C:modifySecurityGroupAttribute(input: types.ModifySecurityGroupAttributeInput, options?: base_client.InvokeOptions): async.Operation<types.ModifySecurityGroupAttributeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifySecurityGroupAttribute as schema.OperationSchema, input, options) as async.Operation<types.ModifySecurityGroupAttributeOutput>
+end
+
 function C:modifySecurityGroupRules(input: types.ModifySecurityGroupRulesInput, options?: base_client.InvokeOptions): async.Operation<types.ModifySecurityGroupRulesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifySecurityGroupRules as schema.OperationSchema, input, options) as async.Operation<types.ModifySecurityGroupRulesOutput>
 end
@@ -4251,6 +4257,10 @@ end
 
 function C:resetNetworkInterfaceAttribute(input: types.ResetNetworkInterfaceAttributeInput, options?: base_client.InvokeOptions): async.Operation<types.ResetNetworkInterfaceAttributeOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResetNetworkInterfaceAttribute as schema.OperationSchema, input, options) as async.Operation<types.ResetNetworkInterfaceAttributeOutput>
+end
+
+function C:resetSecurityGroupAttribute(input: types.ResetSecurityGroupAttributeInput, options?: base_client.InvokeOptions): async.Operation<types.ResetSecurityGroupAttributeOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ResetSecurityGroupAttribute as schema.OperationSchema, input, options) as async.Operation<types.ResetSecurityGroupAttributeOutput>
 end
 
 function C:resetSnapshotAttribute(input: types.ResetSnapshotAttributeInput, options?: base_client.InvokeOptions): async.Operation<types.ResetSnapshotAttributeOutput>

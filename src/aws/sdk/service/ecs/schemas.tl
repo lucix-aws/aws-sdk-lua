@@ -910,6 +910,24 @@ M.ManagedInstancesStorageConfiguration = schema.new({
             name = "storageSizeGiB",
             target_id = prelude.Integer.id,
         }),
+        volumeType = schema.new({
+            id = id.from(_N, "ManagedInstancesStorageConfiguration", "volumeType"),
+            type = "string",
+            name = "volumeType",
+            target_id = prelude.String.id,
+        }),
+        iops = schema.new({
+            id = id.from(_N, "ManagedInstancesStorageConfiguration", "iops"),
+            type = "integer",
+            name = "iops",
+            target_id = prelude.Integer.id,
+        }),
+        throughputMiBps = schema.new({
+            id = id.from(_N, "ManagedInstancesStorageConfiguration", "throughputMiBps"),
+            type = "integer",
+            name = "throughputMiBps",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 

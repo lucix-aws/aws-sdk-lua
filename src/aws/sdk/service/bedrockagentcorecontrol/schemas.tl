@@ -20518,6 +20518,22 @@ M.PrivateKeyJwtConfig = schema.new({
     },
 })
 
+M.TokenRefreshConfigType = schema.new({
+    id = id.from(_N, "TokenRefreshConfigType"),
+    type = "structure",
+    members = {
+        refreshBeforeExpirySeconds = schema.new({
+            id = id.from(_N, "TokenRefreshConfigType", "refreshBeforeExpirySeconds"),
+            type = "integer",
+            name = "refreshBeforeExpirySeconds",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CustomOauth2ProviderConfigInput = schema.new({
     id = id.from(_N, "CustomOauth2ProviderConfigInput"),
     type = "structure",
@@ -20569,6 +20585,13 @@ M.CustomOauth2ProviderConfigInput = schema.new({
             name = "onBehalfOfTokenExchangeConfig",
             target_id = id.from(_N, "OnBehalfOfTokenExchangeConfigType"),
             target = M.OnBehalfOfTokenExchangeConfigType,
+        }),
+        tokenRefreshConfig = schema.new({
+            id = id.from(_N, "CustomOauth2ProviderConfigInput", "tokenRefreshConfig"),
+            type = "structure",
+            name = "tokenRefreshConfig",
+            target_id = id.from(_N, "TokenRefreshConfigType"),
+            target = M.TokenRefreshConfigType,
         }),
         clientAuthenticationMethod = schema.new({
             id = id.from(_N, "CustomOauth2ProviderConfigInput", "clientAuthenticationMethod"),
@@ -21059,6 +21082,13 @@ M.CustomOauth2ProviderConfigOutput = schema.new({
             name = "onBehalfOfTokenExchangeConfig",
             target_id = id.from(_N, "OnBehalfOfTokenExchangeConfigType"),
             target = M.OnBehalfOfTokenExchangeConfigType,
+        }),
+        tokenRefreshConfig = schema.new({
+            id = id.from(_N, "CustomOauth2ProviderConfigOutput", "tokenRefreshConfig"),
+            type = "structure",
+            name = "tokenRefreshConfig",
+            target_id = id.from(_N, "TokenRefreshConfigType"),
+            target = M.TokenRefreshConfigType,
         }),
         clientAuthenticationMethod = schema.new({
             id = id.from(_N, "CustomOauth2ProviderConfigOutput", "clientAuthenticationMethod"),

@@ -36756,6 +36756,12 @@ M.CreateSecurityGroupInput = schema.new({
                 [traits.XML_NAME] = { name = "TagSpecification" },
             },
         }),
+        MaxRules = schema.new({
+            id = id.from(_N, "CreateSecurityGroupInput", "MaxRules"),
+            type = "integer",
+            name = "MaxRules",
+            target_id = prelude.Integer.id,
+        }),
         DryRun = schema.new({
             id = id.from(_N, "CreateSecurityGroupInput", "DryRun"),
             type = "boolean",
@@ -36802,6 +36808,16 @@ M.CreateSecurityGroupOutput = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "securityGroupArn" },
                 [traits.EC2_QUERY_NAME] = { name = "SecurityGroupArn" },
+            },
+        }),
+        MaxRules = schema.new({
+            id = id.from(_N, "CreateSecurityGroupOutput", "MaxRules"),
+            type = "integer",
+            name = "MaxRules",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRules" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRules" },
             },
         }),
     },
@@ -79172,6 +79188,43 @@ M.DescribeSecurityGroupsInput = schema.new({
     },
 })
 
+M.MaxRulesUpdate = schema.new({
+    id = id.from(_N, "MaxRulesUpdate"),
+    type = "structure",
+    members = {
+        Value = schema.new({
+            id = id.from(_N, "MaxRulesUpdate", "Value"),
+            type = "integer",
+            name = "Value",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "value" },
+                [traits.EC2_QUERY_NAME] = { name = "Value" },
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "MaxRulesUpdate", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "status" },
+                [traits.EC2_QUERY_NAME] = { name = "Status" },
+            },
+        }),
+        Message = schema.new({
+            id = id.from(_N, "MaxRulesUpdate", "Message"),
+            type = "string",
+            name = "Message",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "message" },
+                [traits.EC2_QUERY_NAME] = { name = "Message" },
+            },
+        }),
+    },
+})
+
 M.SecurityGroup = schema.new({
     id = id.from(_N, "SecurityGroup"),
     type = "structure",
@@ -79226,6 +79279,27 @@ M.SecurityGroup = schema.new({
             traits = {
                 [traits.XML_NAME] = { name = "securityGroupArn" },
                 [traits.EC2_QUERY_NAME] = { name = "SecurityGroupArn" },
+            },
+        }),
+        MaxRules = schema.new({
+            id = id.from(_N, "SecurityGroup", "MaxRules"),
+            type = "integer",
+            name = "MaxRules",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRules" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRules" },
+            },
+        }),
+        MaxRulesUpdate = schema.new({
+            id = id.from(_N, "SecurityGroup", "MaxRulesUpdate"),
+            type = "structure",
+            name = "MaxRulesUpdate",
+            target_id = id.from(_N, "MaxRulesUpdate"),
+            target = M.MaxRulesUpdate,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRulesUpdate" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRulesUpdate" },
             },
         }),
         OwnerId = schema.new({
@@ -101900,6 +101974,16 @@ M.SecurityGroupForVpc = schema.new({
                 [traits.EC2_QUERY_NAME] = { name = "PrimaryVpcId" },
             },
         }),
+        MaxRules = schema.new({
+            id = id.from(_N, "SecurityGroupForVpc", "MaxRules"),
+            type = "integer",
+            name = "MaxRules",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRules" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRules" },
+            },
+        }),
     },
 })
 
@@ -109423,6 +109507,62 @@ M.ModifyRouteServerOutput = schema.new({
     },
 })
 
+M.ModifySecurityGroupAttributeInput = schema.new({
+    id = id.from(_N, "ModifySecurityGroupAttributeRequest"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "ModifySecurityGroupAttributeInput", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxRules = schema.new({
+            id = id.from(_N, "ModifySecurityGroupAttributeInput", "MaxRules"),
+            type = "integer",
+            name = "MaxRules",
+            target_id = prelude.Integer.id,
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "ModifySecurityGroupAttributeInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ModifySecurityGroupAttributeOutput = schema.new({
+    id = id.from(_N, "ModifySecurityGroupAttributeResult"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "ModifySecurityGroupAttributeOutput", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "groupId" },
+                [traits.EC2_QUERY_NAME] = { name = "GroupId" },
+            },
+        }),
+        MaxRulesUpdate = schema.new({
+            id = id.from(_N, "ModifySecurityGroupAttributeOutput", "MaxRulesUpdate"),
+            type = "structure",
+            name = "MaxRulesUpdate",
+            target_id = id.from(_N, "MaxRulesUpdate"),
+            target = M.MaxRulesUpdate,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRulesUpdate" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRulesUpdate" },
+            },
+        }),
+    },
+})
+
 M.SecurityGroupRuleRequest = schema.new({
     id = id.from(_N, "SecurityGroupRuleRequest"),
     type = "structure",
@@ -116778,6 +116918,65 @@ M.ResetNetworkInterfaceAttributeInput = schema.new({
 })
 
 M.ResetNetworkInterfaceAttributeOutput = prelude.Unit
+
+M.ResetSecurityGroupAttributeInput = schema.new({
+    id = id.from(_N, "ResetSecurityGroupAttributeRequest"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "ResetSecurityGroupAttributeInput", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Attribute = schema.new({
+            id = id.from(_N, "ResetSecurityGroupAttributeInput", "Attribute"),
+            type = "string",
+            name = "Attribute",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DryRun = schema.new({
+            id = id.from(_N, "ResetSecurityGroupAttributeInput", "DryRun"),
+            type = "boolean",
+            name = "DryRun",
+            target_id = prelude.Boolean.id,
+        }),
+    },
+})
+
+M.ResetSecurityGroupAttributeOutput = schema.new({
+    id = id.from(_N, "ResetSecurityGroupAttributeResult"),
+    type = "structure",
+    members = {
+        GroupId = schema.new({
+            id = id.from(_N, "ResetSecurityGroupAttributeOutput", "GroupId"),
+            type = "string",
+            name = "GroupId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.XML_NAME] = { name = "groupId" },
+                [traits.EC2_QUERY_NAME] = { name = "GroupId" },
+            },
+        }),
+        MaxRulesUpdate = schema.new({
+            id = id.from(_N, "ResetSecurityGroupAttributeOutput", "MaxRulesUpdate"),
+            type = "structure",
+            name = "MaxRulesUpdate",
+            target_id = id.from(_N, "MaxRulesUpdate"),
+            target = M.MaxRulesUpdate,
+            traits = {
+                [traits.XML_NAME] = { name = "maxRulesUpdate" },
+                [traits.EC2_QUERY_NAME] = { name = "MaxRulesUpdate" },
+            },
+        }),
+    },
+})
 
 M.ResetSnapshotAttributeInput = schema.new({
     id = id.from(_N, "ResetSnapshotAttributeRequest"),
@@ -128747,6 +128946,17 @@ M.ModifyRouteServer = schema.operation({
     },
 })
 
+M.ModifySecurityGroupAttribute = schema.operation({
+    id = id.from("com.amazonaws.ec2", "ModifySecurityGroupAttribute"),
+    input = M.ModifySecurityGroupAttributeInput,
+    output = M.ModifySecurityGroupAttributeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ModifySecurityGroupRules = schema.operation({
     id = id.from("com.amazonaws.ec2", "ModifySecurityGroupRules"),
     input = M.ModifySecurityGroupRulesInput,
@@ -129708,6 +129918,17 @@ M.ResetNetworkInterfaceAttribute = schema.operation({
     id = id.from("com.amazonaws.ec2", "ResetNetworkInterfaceAttribute"),
     input = M.ResetNetworkInterfaceAttributeInput,
     output = M.ResetNetworkInterfaceAttributeOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ResetSecurityGroupAttribute = schema.operation({
+    id = id.from("com.amazonaws.ec2", "ResetSecurityGroupAttribute"),
+    input = M.ResetSecurityGroupAttributeInput,
+    output = M.ResetSecurityGroupAttributeOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

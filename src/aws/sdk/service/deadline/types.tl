@@ -4534,6 +4534,7 @@ local record M
         "COMPUTE"
         "LICENSE"
         "PERSISTENT_VOLUME"
+        "COMPUTE_IDLE"
     end
 
     -- A list of statistics for a session.

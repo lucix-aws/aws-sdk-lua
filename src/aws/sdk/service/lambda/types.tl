@@ -4,9 +4,9 @@ local record M
 
     type AcceleratorMemoryGB = number
 
-    -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate.
+    -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
     record AcceleratorConfig
-        -- The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available.
+        -- The minimum amount of memory (in GB) of each accelerator device exposed to the execution environment. Lambda might allocate more, depending on the accelerator instance types available. Valid values: 3, 6, 12, 16, 24, 48.
         AcceleratorMemorySize: number
     end
 
@@ -105,6 +105,7 @@ local record M
         "ReservedFunctionInvocationRateLimitExceeded"
         "CallerRateLimitExceeded"
         "ConcurrentSnapshotCreateLimitExceeded"
+        "ConcurrentJobLimitExceeded"
     end
 
     -- The request throughput limit was exceeded. For more information, see Lambda quotas.
@@ -281,7 +282,7 @@ local record M
 
     -- A scaling policy for the capacity provider that automatically adjusts capacity to maintain a target value for a specific metric.
     record TargetTrackingScalingPolicy
-        -- The predefined metric type to track for scaling decisions.
+        -- The predefined metric type to track for scaling decisions. Use LambdaCapacityProviderAverageCPUUtilization to scale on the average CPU utilization of compute instances, or LambdaCapacityProviderAverageGPUUtilization to scale on the average GPU utilization of GPU instances.
         PredefinedMetricType: string
         -- The target value for the metric that the scaling policy attempts to maintain through scaling actions.
         TargetValue: number
@@ -301,9 +302,9 @@ local record M
     record InstanceRequirements
         -- A list of supported CPU architectures for compute instances. Valid values include x86_64 and arm64.
         Architectures: {string}
-        -- A list of EC2 instance types that the capacity provider is allowed to use. If not specified, all compatible instance types are allowed.
+        -- A list of EC2 instance types that the capacity provider is allowed to use. You can use wildcards to specify an instance family, for example g6.*. If not specified, all compatible instance types are allowed.
         AllowedInstanceTypes: {string}
-        -- A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements.
+        -- A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements. You can use wildcards to specify an instance family, for example g6.*.
         ExcludedInstanceTypes: {string}
     end
 
@@ -659,6 +660,8 @@ local record M
         FunctionName: string
         -- The tenant identifier for the chained invocation.
         TenantId: string
+        -- Up to 3,583 bytes of base64-encoded data about the invoking durable function to pass to the invoked function in the context object.
+        ClientContext: string
         -- The X-Ray trace header to use when starting the chained invocation. This parameter is optional. If you omit this value, the child invocation inherits the parent durable execution's trace header. Specify this value on the START update for the chained invocation operation. For more information about the header format, see Tracing header in the X-Ray Developer Guide.
         XAmznTraceId: string
     end
@@ -1341,6 +1344,14 @@ local record M
     record PauseDurableExecutionOutput
     end
 
+    -- The request would exceed a service quota. For more information about Lambda service quotas, see Lambda quotas. To request a quota increase, see Requesting a quota increase in the Service Quotas User Guide.
+    record ServiceQuotaExceededException
+        -- The exception type.
+        Type: string
+        -- The exception message.
+        Message: string
+    end
+
     record ResumeDurableExecutionInput
         -- The Amazon Resource Name (ARN) of the durable execution.
         DurableExecutionArn: string
@@ -1520,7 +1531,7 @@ local record M
         FunctionName: string
         -- When true, the event source mapping is active. When false, Lambda pauses polling and invocation. Default: True
         Enabled: boolean
-        -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Amazon Kinesis – Default 100. Max 10,000. Amazon DynamoDB Streams – Default 100. Max 10,000. Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10. Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000. Self-managed Apache Kafka – Default 100. Max 10,000. Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000. DocumentDB – Default 100. Max 10,000.
+        -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Amazon Kinesis – Default 100. Max 10,000. Amazon DynamoDB Streams – Default 100. Max 10,000. Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10. Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000. Self-managed Apache Kafka – Default 100. Max 10,000. Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000. DocumentDB – Default 100. Max 10,000.
         BatchSize: number
         -- An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see Lambda event filtering.
         FilterCriteria: FilterCriteria
@@ -1532,7 +1543,7 @@ local record M
         LoggingConfig: EventSourceMappingLoggingConfig
         -- (Amazon SQS only) The scaling configuration for the event source. For more information, see Configuring maximum concurrency for Amazon SQS event sources.
         ScalingConfig: ScalingConfig
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently.
         ParallelizationFactor: number
@@ -1590,7 +1601,7 @@ local record M
         StartingPositionTimestamp: number
         -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
         BatchSize: number
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
         ParallelizationFactor: number
@@ -1665,7 +1676,7 @@ local record M
         StartingPositionTimestamp: number
         -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
         BatchSize: number
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
         ParallelizationFactor: number
@@ -1746,7 +1757,7 @@ local record M
         StartingPositionTimestamp: number
         -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
         BatchSize: number
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
         ParallelizationFactor: number
@@ -1827,7 +1838,7 @@ local record M
         StartingPositionTimestamp: number
         -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
         BatchSize: number
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
         ParallelizationFactor: number
@@ -1901,7 +1912,7 @@ local record M
         FunctionName: string
         -- When true, the event source mapping is active. When false, Lambda pauses polling and invocation. Default: True
         Enabled: boolean
-        -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Amazon Kinesis – Default 100. Max 10,000. Amazon DynamoDB Streams – Default 100. Max 10,000. Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10. Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000. Self-managed Apache Kafka – Default 100. Max 10,000. Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000. DocumentDB – Default 100. Max 10,000.
+        -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Amazon Kinesis – Default 100. Max 10,000. Amazon DynamoDB Streams – Default 100. Max 10,000. Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max is 10. Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000. Self-managed Apache Kafka – Default 100. Max 10,000. Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000. DocumentDB – Default 100. Max 10,000.
         BatchSize: number
         -- An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see Lambda event filtering.
         FilterCriteria: FilterCriteria
@@ -1912,7 +1923,7 @@ local record M
         LoggingConfig: EventSourceMappingLoggingConfig
         -- (Amazon SQS only) The scaling configuration for the event source. For more information, see Configuring maximum concurrency for Amazon SQS event sources.
         ScalingConfig: ScalingConfig
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode. Not supported for Kafka event source mappings when ConsumptionMode is Queue.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently.
         ParallelizationFactor: number
@@ -1948,7 +1959,7 @@ local record M
         StartingPositionTimestamp: number
         -- The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
         BatchSize: number
-        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        -- The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1. For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the event source mapping uses provisioned mode.
         MaximumBatchingWindowInSeconds: number
         -- (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
         ParallelizationFactor: number
@@ -2006,6 +2017,35 @@ local record M
         EventSourceMappingArn: string
         -- (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see provisioned mode.
         ProvisionedPollerConfig: ProvisionedPollerConfig
+    end
+
+    record CancelDurableExecutionJobInput
+        -- The name or ARN of the Lambda durable function. You can specify the function in one of the following formats: Function name, such as my-function or my-function:1 with a version. Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function. Partial ARN, such as 123456789012:function:my-function. You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length. You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a ResourceNotFoundException.
+        FunctionName: string
+        -- The ID of the job. StopDurableExecutionsByFunction returns this ID when it starts the job.
+        JobId: string
+    end
+
+    enum DurableExecutionJobStatus
+        "IN_PROGRESS"
+        "CANCELLING"
+        "CANCELLED"
+        "COMPLETED"
+        "FAILED"
+        "TIMED_OUT"
+    end
+
+    enum DurableExecutionJobType
+        "StopDurableExecutionsByFunction"
+    end
+
+    record CancelDurableExecutionJobOutput
+        -- The ID of the job.
+        JobId: string
+        -- The status of the job: CANCELLING or CANCELLED.
+        JobStatus: string
+        -- The type of job.
+        JobType: string
     end
 
     -- The specified code signing configuration does not exist.
@@ -2306,7 +2346,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -2575,7 +2615,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -2665,6 +2705,53 @@ local record M
     end
 
     record DeleteFunctionUrlConfigOutput
+    end
+
+    record GetDurableExecutionJobInput
+        -- The name or ARN of the Lambda durable function. You can specify the function in one of the following formats: Function name, such as my-function or my-function:1 with a version. Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function. Partial ARN, such as 123456789012:function:my-function. You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length. You don't need to specify a version. If you do, and the job wasn't started for that version or covers all versions, this operation returns a ResourceNotFoundException.
+        FunctionName: string
+        -- The ID of the job. StopDurableExecutionsByFunction returns this ID when it starts the job.
+        JobId: string
+    end
+
+    enum StopDurableExecutionsByFunctionStatusFilter
+        "RUNNING"
+        "PAUSED"
+    end
+
+    -- The filters and progress of a job that StopDurableExecutionsByFunction started. For more information, see Stop job progress.
+    record StopDurableExecutionsByFunctionDetails
+        -- The function version whose executions the job stops. This field isn't present for a job that covers all versions.
+        Qualifier: string
+        -- The statuses of the executions that the job stops.
+        ExecutionStatuses: {string}
+        -- The job stops only executions that started before this time. If you didn't specify StartedBefore in the request, this is the time when Lambda received the request.
+        StartedBefore: number
+        -- Specifies whether the job is a dry run, which counts the matching executions without stopping them.
+        DryRun: boolean
+        -- The approximate number of executions that matched the filters when the job counted them, before it started stopping executions. While the job is counting, this value increases. Because executions can start, finish, or change status while the job runs, the number of executions that the job stops can differ from this count.
+        ApproximateExecutionsToStopCount: number
+        -- The number of executions that the job has stopped. This count also includes executions that had already finished when the job reached them, so it can be higher than the number of executions that the job changed to STOPPED. For a dry run, this value is 0.
+        StoppedExecutionCount: number
+        -- The reason that you specified when you started the job.
+        StopReason: string
+    end
+
+    record GetDurableExecutionJobOutput
+        -- The ID of the job.
+        JobId: string
+        -- The job has one of the following statuses: IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING. CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation. CANCELLED – A CancelDurableExecutionJob request cancelled the job. COMPLETED – The job processed every matching execution that it found. FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response. TIMED_OUT – The job didn't finish within 12 hours.
+        JobStatus: string
+        -- The type of job.
+        JobType: string
+        -- The date and time when the job started, in Unix timestamp format.
+        StartTimestamp: number
+        -- The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.
+        EndTimestamp: number
+        -- The reason that the job failed or timed out. This field is only present when the job status is FAILED or TIMED_OUT. For more information, see Find out why a job failed.
+        FailureReason: string
+        -- The filters and progress of a StopDurableExecutionsByFunction job.
+        StopDurableExecutionsByFunctionDetails: StopDurableExecutionsByFunctionDetails
     end
 
     record GetFunctionInput
@@ -2799,7 +2886,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -2937,7 +3024,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -3287,14 +3374,6 @@ local record M
         message: string
     end
 
-    -- The request would exceed a service quota. For more information about Lambda service quotas, see Lambda quotas. To request a quota increase, see Requesting a quota increase in the Service Quotas User Guide.
-    record ServiceQuotaExceededException
-        -- The exception type.
-        Type: string
-        -- The exception message.
-        Message: string
-    end
-
     -- The afterRestore() runtime hook encountered an error. For more information, check the Amazon CloudWatch logs.
     record SnapStartException
         Type: string
@@ -3401,6 +3480,48 @@ local record M
         EventStream: function(): string, string
         -- The type of data the stream is returning.
         ResponseStreamContentType: string
+    end
+
+    record ListDurableExecutionJobsInput
+        -- The name or ARN of the Lambda durable function. You can specify the function in one of the following formats: Function name, such as my-function or my-function:1 with a version. Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function. Partial ARN, such as 123456789012:function:my-function. You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+        FunctionName: string
+        -- Return only the jobs that you started for this function version. Specify a version number or $LATEST. For a function that uses Lambda Managed Instances, you can also specify $LATEST.PUBLISHED. You can't specify an alias. If you also specify a version in FunctionName, the two values must match.
+        Qualifier: string
+        -- Return only the jobs that have one of these statuses. Each status can appear only once. Specify any of the following values: IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING. CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation. CANCELLED – A CancelDurableExecutionJob request cancelled the job. COMPLETED – The job processed every matching execution that it found. FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response. TIMED_OUT – The job didn't finish within 12 hours.
+        JobStatuses: {string}
+        -- Return only the jobs of this type.
+        JobType: string
+        -- Specifies whether to return only dry-run jobs (true) or only jobs that stop executions (false). If you don't specify this parameter, the response includes both.
+        DryRun: boolean
+        -- Specify the pagination token that's returned by a previous request to retrieve the next page of results. Use the same FunctionName, Qualifier, and filters as the previous request. A pagination token expires after 24 hours.
+        Marker: string
+        -- The maximum number of jobs to return (1-1000). The default is 100.
+        MaxItems: number
+    end
+
+    -- A summary of a job, including its ID, status, type, start and end times, function version, and whether it's a dry run. To get the job's details, call GetDurableExecutionJob.
+    record DurableExecutionJob
+        -- The ID of the job.
+        JobId: string
+        -- The job has one of the following statuses: IN_PROGRESS – The job is running. A job is active while its status is IN_PROGRESS or CANCELLING. CANCELLING – A CancelDurableExecutionJob request is cancelling the job. The job then changes to CANCELLED, or to COMPLETED, FAILED, or TIMED_OUT if it finishes before Lambda processes the cancellation. CANCELLED – A CancelDurableExecutionJob request cancelled the job. COMPLETED – The job processed every matching execution that it found. FAILED – The job failed. For details, see FailureReason in the GetDurableExecutionJob response. TIMED_OUT – The job didn't finish within 12 hours.
+        JobStatus: string
+        -- The type of job.
+        JobType: string
+        -- The date and time when the job started, in Unix timestamp format.
+        StartTimestamp: number
+        -- The date and time when the job finished, in Unix timestamp format. This field isn't present until the job reaches a final status.
+        EndTimestamp: number
+        -- The function version that you started the job for. This field isn't present for a job that covers all versions.
+        Qualifier: string
+        -- Specifies whether the job is a dry run, which counts the matching executions without stopping them.
+        DryRun: boolean
+    end
+
+    record ListDurableExecutionJobsOutput
+        -- A list of jobs.
+        Jobs: {DurableExecutionJob}
+        -- The pagination token that's included if more results are available.
+        NextMarker: string
     end
 
     record ListDurableExecutionsByFunctionInput
@@ -3619,6 +3740,32 @@ local record M
         RuntimeVersionArn: string
     end
 
+    record StopDurableExecutionsByFunctionInput
+        -- The name or ARN of the Lambda durable function. You can specify the function in one of the following formats: Function name, such as my-function or my-function:1 with a version. Function ARN, such as arn:aws:lambda:us-west-2:123456789012:function:my-function. Partial ARN, such as 123456789012:function:my-function. You can append a version number or $LATEST to any of the formats. For a function that uses Lambda Managed Instances, you can also append $LATEST.PUBLISHED. You can't specify an alias. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+        FunctionName: string
+        -- The statuses of the executions to stop. Specify RUNNING, PAUSED, or both. Each status can appear only once. The job doesn't stop executions in other statuses, including PAUSING.
+        ExecutionStatuses: {string}
+        -- The function version whose executions to stop. Specify a version number or $LATEST. For a function that uses Lambda Managed Instances, you can also specify $LATEST.PUBLISHED. You can't specify an alias. If you also specify a version in FunctionName, the two values must match. If you don't specify a version, the job stops the executions of all versions.
+        Qualifier: string
+        -- Stop only executions that started before this time. The default is the time when Lambda receives the request, so the job doesn't stop executions that start after you call this operation. Specify the time in Unix timestamp format. To allow for clock differences, the value can be up to 15 minutes later than the current time.
+        StartedBefore: number
+        -- A description of why you're stopping the executions. GetDurableExecutionJob returns this value. Lambda doesn't add it to the stopped executions. Don't include sensitive information.
+        StopReason: string
+        -- Specifies whether to count the executions that match the filters without stopping them. GetDurableExecutionJob returns the count in ApproximateExecutionsToStopCount. A dry-run job counts toward the same job limits as a job that stops executions. The default value is false. For more information, see Preview a stop job with a dry run.
+        DryRun: boolean
+    end
+
+    record StopDurableExecutionsByFunctionOutput
+        -- The ID of the job. Use this ID to get or cancel the job.
+        JobId: string
+        -- The status of the job. A new job has the status IN_PROGRESS.
+        JobStatus: string
+        -- The type of job.
+        JobType: string
+        -- The date and time when the job started, in Unix timestamp format.
+        StartTimestamp: number
+    end
+
     record UpdateFunctionCodeInput
         -- The name or ARN of the Lambda function. Name formats Function name – my-function. Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function. Partial ARN – 123456789012:function:my-function. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
         FunctionName: string
@@ -3732,7 +3879,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -3781,7 +3928,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -3869,7 +4016,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
@@ -4127,7 +4274,7 @@ local record M
         DurableConfig: DurableConfig
         -- The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses.
         RuntimeConfig: FunctionRuntimeConfig
-        -- The accelerator resource settings for a Lambda execution environment.
+        -- The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate. To use an accelerator, the function must also have a capacity provider configuration (CapacityProviderConfig) for Lambda Managed Instances.
         AcceleratorConfig: AcceleratorConfig
     end
 
