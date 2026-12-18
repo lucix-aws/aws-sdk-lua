@@ -5707,6 +5707,18 @@ M.DomainResult = schema.new({
             name = "Status",
             target_id = prelude.String.id,
         }),
+        StatusReasonCode = schema.new({
+            id = id.from(_N, "DomainResult", "StatusReasonCode"),
+            type = "string",
+            name = "StatusReasonCode",
+            target_id = prelude.String.id,
+        }),
+        StatusReason = schema.new({
+            id = id.from(_N, "DomainResult", "StatusReason"),
+            type = "string",
+            name = "StatusReason",
+            target_id = prelude.String.id,
+        }),
         ServeOn = schema.new({
             id = id.from(_N, "DomainResult", "ServeOn"),
             type = "string",

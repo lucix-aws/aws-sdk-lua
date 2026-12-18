@@ -63,12 +63,14 @@ local record M
         userArnValue: string
     end
 
-    -- Object for case field values.
+    -- Object for case field values. In a request, identify the field by id or name.
     record FieldValue
-        -- Unique identifier of a field.
+        -- Unique identifier of a field. In a request, provide id or name, not both.
         id: string
         -- Union of potential field value types.
         value: FieldValueUnion
+        -- The name of the field. In a request, you can provide name instead of id. In GetCase and SearchCases responses, this is the name of the field.
+        name: string
     end
 
     -- Represents the content of a Custom related item.
@@ -93,7 +95,9 @@ local record M
         name: string
         -- Unique identifier of the case field that the SLA tracks. The field must be a single-select field, such as the system status field or a custom single-select field.
         fieldId: string
-        -- Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value.
+        -- The name of the field that the SLA tracks. You can provide fieldName instead of fieldId, but not both.
+        fieldName: string
+        -- Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value. You can specify up to 50 values. Each value must be an option of the field.
         targetFieldValues: {FieldValueUnion}
         -- Target duration in minutes within which an SLA should be completed.
         targetSlaMinutes: number
@@ -221,7 +225,7 @@ local record M
         caseIdentifier: CaseIdentifierUnion
     end
 
-    -- Identifies a field by its ID or by its name. Specify only one member. Identifying a field by name is supported only in BatchUpdateCase.
+    -- Identifies a field by its ID or by its name. Specify only one member.
     record FieldIdentifierUnion
         -- The unique identifier of the field.
         id: string
@@ -242,7 +246,7 @@ local record M
         domainId: string
         -- The list of cases to update. All cases must belong to the same domain.
         cases: {BatchUpdateCaseIdentifier}
-        -- An array of objects, each with a fieldIdentifier and a value. You can identify each field by its ID or by its name; identifying a field by name is supported only in BatchUpdateCase. The same field values are applied to every case in the request. This field must be present, but can be an empty list when you provide the top-level title, status, or customerId parameters. Do not include title, status, or customerId in this list; set those values only through their top-level parameters. Duplicating them in fields results in a validation error.
+        -- An array of objects, each with a fieldIdentifier and a value. You can identify each field by its ID or by its name. The same field values are applied to every case in the request. This field must be present, but can be an empty list when you provide the top-level title, status, or customerId parameters. Do not include title, status, or customerId in this list; set those values only through their top-level parameters. Duplicating them in fields results in a validation error.
         fields: {FieldValueInput}
         -- The entity that performed the action.
         performedBy: UserUnion
@@ -282,15 +286,23 @@ local record M
     record CreateCaseInput
         -- The unique identifier of the Cases domain.
         domainId: string
-        -- A unique identifier of a template.
+        -- A unique identifier of a template. Provide templateId or templateName, not both.
         templateId: string
-        -- An array of objects with field ID (matching ListFields/DescribeField) and value union data.
+        -- An array of objects with field ID (matching ListFields/DescribeField) and value union data. You can identify a field by its name instead of its ID. You can omit this list when the top-level title, status, and customerId parameters provide all the values that you set.
         fields: {FieldValue}
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see Making retries safe with idempotent APIs.
         clientToken: string
         performedBy: UserUnion
         -- A map of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
         tags: {string : string}
+        -- The ARN of the customer profile to associate with the case. You can set it here or as the customer_id field in fields, but not both.
+        customerId: string
+        -- The title of the case. You can set the title here or as the title field in fields, but not both.
+        title: string
+        -- The status of the case. You can set the status here or as the status field in fields, but not both.
+        status: string
+        -- The name of the template. You can provide templateName instead of templateId.
+        templateName: string
     end
 
     record CreateCaseOutput
@@ -300,20 +312,29 @@ local record M
         caseArn: string
     end
 
+    enum IdentifierType
+        "ID"
+        "NAME"
+    end
+
     record DeleteCaseInput
         -- A unique identifier of the Cases domain.
         domainId: string
         -- A unique identifier of the case.
         caseId: string
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteCaseOutput
     end
 
-    -- Object for unique identifier of a field.
+    -- Object for unique identifier of a field. Identify the field by id or name.
     record FieldIdentifier
-        -- Unique identifier of a field.
+        -- Unique identifier of a field. Provide id or name, not both.
         id: string
+        -- The name of the field. You can provide name instead of id. PutCaseEventConfiguration and StartMergeCases don't support name.
+        name: string
     end
 
     record GetCaseInput
@@ -321,10 +342,12 @@ local record M
         caseId: string
         -- The unique identifier of the Cases domain.
         domainId: string
-        -- A list of unique field identifiers.
+        -- A list of unique field identifiers. To return all fields on the case, omit this list or provide an empty list. To return all fields, you must have permission to access every field on the case.
         fields: {FieldIdentifier}
         -- The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
         nextToken: string
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record GetCaseOutput
@@ -486,6 +509,8 @@ local record M
         content: RelatedItemInputContent
         -- Represents the creator of the related item.
         performedBy: UserUnion
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record CreateRelatedItemOutput
@@ -502,6 +527,8 @@ local record M
         caseId: string
         -- A unique identifier of a related item.
         relatedItemId: string
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteRelatedItemOutput
@@ -592,7 +619,7 @@ local record M
         status: string
         -- Unique identifier of a field.
         fieldId: string
-        -- Represents a list of target field values for the fieldId specified in SlaConfiguration.
+        -- The target field values of the SLA, in the order they were provided. The SLA is met when the field reaches any one of these values.
         targetFieldValues: {FieldValueUnion}
         -- Target time by which an SLA should be completed.
         targetTime: number
@@ -663,7 +690,7 @@ local record M
         targetSlaMinutes: number
     end
 
-    -- Represents the updated content of an SLA related item.
+    -- Contains the updated configuration, such as the new target duration, for an SLA related item on a case.
     record SlaUpdateContent
         -- Represents the SLA configuration to update.
         slaUpdateConfiguration: SlaUpdateConfiguration
@@ -688,6 +715,8 @@ local record M
         content: RelatedItemUpdateContent
         -- Represents the user who performed the update of the related item.
         performedBy: UserUnion
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record UpdateRelatedItemOutput
@@ -798,18 +827,28 @@ local record M
         domainId: string
         -- A unique identifier of the case.
         caseId: string
-        -- An array of objects with fieldId (matching ListFields/DescribeField) and value union data, structured identical to CreateCase.
+        -- An array of objects with fieldId (matching ListFields/DescribeField) and value union data, structured identical to CreateCase. You can omit this list when you update only the top-level title, status, or customerId parameters.
         fields: {FieldValue}
         performedBy: UserUnion
+        -- The ARN of the customer profile to associate with the case. You can set it here or as the customer_id field in fields, but not both.
+        customerId: string
+        -- The new title of the case. You can set the title here or as the title field in fields, but not both.
+        title: string
+        -- The new status of the case. You can set the status here or as the status field in fields, but not both.
+        status: string
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record UpdateCaseOutput
     end
 
-    -- Object containing case rule identifier information.
+    -- Object containing case rule identifier information. Identify the case rule by id or name.
     record CaseRuleIdentifier
-        -- Unique identifier of a case rule.
+        -- Unique identifier of a case rule. Provide id or name, not both.
         id: string
+        -- The name of the case rule. You can provide name instead of id.
+        name: string
     end
 
     record BatchGetCaseRuleInput
@@ -891,6 +930,8 @@ local record M
         domainId: string
         -- Unique identifier of a case rule.
         caseRuleId: string
+        -- Specifies how to read caseRuleId. To identify the case rule by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteCaseRuleOutput
@@ -1229,6 +1270,8 @@ local record M
         domainId: string
         -- Unique identifier of the field.
         fieldId: string
+        -- Specifies how to read fieldId. To identify the field by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteFieldOutput
@@ -1295,15 +1338,19 @@ local record M
         description: string
         -- Union of field attributes.
         attributes: FieldAttributes
+        -- Specifies how to read fieldId. To identify the field by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record UpdateFieldOutput
     end
 
-    -- Object for field related information.
+    -- Object for field related information. In a request, identify the field by id or name.
     record FieldItem
-        -- Unique identifier of a field.
+        -- Unique identifier of a field. In a request, provide id or name, not both.
         id: string
+        -- The name of the field. In a request, you can provide name instead of id.
+        name: string
     end
 
     -- Object for a group of fields and associated properties.
@@ -1360,6 +1407,8 @@ local record M
         domainId: string
         -- The unique identifier of the layout.
         layoutId: string
+        -- Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteLayoutOutput
@@ -1370,6 +1419,8 @@ local record M
         domainId: string
         -- The unique identifier of the layout.
         layoutId: string
+        -- Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record GetLayoutOutput
@@ -1426,6 +1477,8 @@ local record M
         name: string
         -- Information about which fields will be present in the layout, the order of the fields.
         content: LayoutContent
+        -- Specifies how to read layoutId. To identify the layout by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record UpdateLayoutOutput
@@ -1453,14 +1506,18 @@ local record M
 
     -- Object to store configuration of layouts associated to the template.
     record LayoutConfiguration
-        -- Unique identifier of a layout.
+        -- Unique identifier of a layout. In a request, provide defaultLayout or defaultLayoutName, not both.
         defaultLayout: string
+        -- The name of the default layout. In a request, you can provide defaultLayoutName instead of defaultLayout.
+        defaultLayoutName: string
     end
 
-    -- List of fields that must have a value provided to create a case.
+    -- List of fields that must have a value provided to create a case. In a request, identify the field by fieldId or name.
     record RequiredField
-        -- Unique identifier of a field.
+        -- Unique identifier of a field. In a request, provide fieldId or name, not both.
         fieldId: string
+        -- The name of the field. In a request, you can provide name instead of fieldId.
+        name: string
     end
 
     -- An association representing a case rule acting upon a field. In the Connect Customer admin website, case rules are known as case field conditions. For more information about case field conditions, see Add case field conditions to a case template.
@@ -1519,6 +1576,8 @@ local record M
         domainId: string
         -- A unique identifier of a template.
         templateId: string
+        -- Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record DeleteTemplateOutput
@@ -1529,6 +1588,8 @@ local record M
         domainId: string
         -- A unique identifier of a template.
         templateId: string
+        -- Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record GetTemplateOutput
@@ -1611,6 +1672,8 @@ local record M
         rules: {TemplateRule}
         -- Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
         tagPropagationConfigurations: {TagPropagationConfiguration}
+        -- Specifies how to read templateId. To identify the template by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record UpdateTemplateOutput
@@ -1744,6 +1807,8 @@ local record M
         nextToken: string
         -- The list of types of related items and their parameters to use for filtering.
         filters: {RelatedItemTypeFilter}
+        -- Specifies how to read caseId. To identify the case by its reference ID, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     -- Represents what rule type should take place, under what conditions. In the Connect Customer admin website, case rules are known as case field conditions. For more information about case field conditions, see Add case field conditions to a case template.
@@ -1800,6 +1865,8 @@ local record M
         description: string
         -- Represents what rule type should take place, under what conditions.
         rule: CaseRuleDetails
+        -- Specifies how to read caseRuleId. To identify the case rule by its name, set this to NAME. The default is ID.
+        identifierType: string
     end
 
     record BatchGetCaseRuleOutput

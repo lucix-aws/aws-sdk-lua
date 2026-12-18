@@ -941,6 +941,19 @@ M.BlueGreenDeploymentConfiguration = schema.new({
     },
 })
 
+M.DeploymentQueue = schema.new({
+    id = id.from(_N, "DeploymentQueue"),
+    type = "structure",
+    members = {
+        status = schema.new({
+            id = id.from(_N, "DeploymentQueue", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeploymentStyle = schema.new({
     id = id.from(_N, "DeploymentStyle"),
     type = "structure",
@@ -1381,6 +1394,13 @@ M.DeploymentGroupInfo = schema.new({
             name = "ec2DeploymentOptions",
             target_id = id.from(_N, "EC2DeploymentOptions"),
             target = M.EC2DeploymentOptions,
+        }),
+        deploymentQueue = schema.new({
+            id = id.from(_N, "DeploymentGroupInfo", "deploymentQueue"),
+            type = "structure",
+            name = "deploymentQueue",
+            target_id = id.from(_N, "DeploymentQueue"),
+            target = M.DeploymentQueue,
         }),
         terminationHookEnabled = schema.new({
             id = id.from(_N, "DeploymentGroupInfo", "terminationHookEnabled"),
@@ -1871,6 +1891,28 @@ M.TargetInstances = schema.new({
     },
 })
 
+M.DeploymentWaitInfo = schema.new({
+    id = id.from(_N, "DeploymentWaitInfo"),
+    type = "structure",
+    members = {
+        reason = schema.new({
+            id = id.from(_N, "DeploymentWaitInfo", "reason"),
+            type = "string",
+            name = "reason",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        waitingBehindDeploymentId = schema.new({
+            id = id.from(_N, "DeploymentWaitInfo", "waitingBehindDeploymentId"),
+            type = "string",
+            name = "waitingBehindDeploymentId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.DeploymentInfo = schema.new({
     id = id.from(_N, "DeploymentInfo"),
     type = "structure",
@@ -2089,6 +2131,19 @@ M.DeploymentInfo = schema.new({
             name = "ec2DeploymentOptions",
             target_id = id.from(_N, "EC2DeploymentOptions"),
             target = M.EC2DeploymentOptions,
+        }),
+        waitInfo = schema.new({
+            id = id.from(_N, "DeploymentInfo", "waitInfo"),
+            type = "structure",
+            name = "waitInfo",
+            target_id = id.from(_N, "DeploymentWaitInfo"),
+            target = M.DeploymentWaitInfo,
+        }),
+        priority = schema.new({
+            id = id.from(_N, "DeploymentInfo", "priority"),
+            type = "string",
+            name = "priority",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2965,6 +3020,12 @@ M.CreateDeploymentInput = schema.new({
             target_id = id.from(_N, "EC2DeploymentOptions"),
             target = M.EC2DeploymentOptions,
         }),
+        priority = schema.new({
+            id = id.from(_N, "CreateDeploymentInput", "priority"),
+            type = "string",
+            name = "priority",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3708,6 +3769,13 @@ M.CreateDeploymentGroupInput = schema.new({
             name = "ec2DeploymentOptions",
             target_id = id.from(_N, "EC2DeploymentOptions"),
             target = M.EC2DeploymentOptions,
+        }),
+        deploymentQueue = schema.new({
+            id = id.from(_N, "CreateDeploymentGroupInput", "deploymentQueue"),
+            type = "structure",
+            name = "deploymentQueue",
+            target_id = id.from(_N, "DeploymentQueue"),
+            target = M.DeploymentQueue,
         }),
         terminationHookEnabled = schema.new({
             id = id.from(_N, "CreateDeploymentGroupInput", "terminationHookEnabled"),
@@ -5881,6 +5949,13 @@ M.UpdateDeploymentGroupInput = schema.new({
             name = "ec2DeploymentOptions",
             target_id = id.from(_N, "EC2DeploymentOptions"),
             target = M.EC2DeploymentOptions,
+        }),
+        deploymentQueue = schema.new({
+            id = id.from(_N, "UpdateDeploymentGroupInput", "deploymentQueue"),
+            type = "structure",
+            name = "deploymentQueue",
+            target_id = id.from(_N, "DeploymentQueue"),
+            target = M.DeploymentQueue,
         }),
         terminationHookEnabled = schema.new({
             id = id.from(_N, "UpdateDeploymentGroupInput", "terminationHookEnabled"),

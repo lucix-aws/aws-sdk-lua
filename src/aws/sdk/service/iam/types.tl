@@ -283,7 +283,7 @@ local record M
     end
 
     record AcquireRoleOutput
-        -- A structure that contains details about the IAM role that was created.
+        -- A structure that contains details about the IAM role that AcquireRole created or returned.
         Role: Role
     end
 

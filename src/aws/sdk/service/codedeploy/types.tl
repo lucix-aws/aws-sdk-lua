@@ -469,6 +469,22 @@ local record M
         greenFleetProvisioningOption: GreenFleetProvisioningOption
     end
 
+    enum DeploymentQueueStatus
+        "ENABLED"
+        "DISABLED"
+    end
+
+    -- Information about deployment queuing for the deployment group.
+    record DeploymentQueue
+        -- Indicates whether deployment queuing is turned on for the deployment group. If this
+        -- option is set to ENABLED, a deployment created while another deployment is
+        -- in progress waits with status Queued and starts when the deployment group
+        -- is free. Only one such deployment can wait at a time. If this option is set to
+        -- DISABLED or is unspecified, a deployment created while another deployment
+        -- is in progress fails with DeploymentLimitExceededException.
+        status: string
+    end
+
     enum DeploymentOption
         "WITH_TRAFFIC_CONTROL"
         "WITHOUT_TRAFFIC_CONTROL"
@@ -772,6 +788,8 @@ local record M
         -- pair using the format :.
         ecsServices: {ECSService}
         ec2DeploymentOptions: EC2DeploymentOptions
+        -- Information about deployment queuing for the deployment group.
+        deploymentQueue: DeploymentQueue
         -- Indicates whether the deployment group was configured to have CodeDeploy
         -- install a termination hook into an Auto Scaling group.
         -- For more information about the termination hook, see How Amazon EC2 Auto Scaling works with CodeDeploy in the
@@ -1034,6 +1052,7 @@ local record M
         "THROTTLED"
         "TIMEOUT"
         "CLOUDFORMATION_STACK_FAILURE"
+        "DEPLOYMENT_PREEMPTED"
     end
 
     -- Information about a deployment error.
@@ -1046,6 +1065,9 @@ local record M
         -- DEPLOYMENT_GROUP_MISSING: The deployment group was missing. This error code is
         -- most likely raised if the deployment group is deleted after the deployment is
         -- created, but before it is started.
+        -- DEPLOYMENT_PREEMPTED: An expedited deployment replaced this deployment while
+        -- it was waiting to start. The deployment ends with status Stopped.
+        -- It didn't change any targets, so no rollback is needed.
         -- HEALTH_CONSTRAINTS: The deployment failed on too many instances to be
         -- successfully deployed within the instance health constraints specified.
         -- HEALTH_CONSTRAINTS_INVALID: The revision cannot be successfully deployed
@@ -1073,6 +1095,11 @@ local record M
         "DISALLOW"
         "OVERWRITE"
         "RETAIN"
+    end
+
+    enum DeploymentPriority
+        "NORMAL"
+        "EXPEDITED"
     end
 
     -- Information about deployments related to the specified deployment.
@@ -1111,6 +1138,29 @@ local record M
         -- blue/green deployment. Cannot be used in the same call as
         -- tagFilters.
         ec2TagSet: EC2TagSet
+    end
+
+    enum DeploymentWaitReason
+        "TARGET_BUSY"
+    end
+
+    -- Information about a deployment that is waiting to start.
+    record DeploymentWaitInfo
+        -- Why the deployment is waiting. The valid value is:
+        -- TARGET_BUSY: Another deployment is running in the deployment
+        -- group, or the group is reserved for a rollback. The deployment starts when the
+        -- group is free. Rollbacks start before deployments that you create.
+        -- A waiting deployment fails with error code TIMEOUT if it waits longer
+        -- than the maximum wait time, measured from when it was created. The default is 48 hours.
+        -- Your account can have a different limit, from 1 hour to 7 days. Rollbacks can wait up
+        -- to 7 days.
+        reason: string
+        -- The ID of the deployment that this deployment is waiting behind. It can be a
+        -- deployment that CodeDeploy created in your account, such as a rollback or an
+        -- update of outdated instances. Deployments that Amazon EC2 Auto Scaling starts never block
+        -- a waiting deployment, so they never appear here. Absent when no deployment is running in
+        -- the deployment group.
+        waitingBehindDeploymentId: string
     end
 
     -- Information about a deployment.
@@ -1234,6 +1284,20 @@ local record M
         relatedDeployments: RelatedDeployments
         overrideAlarmConfiguration: AlarmConfiguration
         ec2DeploymentOptions: EC2DeploymentOptions
+        -- Information about why the deployment has not started yet and which deployment it is
+        -- waiting behind. Present only while the deployment's status is Queued and it is waiting to
+        -- start. It can also be absent for a waiting deployment, when its wait details could not
+        -- be read.
+        waitInfo: DeploymentWaitInfo
+        -- The priority from the CreateDeployment request. Valid values are
+        -- NORMAL and EXPEDITED. If the request didn't specify a
+        -- priority, the value is NORMAL. This value isn't set for rollbacks, for
+        -- 'auto-update outdated instances' deployments, for deployments that
+        -- Amazon EC2 Auto Scaling creates, or for blue/green deployments that
+        -- CloudFormation creates. It also isn't set for
+        -- deployments that were created before CodeDeploy started recording the
+        -- priority.
+        priority: string
     end
 
     -- Represents the output of a BatchGetDeployments operation.
@@ -1704,6 +1768,20 @@ local record M
         -- IAM permission when calling CreateDeployment.
         overrideAlarmConfiguration: AlarmConfiguration
         ec2DeploymentOptions: EC2DeploymentOptions
+        -- The priority of the deployment. Valid values are NORMAL and
+        -- EXPEDITED. Values are case-sensitive. If you don't specify a priority,
+        -- NORMAL is used. Any other value is rejected with an
+        -- InvalidInputException.
+        -- To create an EXPEDITED deployment on any deployment group, you need
+        -- permission for codedeploy:StopDeployment on that deployment group, because
+        -- an expedited deployment can stop a waiting deployment. Without it, the request fails
+        -- with an AccessDeniedException.
+        -- On a deployment group that uses deployment queuing, an EXPEDITED
+        -- deployment replaces the deployment that is waiting, regardless of who created it. The
+        -- replaced deployment ends with status Stopped and error code
+        -- DEPLOYMENT_PREEMPTED. Rollbacks are never replaced. On other deployment
+        -- groups, the priority has no effect.
+        priority: string
     end
 
     -- Represents the output of a CreateDeployment operation.
@@ -1720,6 +1798,11 @@ local record M
     end
 
     -- The number of allowed deployments was exceeded.
+    -- On a deployment group that uses deployment queuing, only one deployment that you
+    -- create can wait at a time. Rollbacks and updates of outdated instances wait separately
+    -- and start first. A new deployment is rejected with this exception if another
+    -- deployment is already waiting, unless its priority is
+    -- EXPEDITED. The error message names the waiting deployment.
     record DeploymentLimitExceededException
         -- The message that corresponds to the exception thrown by CodeDeploy.
         message: string
@@ -2100,6 +2183,8 @@ local record M
         -- define.
         tags: {Tag}
         ec2DeploymentOptions: EC2DeploymentOptions
+        -- Information about deployment queuing for the deployment group.
+        deploymentQueue: DeploymentQueue
         -- This parameter only applies if you are using CodeDeploy with Amazon EC2 Auto Scaling. For more information, see Integrating
         -- CodeDeploy with Amazon EC2 Auto Scaling in the CodeDeploy User Guide.
         -- Set terminationHookEnabled to true to have CodeDeploy install a termination hook into your Auto Scaling group when you create a
@@ -3113,6 +3198,8 @@ local record M
         -- on-premises instances identified by all the tag groups.
         onPremisesTagSet: OnPremisesTagSet
         ec2DeploymentOptions: EC2DeploymentOptions
+        -- Information about deployment queuing for the deployment group.
+        deploymentQueue: DeploymentQueue
         -- This parameter only applies if you are using CodeDeploy with Amazon EC2 Auto Scaling. For more information, see Integrating
         -- CodeDeploy with Amazon EC2 Auto Scaling in the CodeDeploy User Guide.
         -- Set terminationHookEnabled to true to have CodeDeploy install a termination hook into your Auto Scaling group when you update a

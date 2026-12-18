@@ -317,6 +317,7 @@ local record M
     enum ProcurementPortalName
         "SAP_BUSINESS_NETWORK"
         "COUPA"
+        "JAGGAER"
         "ZIP"
         "CUSTOM"
     end

@@ -14,6 +14,8 @@ M.TagList = schema.new({ type = "list", list_member = M.Tag })
 
 M.RegionMetadataList = schema.new({ type = "list", list_member = M.RegionMetadata })
 
+M.DelegatedAdministratorList = schema.new({ type = "list", list_member = prelude.String })
+
 M.AccountAssignmentOperationStatusList = schema.new({ type = "list", list_member = M.AccountAssignmentOperationStatusMetadata })
 
 M.AccountAssignmentList = schema.new({ type = "list", list_member = M.AccountAssignment })
@@ -2808,6 +2810,13 @@ M.DescribeInstanceOutput = schema.new({
             type = "boolean",
             name = "PermissionSetsEnabled",
             target_id = prelude.Boolean.id,
+        }),
+        DelegatedAdministrators = schema.new({
+            id = id.from(_N, "DescribeInstanceOutput", "DelegatedAdministrators"),
+            type = "list",
+            name = "DelegatedAdministrators",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })

@@ -878,13 +878,13 @@ local record M
         OriginSslProtocols: OriginSslProtocols
         -- Specifies how long, in seconds, CloudFront waits for a response from the origin. This is also known as the origin response timeout. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 30 seconds. For more information, see Response timeout in the Amazon CloudFront Developer Guide.
         OriginReadTimeout: number
-        -- Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see Keep-alive timeout (custom origins only) in the Amazon CloudFront Developer Guide.
+        -- Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 300 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see Keep-alive timeout (custom origins only) in the Amazon CloudFront Developer Guide.
         OriginKeepaliveTimeout: number
         -- Specifies which IP protocol CloudFront uses when connecting to your origin. If your origin uses both IPv4 and IPv6 protocols, you can choose dualstack to help optimize reliability.
         IpAddressType: string
         -- Configures mutual TLS authentication between CloudFront and your origin server.
         OriginMtlsConfig: OriginMtlsConfig
-        -- The HTTP version that CloudFront uses for requests to your custom origin. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see Origin HTTP version in the Amazon CloudFront Developer Guide.
+        -- The HTTP version that CloudFront uses for connections to your custom origin. Valid values are http1.1 and http2. With http2, CloudFront negotiates HTTP/2 with the origin and falls back to HTTP/1.1 if the origin doesn't support HTTP/2. CloudFront uses HTTP/2 only over TLS 1.2 or later. If you don't specify a value, CloudFront uses HTTP/1.1.
         OriginHttpVersion: string
     end
 
@@ -912,9 +912,9 @@ local record M
         OwnerAccountId: string
         -- Specifies how long, in seconds, CloudFront waits for a response from the origin. This is also known as the origin response timeout. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 30 seconds. For more information, see Response timeout in the Amazon CloudFront Developer Guide.
         OriginReadTimeout: number
-        -- Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 120 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see Keep-alive timeout (custom origins only) in the Amazon CloudFront Developer Guide.
+        -- Specifies how long, in seconds, CloudFront persists its connection to the origin. The minimum timeout is 1 second, the maximum is 300 seconds, and the default (if you don't specify otherwise) is 5 seconds. For more information, see Keep-alive timeout (custom origins only) in the Amazon CloudFront Developer Guide.
         OriginKeepaliveTimeout: number
-        -- The HTTP version that CloudFront uses for requests to the VPC origin for this distribution. Valid values are http1.1 and http2. If you don't specify a value, CloudFront uses HTTP/1.1. When you specify http2, CloudFront offers HTTP/2 to the origin by using ALPN. If the origin doesn't negotiate HTTP/2, CloudFront uses HTTP/1.1. CloudFront uses HTTP/2 only over Transport Layer Security (TLS) 1.2 or later. Otherwise, it uses HTTP/1.1. If you use a version of an AWS SDK or the AWS CLI that doesn't support this field, an update that sends back a configuration you got from CloudFront removes the value, and CloudFront then uses HTTP/1.1. For more information, see Origin HTTP version in the Amazon CloudFront Developer Guide.
+        -- The HTTP version that CloudFront uses for connections to your VPC origin. Valid values are http1.1 and http2. With http2, CloudFront negotiates HTTP/2 with the origin and falls back to HTTP/1.1 if the origin doesn't support HTTP/2. CloudFront uses HTTP/2 only over TLS 1.2 or later. If you don't specify a value, CloudFront uses HTTP/1.1.
         OriginHttpVersion: string
     end
 
@@ -1039,7 +1039,7 @@ local record M
         IAMCertificateId: string
         -- If the distribution uses Aliases (alternate domain names or CNAMEs) and the SSL/TLS certificate is stored in Certificate Manager (ACM), provide the Amazon Resource Name (ARN) of the ACM certificate. CloudFront only supports ACM certificates in the US East (N. Virginia) Region (us-east-1). If you specify an ACM certificate ARN, you must also specify values for MinimumProtocolVersion and SSLSupportMethod.
         ACMCertificateArn: string
-        -- If the distribution uses Aliases (alternate domain names or CNAMEs), specify which viewers the distribution accepts HTTPS connections from. sni-only – The distribution accepts HTTPS connections from only viewers that support server name indication (SNI). This is recommended. Most browsers and clients support SNI. vip – The distribution accepts HTTPS connections from all viewers including those that don't support SNI. This is not recommended, and results in additional monthly charges from CloudFront. static-ip - Do not specify this value unless your distribution has been enabled for this feature by the CloudFront team. If you have a use case that requires static IP addresses for a distribution, contact CloudFront through the Amazon Web ServicesSupport Center. If the distribution uses the CloudFront domain name such as d111111abcdef8.cloudfront.net, don't set a value for this field.
+        -- If the distribution uses Aliases (alternate domain names or CNAMEs), specify which viewers the distribution accepts HTTPS connections from. sni-only – The distribution accepts HTTPS connections from only viewers that support server name indication (SNI). This is recommended. Most browsers and clients support SNI. vip – The distribution accepts HTTPS connections from all viewers including those that don't support SNI. This is not recommended, and results in additional monthly charges from CloudFront. static-ip - Do not specify this value unless your distribution has been enabled for this feature by the CloudFront team. If you have a use case that requires static IP addresses for a distribution, contact CloudFront through the Amazon Web Services Support Center. If the distribution uses the CloudFront domain name such as d111111abcdef8.cloudfront.net, don't set a value for this field.
         SSLSupportMethod: string
         -- If the distribution uses Aliases (alternate domain names or CNAMEs), specify the security policy that you want CloudFront to use for HTTPS connections with viewers. The security policy determines two settings: The minimum SSL/TLS protocol that CloudFront can use to communicate with viewers. The ciphers that CloudFront can use to encrypt the content that it returns to viewers. For more information, see Security Policy and Supported Protocols and Ciphers Between Viewers and CloudFront in the Amazon CloudFront Developer Guide. On the CloudFront console, this setting is called Security Policy. When you're using SNI only (you set SSLSupportMethod to sni-only), you must specify TLSv1 or higher. If the distribution uses the CloudFront domain name such as d111111abcdef8.cloudfront.net (you set CloudFrontDefaultCertificate to true), CloudFront automatically sets the security policy to TLSv1 regardless of the value that you set here.
         MinimumProtocolVersion: string
@@ -1591,7 +1591,7 @@ local record M
 
     -- Contains configuration information about a CloudFront function.
     record FunctionConfig
-        -- A comment to describe the function.
+        -- A comment to describe the function. The comment cannot be longer than 128 characters.
         Comment: string
         -- The function's runtime environment version.
         Runtime: string
@@ -1931,12 +1931,26 @@ local record M
         "inactive"
     end
 
+    enum StatusReasonCode
+        "domain-control-not-established"
+        "http-only-no-covering-certificate"
+        "http-only-expired-tenant-certificate"
+        "http-only-expired-distribution-certificate"
+        "https-distribution-certificate"
+        "https-tenant-certificate"
+        "not-evaluated"
+    end
+
     -- The details about the domain result.
     record DomainResult
         -- The specified domain.
         Domain: string
         -- Whether the domain is active or inactive.
         Status: string
+        -- The reason for the domain's status. CloudFront evaluates the reason when the distribution tenant is created or updated. Valid values are: https-tenant-certificate – The domain is active, and a valid certificate on the distribution tenant covers it. CloudFront uses that certificate for HTTPS requests for the domain. https-distribution-certificate – The domain is active, and a valid certificate on the multi-tenant distribution covers it. The distribution tenant doesn't have a valid certificate that covers the domain. CloudFront uses the multi-tenant distribution's certificate for HTTPS requests for the domain. http-only-expired-tenant-certificate – The domain is active, but the certificate on the distribution tenant that covers it has expired, and no valid certificate on the multi-tenant distribution covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP. http-only-expired-distribution-certificate – The domain is active, but the certificate on the multi-tenant distribution that covers it has expired, and no certificate on the distribution tenant covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP. http-only-no-covering-certificate – The domain is active, but no certificate on the distribution tenant or the multi-tenant distribution covers it. CloudFront serves the domain only over HTTP, and only if the cache behaviors of the multi-tenant distribution allow HTTP. domain-control-not-established – The domain is inactive because CloudFront couldn't validate that you control it. CloudFront doesn't respond to viewer requests for the domain. not-evaluated – CloudFront hasn't evaluated a reason for the domain's status. For example, the distribution tenant hasn't been updated since CloudFront started to report status reasons.
+        StatusReasonCode: string
+        -- Explains the reason for the domain's status.
+        StatusReason: string
         -- Specifies which requests for this domain CloudFront routes to the distribution tenant. Valid values are: any – CloudFront routes requests for this domain to the distribution tenant regardless of the IP address that they arrive on. This is the default if you don't specify a value. anycast-ip-list-only – CloudFront routes requests for this domain to the distribution tenant only when they arrive on the Anycast static IPs of the distribution tenant's connection group. CloudFront treats requests that arrive on other IP addresses as requests for an unknown domain.
         ServeOn: string
     end
@@ -2276,17 +2290,17 @@ local record M
         Message: string
     end
 
-    -- A complex type that contains information about the objects that you want to invalidate. For more information, see Specifying the Objects to Invalidate in the Amazon CloudFront Developer Guide.
+    -- A complex type that contains information about the objects that you want to invalidate using paths and tags. For more information, see Specifying the Objects to Invalidate in the Amazon CloudFront Developer Guide.
     record Paths
         -- The number of invalidation paths specified for the objects that you want to invalidate.
         Quantity: number
-        -- A complex type that contains a list of the paths that you want to invalidate.
+        -- A complex type that contains a list of the paths and tags that you want to invalidate.
         Items: {string}
     end
 
     -- An invalidation batch.
     record InvalidationBatch
-        -- A complex type that contains information about the objects that you want to invalidate. For more information, see Specifying the Objects to Invalidate in the Amazon CloudFront Developer Guide.
+        -- A complex type that contains information about the objects that you want to invalidate using paths and tags. For more information, see Specifying the Objects to Invalidate in the Amazon CloudFront Developer Guide.
         Paths: Paths
         -- A value that you specify to uniquely identify an invalidation request. CloudFront uses the value to prevent you from accidentally resubmitting an identical request. Whenever you create a new invalidation request, you must specify a new value for CallerReference and change other values in the request as applicable. One way to ensure that the value of CallerReference is unique is to use a timestamp, for example, 20120301090000. If you make a second invalidation request with the same value for CallerReference, and if the rest of the request is the same, CloudFront doesn't create a new invalidation request. Instead, CloudFront returns information about the invalidation request that you previously created with the same CallerReference. If CallerReference is a value you already sent in a previous invalidation batch request but the content of any Path is different from the original request, CloudFront returns an InvalidationBatchAlreadyExists error.
         CallerReference: string
@@ -3100,7 +3114,7 @@ local record M
         Name: string
         -- The CA certificates bundle source for the trust store.
         CaCertificatesBundleSource: CaCertificatesBundleSource
-        -- A Boolean that determines whether to use the CA certificate's OCSP endpoint to check certificate revocation status.
+        -- A boolean. When true, performs real-time certificate revocation checks by querying the OCSP endpoint specified within the client certificate.
         UseClientCertificateOCSPEndpoint: boolean
         Tags: Tags
     end
@@ -3127,7 +3141,7 @@ local record M
         LastModifiedTime: number
         -- The trust store's reason.
         Reason: string
-        -- A Boolean that determines whether the trust store uses the CA certificate's OCSP endpoint to check certificate revocation status.
+        -- A boolean. When true, performs real-time certificate revocation checks by querying the OCSP endpoint specified within the client certificate.
         UseClientCertificateOCSPEndpoint: boolean
     end
 

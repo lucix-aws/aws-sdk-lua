@@ -109,6 +109,12 @@ M.MultiRegionProperties = schema.new({
             target_id = prelude.Document.id,
             list_member = prelude.String,
         }),
+        multiRegionEnabled = schema.new({
+            id = id.from(_N, "MultiRegionProperties", "multiRegionEnabled"),
+            type = "boolean",
+            name = "multiRegionEnabled",
+            target_id = prelude.Boolean.id,
+        }),
     },
 })
 

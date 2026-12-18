@@ -16,6 +16,8 @@ M.Evaluations = schema.new({ type = "list", list_member = M.Evaluation })
 
 M.PolicyInfoList = schema.new({ type = "list", list_member = M.PolicyInfo })
 
+M.PolicyOverrideList = schema.new({ type = "list", list_member = M.PolicyOverride })
+
 M.MatchedPolicyList = schema.new({ type = "list", list_member = M.MatchedPolicy })
 
 M.CheckList = schema.new({ type = "list", list_member = M.Check })
@@ -410,6 +412,86 @@ M.GetRequestAuthorizationPolicyOutput = schema.new({
     },
 })
 
+M.PolicyOverride = schema.new({
+    id = id.from(_N, "PolicyOverride"),
+    type = "structure",
+    members = {
+        policyUri = schema.new({
+            id = id.from(_N, "PolicyOverride", "policyUri"),
+            type = "string",
+            name = "policyUri",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        policyDocument = schema.new({
+            id = id.from(_N, "PolicyOverride", "policyDocument"),
+            type = "document",
+            name = "policyDocument",
+            target_id = prelude.Document.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TestRequestAuthorizationPoliciesInput = schema.new({
+    id = id.from(_N, "TestRequestAuthorizationPoliciesInput"),
+    type = "structure",
+    members = {
+        authorizationId = schema.new({
+            id = id.from(_N, "TestRequestAuthorizationPoliciesInput", "authorizationId"),
+            type = "string",
+            name = "authorizationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        policyOverrides = schema.new({
+            id = id.from(_N, "TestRequestAuthorizationPoliciesInput", "policyOverrides"),
+            type = "list",
+            name = "policyOverrides",
+            target_id = prelude.Document.id,
+            list_member = M.PolicyOverride,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TestRequestAuthorizationPoliciesOutput = schema.new({
+    id = id.from(_N, "TestRequestAuthorizationPoliciesOutput"),
+    type = "structure",
+    members = {
+        requestContext = schema.new({
+            id = id.from(_N, "TestRequestAuthorizationPoliciesOutput", "requestContext"),
+            type = "map",
+            name = "requestContext",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.Document,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        evaluations = schema.new({
+            id = id.from(_N, "TestRequestAuthorizationPoliciesOutput", "evaluations"),
+            type = "list",
+            name = "evaluations",
+            target_id = prelude.Document.id,
+            list_member = M.Evaluation,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do
     local s = _s as {string:any}
@@ -453,6 +535,18 @@ M.GetRequestAuthorizationPolicy = schema.operation({
     output = M.GetRequestAuthorizationPolicyOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/authorization-details/{authorizationId}/policy" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.TestRequestAuthorizationPolicies = schema.operation({
+    id = id.from("com.amazonaws.iamtoolbox", "TestRequestAuthorizationPolicies"),
+    input = M.TestRequestAuthorizationPoliciesInput,
+    output = M.TestRequestAuthorizationPoliciesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/authorization-details/{authorizationId}/test" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

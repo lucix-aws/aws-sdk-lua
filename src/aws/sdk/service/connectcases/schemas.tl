@@ -277,7 +277,7 @@ M.FieldValue = schema.new({
             name = "id",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
         }),
         value = schema.new({
@@ -289,6 +289,12 @@ M.FieldValue = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        name = schema.new({
+            id = id.from(_N, "FieldValue", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -352,6 +358,12 @@ M.SlaInputConfiguration = schema.new({
             id = id.from(_N, "SlaInputConfiguration", "fieldId"),
             type = "string",
             name = "fieldId",
+            target_id = prelude.String.id,
+        }),
+        fieldName = schema.new({
+            id = id.from(_N, "SlaInputConfiguration", "fieldName"),
+            type = "string",
+            name = "fieldName",
             target_id = prelude.String.id,
         }),
         targetFieldValues = schema.new({
@@ -1002,7 +1014,7 @@ M.CreateCaseInput = schema.new({
             name = "templateId",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
         }),
         fields = schema.new({
@@ -1012,7 +1024,7 @@ M.CreateCaseInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.FieldValue,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
         clientToken = schema.new({
@@ -1038,6 +1050,30 @@ M.CreateCaseInput = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
+        }),
+        customerId = schema.new({
+            id = id.from(_N, "CreateCaseInput", "customerId"),
+            type = "string",
+            name = "customerId",
+            target_id = prelude.String.id,
+        }),
+        title = schema.new({
+            id = id.from(_N, "CreateCaseInput", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "CreateCaseInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        templateName = schema.new({
+            id = id.from(_N, "CreateCaseInput", "templateName"),
+            type = "string",
+            name = "templateName",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1091,6 +1127,15 @@ M.DeleteCaseInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteCaseInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -1109,8 +1154,14 @@ M.FieldIdentifier = schema.new({
             name = "id",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
+        }),
+        name = schema.new({
+            id = id.from(_N, "FieldIdentifier", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -1146,7 +1197,7 @@ M.GetCaseInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.FieldIdentifier,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
         nextToken = schema.new({
@@ -1154,6 +1205,15 @@ M.GetCaseInput = schema.new({
             type = "string",
             name = "nextToken",
             target_id = prelude.String.id,
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "GetCaseInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
         }),
     },
 })
@@ -1227,9 +1287,6 @@ M.GetCaseAuditEventsInput = schema.new({
             type = "integer",
             name = "maxResults",
             target_id = prelude.Integer.id,
-            traits = {
-                [traits.DEFAULT] = { value = nil },
-            },
         }),
         nextToken = schema.new({
             id = id.from(_N, "GetCaseAuditEventsInput", "nextToken"),
@@ -1543,9 +1600,6 @@ M.ListCasesForContactInput = schema.new({
             type = "integer",
             name = "maxResults",
             target_id = prelude.Integer.id,
-            traits = {
-                [traits.DEFAULT] = { value = nil },
-            },
         }),
         nextToken = schema.new({
             id = id.from(_N, "ListCasesForContactInput", "nextToken"),
@@ -1654,6 +1708,15 @@ M.CreateRelatedItemInput = schema.new({
             target_id = id.from(_N, "UserUnion"),
             target = M.UserUnion,
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "CreateRelatedItemInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -1714,6 +1777,15 @@ M.DeleteRelatedItemInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteRelatedItemInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
             },
         }),
     },
@@ -2286,6 +2358,15 @@ M.UpdateRelatedItemInput = schema.new({
             target_id = id.from(_N, "UserUnion"),
             target = M.UserUnion,
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateRelatedItemInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -2652,7 +2733,7 @@ M.UpdateCaseInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.FieldValue,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
         }),
         performedBy = schema.new({
@@ -2661,6 +2742,33 @@ M.UpdateCaseInput = schema.new({
             name = "performedBy",
             target_id = id.from(_N, "UserUnion"),
             target = M.UserUnion,
+        }),
+        customerId = schema.new({
+            id = id.from(_N, "UpdateCaseInput", "customerId"),
+            type = "string",
+            name = "customerId",
+            target_id = prelude.String.id,
+        }),
+        title = schema.new({
+            id = id.from(_N, "UpdateCaseInput", "title"),
+            type = "string",
+            name = "title",
+            target_id = prelude.String.id,
+        }),
+        status = schema.new({
+            id = id.from(_N, "UpdateCaseInput", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateCaseInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
         }),
     },
 })
@@ -2680,8 +2788,14 @@ M.CaseRuleIdentifier = schema.new({
             name = "id",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
+        }),
+        name = schema.new({
+            id = id.from(_N, "CaseRuleIdentifier", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -2932,6 +3046,15 @@ M.DeleteCaseRuleInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteCaseRuleInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
             },
         }),
     },
@@ -3989,6 +4112,15 @@ M.DeleteFieldInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteFieldInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -4235,6 +4367,15 @@ M.UpdateFieldInput = schema.new({
             target_id = id.from(_N, "FieldAttributes"),
             target = M.FieldAttributes,
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateFieldInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -4253,8 +4394,14 @@ M.FieldItem = schema.new({
             name = "id",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
+        }),
+        name = schema.new({
+            id = id.from(_N, "FieldItem", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4430,6 +4577,15 @@ M.DeleteLayoutInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteLayoutInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -4460,6 +4616,15 @@ M.GetLayoutInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "GetLayoutInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
             },
         }),
     },
@@ -4673,6 +4838,15 @@ M.UpdateLayoutInput = schema.new({
             target_id = id.from(_N, "LayoutContent"),
             target = M.LayoutContent,
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateLayoutInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -4753,6 +4927,12 @@ M.LayoutConfiguration = schema.new({
             name = "defaultLayout",
             target_id = prelude.String.id,
         }),
+        defaultLayoutName = schema.new({
+            id = id.from(_N, "LayoutConfiguration", "defaultLayoutName"),
+            type = "string",
+            name = "defaultLayoutName",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -4766,8 +4946,14 @@ M.RequiredField = schema.new({
             name = "fieldId",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "NULL" },
             },
+        }),
+        name = schema.new({
+            id = id.from(_N, "RequiredField", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -4939,6 +5125,15 @@ M.DeleteTemplateInput = schema.new({
                 [traits.HTTP_LABEL] = {},
             },
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "DeleteTemplateInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -4969,6 +5164,15 @@ M.GetTemplateInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
                 [traits.HTTP_LABEL] = {},
+            },
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "GetTemplateInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
             },
         }),
     },
@@ -5274,6 +5478,15 @@ M.UpdateTemplateInput = schema.new({
             target_id = prelude.Document.id,
             list_member = M.TagPropagationConfiguration,
         }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateTemplateInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
+        }),
     },
 })
 
@@ -5526,9 +5739,6 @@ M.SearchCasesInput = schema.new({
             type = "integer",
             name = "maxResults",
             target_id = prelude.Integer.id,
-            traits = {
-                [traits.DEFAULT] = { value = nil },
-            },
         }),
         nextToken = schema.new({
             id = id.from(_N, "SearchCasesInput", "nextToken"),
@@ -5706,6 +5916,15 @@ M.SearchRelatedItemsInput = schema.new({
             name = "filters",
             target_id = prelude.Document.id,
             list_member = M.RelatedItemTypeFilter,
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "SearchRelatedItemsInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
         }),
     },
 })
@@ -5907,6 +6126,15 @@ M.UpdateCaseRuleInput = schema.new({
             name = "rule",
             target_id = id.from(_N, "CaseRuleDetails"),
             target = M.CaseRuleDetails,
+        }),
+        identifierType = schema.new({
+            id = id.from(_N, "UpdateCaseRuleInput", "identifierType"),
+            type = "string",
+            name = "identifierType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "identifierType" },
+            },
         }),
     },
 })

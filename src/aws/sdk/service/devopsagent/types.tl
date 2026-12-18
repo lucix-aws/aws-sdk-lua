@@ -10,7 +10,7 @@ local record M
 
     -- Contains the configuration details for a service of type AgentSpace that has been registered.
     record RegisteredAgentSpaceServiceDetails
-        -- The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        -- The Amazon Resource Name (ARN) of the IAM role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
         assumableRoleArn: string
     end
 
@@ -26,7 +26,7 @@ local record M
         tenantId: string
         -- The client ID of the service principal or managed identity used for authentication.
         clientId: string
-        -- The role ARN to be assumed by DevOps Agent for requesting Web Identity Token.
+        -- The role ARN to be assumed by AWS Ops Agent for requesting Web Identity Token.
         webIdentityRoleArn: string
         -- The audiences for the Web Identity Token.
         webIdentityTokenAudiences: {string}
@@ -301,7 +301,7 @@ local record M
         targetBranches: PatternFilter
     end
 
-    -- Capability configuration for the AWS DevOps Agent.
+    -- Capability configuration for the AWS Ops Agent.
     record CapabilityConfiguration
         -- Whether the capability is enabled.
         enabled: boolean
@@ -502,11 +502,11 @@ local record M
     record PrivateNetworkAccess
         -- Name of the private connection that supplies the VPC configuration for this release management environment.
         privateConnectionName: string
-        -- Role ARN that AWS DevOps Agent assumes at runtime to connect to your VPC.
+        -- Role ARN that AWS Ops Agent assumes at runtime to connect to your VPC.
         runtimeRoleArn: string
     end
 
-    -- Specifies how AWS DevOps Agent reaches your application using a Release Management Environment
+    -- Specifies how AWS Ops Agent reaches your application using a Release Management Environment
     record NetworkAccessConfiguration
         -- Private network access to the resource inside a VPC, using a private connection.
         privateAccess: PrivateNetworkAccess
@@ -516,7 +516,7 @@ local record M
     record ReleaseManagementConfiguration
         -- The name for this release management environment.
         name: string
-        -- Specifies how AWS DevOps Agent reaches your application using a Release Management Environment
+        -- Specifies how AWS Ops Agent reaches your application using a Release Management Environment
         networkAccess: NetworkAccessConfiguration
     end
 
@@ -538,7 +538,7 @@ local record M
 
     -- Configuration for bidirectional Slack communication.
     record SlackBidirectionalConfiguration
-        -- IAM role ARN that AWS DevOps Agent assumes to exchange messages with your Slack workspace on behalf of this association.
+        -- IAM role ARN that AWS Ops Agent assumes to exchange messages with your Slack workspace on behalf of this association.
         roleArn: string
         -- Whether bidirectional communication is enabled for this association. When you set this value to true, you can mention the agent in a configured Slack channel and it responds in that channel. When you omit this value or set it to false, the agent ignores mentions and only sends notifications.
         enabled: boolean
@@ -712,17 +712,17 @@ local record M
 
     -- Criteria that choose which investigations post to an integration, by priority, source integration and triage outcome. A field that you omit doesn't filter.
     record NotificationFilter
-        -- The investigation priorities that post to the integration. AWS DevOps Agent doesn't post updates about an investigation whose priority isn't in this list.
+        -- The investigation priorities that post to the integration. AWS Ops Agent doesn't post updates about an investigation whose priority isn't in this list.
         priorities: {string}
         -- The IDs of the associations, in the same agent space, whose investigations post to the integration. An investigation's source is the integration that started it. An investigation without a source always matches. Valid only on Slack and Microsoft Teams associations.
         sourceAssociationIds: {string}
-        -- The triage outcomes whose notices AWS DevOps Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
+        -- The triage outcomes whose notices AWS Ops Agent leaves out. LINKED leaves out notices that triage linked an incident to another investigation, and SKIPPED leaves out notices that triage skipped one. A left-out outcome also leaves out the later notice when the incident is unlinked, unskipped or canceled.
         excludedTriageOutcomes: {string}
     end
 
-    -- Controls the notifications that AWS DevOps Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
+    -- Controls the notifications that AWS Ops Agent posts to an integration: whether it posts, and which investigations it posts. An association without a notification policy receives every notification.
     record NotificationPolicy
-        -- Whether AWS DevOps Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
+        -- Whether AWS Ops Agent posts notifications to the integration. DISABLED stops investigation updates, mitigation updates, custom agent notifications and triage notices. If you omit this field, notifications are on.
         delivery: string
         -- Chooses which investigations post to the integration. A post goes to the integration only when it matches every field that you set. If you omit this field, every investigation posts. The filter doesn't apply to custom agent notifications.
         filter: NotificationFilter
@@ -1176,9 +1176,9 @@ local record M
         idp: IdpAuthConfiguration
     end
 
-    -- Contains the service details for an AgentSpace integration, including the role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+    -- Contains the service details for an AgentSpace integration, including the role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
     record AgentSpaceServiceDetails
-        -- The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        -- The Amazon Resource Name (ARN) of the IAM role that AWS Ops Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
         assumableRoleArn: string
     end
 
