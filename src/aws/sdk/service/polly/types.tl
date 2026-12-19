@@ -321,6 +321,14 @@ local record M
         "Leo"
         "Nate"
         "Tina"
+        "Gergely"
+        "Kieran"
+        "Lubomir"
+        "Maitane"
+        "Nick"
+        "Sadie"
+        "Spencer"
+        "Tereixa"
     end
 
     enum VoiceOrigin

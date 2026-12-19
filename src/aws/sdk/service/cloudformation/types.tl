@@ -5462,6 +5462,10 @@ local record M
         DriftInformation: StackDriftInformationSummary
         -- Information about the most recent operations performed on this stack.
         LastOperations: {OperationEntry}
+        -- The alias that you assign to the stack, if any. You can use an alias in place of the
+        -- stack name in any CloudFormation API call that accepts the StackName
+        -- parameter.
+        AliasName: string
     end
 
     -- The output for ListStacks action.

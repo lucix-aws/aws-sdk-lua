@@ -261,18 +261,6 @@ M.DelegationTransition = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        StatusReason = schema.new({
-            id = id.from(_N, "DelegationTransition", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
-        }),
-        Description = schema.new({
-            id = id.from(_N, "DelegationTransition", "Description"),
-            type = "string",
-            name = "Description",
-            target_id = prelude.String.id,
-        }),
         ExpiresAt = schema.new({
             id = id.from(_N, "DelegationTransition", "ExpiresAt"),
             type = "timestamp",
@@ -776,18 +764,6 @@ M.DelegationDetail = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        StatusReason = schema.new({
-            id = id.from(_N, "DelegationDetail", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
-        }),
-        Description = schema.new({
-            id = id.from(_N, "DelegationDetail", "Description"),
-            type = "string",
-            name = "Description",
-            target_id = prelude.String.id,
-        }),
         ExpiresAt = schema.new({
             id = id.from(_N, "DelegationDetail", "ExpiresAt"),
             type = "timestamp",
@@ -855,16 +831,16 @@ M.DelegationDetail = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        Description = schema.new({
+            id = id.from(_N, "DelegationDetail", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
         TargetName = schema.new({
             id = id.from(_N, "DelegationDetail", "TargetName"),
             type = "string",
             name = "TargetName",
-            target_id = prelude.String.id,
-        }),
-        Message = schema.new({
-            id = id.from(_N, "DelegationDetail", "Message"),
-            type = "string",
-            name = "Message",
             target_id = prelude.String.id,
         }),
         Tags = schema.new({
@@ -1121,15 +1097,6 @@ M.CapabilityGrantDetail = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        ExpiresAt = schema.new({
-            id = id.from(_N, "CapabilityGrantDetail", "ExpiresAt"),
-            type = "timestamp",
-            name = "ExpiresAt",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
         CreatedAt = schema.new({
             id = id.from(_N, "CapabilityGrantDetail", "CreatedAt"),
             type = "timestamp",
@@ -1226,15 +1193,6 @@ M.CapabilityGrantSummary = schema.new({
             type = "string",
             name = "Status",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        ExpiresAt = schema.new({
-            id = id.from(_N, "CapabilityGrantSummary", "ExpiresAt"),
-            type = "timestamp",
-            name = "ExpiresAt",
-            target_id = prelude.Timestamp.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -1558,12 +1516,6 @@ M.CreateDelegationInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        Message = schema.new({
-            id = id.from(_N, "CreateDelegationInput", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
-        }),
         Description = schema.new({
             id = id.from(_N, "CreateDelegationInput", "Description"),
             type = "string",
@@ -1643,12 +1595,6 @@ M.CreateDelegationRenewalInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-        Message = schema.new({
-            id = id.from(_N, "CreateDelegationRenewalInput", "Message"),
-            type = "string",
-            name = "Message",
-            target_id = prelude.String.id,
         }),
     },
 })
@@ -2785,18 +2731,6 @@ M.DelegationSummary = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        StatusReason = schema.new({
-            id = id.from(_N, "DelegationSummary", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
-        }),
-        Description = schema.new({
-            id = id.from(_N, "DelegationSummary", "Description"),
-            type = "string",
-            name = "Description",
-            target_id = prelude.String.id,
-        }),
         ExpiresAt = schema.new({
             id = id.from(_N, "DelegationSummary", "ExpiresAt"),
             type = "timestamp",
@@ -2840,6 +2774,12 @@ M.DelegationSummary = schema.new({
             id = id.from(_N, "DelegationSummary", "RenewalStatus"),
             type = "string",
             name = "RenewalStatus",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "DelegationSummary", "Description"),
+            type = "string",
+            name = "Description",
             target_id = prelude.String.id,
         }),
         TargetName = schema.new({
@@ -3180,12 +3120,6 @@ M.RejectDelegationInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        StatusReason = schema.new({
-            id = id.from(_N, "RejectDelegationInput", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
-        }),
     },
 })
 
@@ -3228,12 +3162,6 @@ M.RejectDelegationRenewalInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
-        StatusReason = schema.new({
-            id = id.from(_N, "RejectDelegationRenewalInput", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
-        }),
     },
 })
 
@@ -3275,12 +3203,6 @@ M.RevokeDelegationInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-        StatusReason = schema.new({
-            id = id.from(_N, "RevokeDelegationInput", "StatusReason"),
-            type = "string",
-            name = "StatusReason",
-            target_id = prelude.String.id,
         }),
     },
 })

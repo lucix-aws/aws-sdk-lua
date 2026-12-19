@@ -29,7 +29,7 @@ local record M
         ClientToken: string
         -- The ARN of the delegation to accept.
         DelegationArn: string
-        -- The acknowledgments that you make when accepting the delegation. The list must contain POLICY_AND_SCOPE_REVIEWED; otherwise, the request fails. By providing this value, you confirm that you have reviewed the request description and the underlying policies, and that you understand the scope of access being granted. You understand that you are responsible for all actions taken by the delegated party using credentials issued under this delegation.
+        -- The acknowledgments that you make when accepting the delegation. The list must contain POLICY_AND_SCOPE_REVIEWED; otherwise, the request fails. By providing this value, you confirm that you have reviewed the delegation and the underlying policies, and that you understand the scope of access being granted. You understand that you are responsible for all actions taken by the delegated party using credentials issued under this delegation.
         Acknowledgments: {string}
         -- Per-capability inputs, keyed by capability ARN. You can set only RoleName, which replaces the role name set on CreateDelegation. RoleName is required for a capability that provisions an IAM role and has no role name set, and is not allowed for a capability that provisions no IAM role. If an entry sets Parameters or sets neither member, the request fails.
         CapabilityParameters: {DelegationCapabilityParameter}
@@ -87,10 +87,6 @@ local record M
         TargetAccountId: string
         -- The status of the delegation.
         Status: string
-        -- The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        StatusReason: string
-        -- A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
-        Description: string
         -- The date and time when the delegation and its grants expire.
         ExpiresAt: number
         -- The date and time when the delegation was accepted.
@@ -249,10 +245,6 @@ local record M
         TargetAccountId: string
         -- The status of the delegation.
         Status: string
-        -- The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        StatusReason: string
-        -- A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
-        Description: string
         -- The date and time when the delegation and its grants expire.
         ExpiresAt: number
         -- The date and time when the delegation was accepted.
@@ -271,10 +263,10 @@ local record M
         DefaultAccessGroupArn: string
         -- The target as the delegation was created: a single account, an entire organization, or specific organizational units (OUs).
         Target: DelegationTarget
+        -- A description of the delegation, set by the service provider. It is returned only to the service provider that created the delegation and cannot be changed after creation.
+        Description: string
         -- A label that the service provider assigns to the delegation's target, such as the customer's name. It is returned only to the service provider that created the delegation and cannot be changed after creation.
         TargetName: string
-        -- The message most recently delivered to the customer: from the original offer, or the latest renewal proposal.
-        Message: string
         -- The tags attached to the delegation. This member is returned only to the service provider that created the delegation.
         Tags: {string : string}
         -- The tags applied to the IAM roles provisioned in linked accounts.
@@ -377,8 +369,6 @@ local record M
         Type: string
         -- The status of the grant.
         Status: string
-        -- The delegation's expiration date and time when the grant was created. A renewal does not update this value; for the current expiration, see the delegation's ExpiresAt.
-        ExpiresAt: number
         -- The date and time when the grant was created.
         CreatedAt: number
         -- The date and time when the grant was last updated.
@@ -405,8 +395,6 @@ local record M
         Type: string
         -- The status of the grant.
         Status: string
-        -- The delegation's expiration date and time when the grant was created. A renewal does not update this value; for the current expiration, see the delegation's ExpiresAt.
-        ExpiresAt: number
         -- The date and time when the grant was created.
         CreatedAt: number
         -- The date and time when the grant was last updated.
@@ -469,7 +457,7 @@ local record M
         Name: string
         -- The type of the capability. A DELEGATION_AND_ACCESS capability must specify ManagedPolicyArns, PolicyDocument, or both. A DELEGATION_ONLY capability cannot specify DefaultRoleName, ManagedPolicyArns, or PolicyDocument.
         Type: string
-        -- A description of the capability, shown to the customer in each delegation that includes the capability.
+        -- A description of the capability. In a delegation that includes the capability, it is returned only to the service provider that created the delegation.
         Description: string
         -- The default name for the IAM role provisioned in linked accounts.
         DefaultRoleName: string
@@ -501,9 +489,7 @@ local record M
         TargetName: string
         -- The date and time when the delegation and its grants expire. The value must be at least 8 days after the request and no later than 23:59:59 UTC on the date 3 calendar years after the UTC date of the request (February 28 for a request on February 29). Both bounds are inclusive.
         ExpiresAt: number
-        -- A message delivered to the customer with the offer.
-        Message: string
-        -- A description of the delegation, shown to the customer.
+        -- A description of the delegation. It is returned only to you, the service provider that created the delegation, and cannot be changed after creation.
         Description: string
         -- Per-capability inputs for the package's capabilities, one entry per capability, keyed by capability ARN. An entry can set parameter values and a RoleName to use for the capability in place of its DefaultRoleName. An entry that sets neither has no effect.
         CapabilityParameters: {DelegationCapabilityParameter}
@@ -525,8 +511,6 @@ local record M
         DelegationArn: string
         -- The proposed expiration date and time. The value must be in the future, after the delegation's current ExpiresAt, and no later than 23:59:59 UTC (inclusive) on the date 3 calendar years after the UTC date of the request (February 28 for a request on February 29).
         ProposedExpiresAt: number
-        -- A message delivered to the customer with the renewal proposal.
-        Message: string
     end
 
     record CreateDelegationRenewalOutput
@@ -659,13 +643,13 @@ local record M
         DelegationArn: string
     end
 
-    -- The permissions that a delegation provisions for one capability, shown to the customer before acceptance.
+    -- The permissions that a delegation provisions for one capability.
     record DelegationCapability
         -- The ARN of the capability.
         CapabilityArn: string
         -- The name of the capability as it was when the delegation was created.
         CapabilityName: string
-        -- A description of the capability, shown to the customer before acceptance.
+        -- A description of the capability as it was when the delegation was created. It is returned only to the service provider that created the delegation.
         Description: string
         -- The type of capability grant that the capability provisions.
         GrantType: string
@@ -682,7 +666,7 @@ local record M
     record GetDelegationOutput
         -- The delegation.
         Delegation: DelegationDetail
-        -- The permissions that each capability of the delegation provisions, shown to the customer before acceptance.
+        -- The permissions that each capability of the delegation provisions.
         Capabilities: {DelegationCapability}
     end
 
@@ -886,10 +870,6 @@ local record M
         TargetAccountId: string
         -- The status of the delegation.
         Status: string
-        -- The reason most recently given when the delegation was rejected or revoked, or when a renewal was rejected.
-        StatusReason: string
-        -- A description of the delegation, set by the service provider and shown to the customer. It cannot be changed after creation.
-        Description: string
         -- The date and time when the delegation and its grants expire.
         ExpiresAt: number
         -- The date and time when the delegation was accepted.
@@ -902,6 +882,8 @@ local record M
         UpdatedAt: number
         -- The status of the delegation's most recent renewal. Status remains ACCEPTED throughout a renewal.
         RenewalStatus: string
+        -- A description of the delegation, set by the service provider. It is returned only to the service provider that created the delegation and cannot be changed after creation.
+        Description: string
         -- A label that the service provider assigns to the delegation's target, such as the customer's name. It is returned only to the service provider that created the delegation and cannot be changed after creation.
         TargetName: string
         -- The tags attached to the delegation. This member is returned only to the service provider that created the delegation.
@@ -1004,8 +986,6 @@ local record M
         ClientToken: string
         -- The ARN of the delegation to reject.
         DelegationArn: string
-        -- The reason for rejecting the delegation.
-        StatusReason: string
     end
 
     record RejectDelegationOutput
@@ -1018,8 +998,6 @@ local record M
         ClientToken: string
         -- The ARN of the delegation whose pending renewal to reject.
         DelegationArn: string
-        -- The reason for rejecting the renewal.
-        StatusReason: string
     end
 
     record RejectDelegationRenewalOutput
@@ -1032,8 +1010,6 @@ local record M
         ClientToken: string
         -- The ARN of the delegation to revoke.
         DelegationArn: string
-        -- The reason for revoking the delegation.
-        StatusReason: string
     end
 
     record RevokeDelegationOutput

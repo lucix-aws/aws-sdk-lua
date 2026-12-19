@@ -8321,6 +8321,12 @@ M.StackSummary = schema.new({
             target_id = prelude.Document.id,
             list_member = M.OperationEntry,
         }),
+        AliasName = schema.new({
+            id = id.from(_N, "StackSummary", "AliasName"),
+            type = "string",
+            name = "AliasName",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

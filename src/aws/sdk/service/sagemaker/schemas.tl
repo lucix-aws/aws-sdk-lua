@@ -776,6 +776,8 @@ M.OptimizationTypes = schema.new({ type = "list", list_member = prelude.String }
 
 M.ReservedCapacityOfferings = schema.new({ type = "list", list_member = M.ReservedCapacityOffering })
 
+M.AIRecommendationNodeLimitList = schema.new({ type = "list", list_member = M.AIRecommendationNodeLimit })
+
 M.CompressionTypes = schema.new({ type = "list", list_member = prelude.String })
 
 M.InputModes = schema.new({ type = "list", list_member = prelude.String })
@@ -2976,6 +2978,96 @@ M.AIRecommendationAcceleratorLimit = schema.new({
     },
 })
 
+M.AIRecommendationNodeLimit = schema.new({
+    id = id.from(_N, "AIRecommendationNodeLimit"),
+    type = "structure",
+    members = {
+        Selector = schema.new({
+            id = id.from(_N, "AIRecommendationNodeLimit", "Selector"),
+            type = "structure",
+            name = "Selector",
+            target_id = id.from(_N, "AIRecommendationNodeSelector"),
+            target = M.AIRecommendationNodeSelector,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxNodes = schema.new({
+            id = id.from(_N, "AIRecommendationNodeLimit", "MaxNodes"),
+            type = "integer",
+            name = "MaxNodes",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationComputeAllowance = schema.new({
+    id = id.from(_N, "AIRecommendationComputeAllowance"),
+    type = "structure",
+    members = {
+        NodeLimits = schema.new({
+            id = id.from(_N, "AIRecommendationComputeAllowance", "NodeLimits"),
+            type = "list",
+            name = "NodeLimits",
+            target_id = prelude.Document.id,
+            list_member = M.AIRecommendationNodeLimit,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AIRecommendationClusterConfig = schema.new({
+    id = id.from(_N, "AIRecommendationClusterConfig"),
+    type = "structure",
+    members = {
+        ClusterArn = schema.new({
+            id = id.from(_N, "AIRecommendationClusterConfig", "ClusterArn"),
+            type = "string",
+            name = "ClusterArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Namespace = schema.new({
+            id = id.from(_N, "AIRecommendationClusterConfig", "Namespace"),
+            type = "string",
+            name = "Namespace",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        QueueName = schema.new({
+            id = id.from(_N, "AIRecommendationClusterConfig", "QueueName"),
+            type = "string",
+            name = "QueueName",
+            target_id = prelude.String.id,
+        }),
+        PriorityClassName = schema.new({
+            id = id.from(_N, "AIRecommendationClusterConfig", "PriorityClassName"),
+            type = "string",
+            name = "PriorityClassName",
+            target_id = prelude.String.id,
+        }),
+        ComputeAllowance = schema.new({
+            id = id.from(_N, "AIRecommendationClusterConfig", "ComputeAllowance"),
+            type = "structure",
+            name = "ComputeAllowance",
+            target_id = id.from(_N, "AIRecommendationComputeAllowance"),
+            target = M.AIRecommendationComputeAllowance,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.AIRecommendationResourceLimits = schema.new({
     id = id.from(_N, "AIRecommendationResourceLimits"),
     type = "structure",
@@ -3007,6 +3099,13 @@ M.AIRecommendationComputeSpec = schema.new({
             name = "CapacityReservationConfig",
             target_id = id.from(_N, "AICapacityReservationConfig"),
             target = M.AICapacityReservationConfig,
+        }),
+        ClusterConfig = schema.new({
+            id = id.from(_N, "AIRecommendationComputeSpec", "ClusterConfig"),
+            type = "structure",
+            name = "ClusterConfig",
+            target_id = id.from(_N, "AIRecommendationClusterConfig"),
+            target = M.AIRecommendationClusterConfig,
         }),
         ResourceLimits = schema.new({
             id = id.from(_N, "AIRecommendationComputeSpec", "ResourceLimits"),
