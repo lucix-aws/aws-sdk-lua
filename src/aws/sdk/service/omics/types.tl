@@ -805,7 +805,7 @@ local record M
         outputUri: string
         -- Override the priority for this run.
         priority: number
-        -- Per-run workflow parameters. Merged with defaultRunSetting.parameters; values in this object take precedence when keys overlap.
+        -- Per-run workflow parameters. Merged with defaultRunSetting.parameters; values in this object take precedence when keys overlap. If this entry specifies parametersUri, the run doesn't use defaultRunSetting.parameters.
         parameters: any
         -- The expected Amazon Web Services account ID of the owner of the output S3 bucket for this run.
         outputBucketOwnerId: string
@@ -813,6 +813,8 @@ local record M
         runTags: {string : string}
         -- Per-run engine-specific settings. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles, Nextflow runtime configuration). Overrides defaultRunSetting.engineSettings for this run.
         engineSettings: any
+        -- The S3 URI of a JSON file in your bucket that contains the parameters for this run. Specify either parameters or parametersUri for this run, not both. If you specify both, only this run fails. When you specify parametersUri, the run uses only this file and doesn't use defaultRunSetting.parameters. Amazon Web Services HealthOmics validates this file in the same way that it validates the parametersUri field of StartRun. If the file isn't valid, Amazon Web Services HealthOmics fails only this run with the failure reason INVALID_RUN_PARAMETERS. To fix the file, check failureReason and statusMessage in the GetRun response, correct the file, and start the run again. For more information about permissions, limits, and other requirements, see Amazon Web Services HealthOmics run inputs and Amazon Web Services HealthOmics service quotas in the Amazon Web Services HealthOmics User Guide.
+        parametersUri: string
     end
 
     -- A union type representing per-run configurations for the batch. Specify exactly one of the following members.
@@ -1521,7 +1523,7 @@ local record M
         "READY2RUN"
     end
 
-    -- Shared configuration applied to all runs in a batch. Fields specified in a per-run InlineSetting entry override the corresponding fields in this object for that run. The parameters and runTags fields are merged rather than replaced — run-specific values take precedence when keys overlap.
+    -- Shared configuration applied to all runs in a batch. Fields specified in a per-run InlineSetting entry override the corresponding fields in this object for that run. The parameters and runTags fields are merged rather than replaced — run-specific values take precedence when keys overlap. An entry that specifies parametersUri doesn't use the parameters of this object.
     record DefaultRunSetting
         -- The identifier of the workflow to run.
         workflowId: string
@@ -2356,7 +2358,7 @@ local record M
         outputUri: string
         -- The run's log level.
         logLevel: string
-        -- The run's resource digests.
+        -- The run's resource digests. For a run that you started with parametersUri, GetRun returns either resourceDigests or resourceDigestsUri, never both. If the digest file of the run is 1,000,000 bytes or smaller and Amazon Web Services HealthOmics can read it, GetRun returns all of its digests in resourceDigests. If the file is larger, or Amazon Web Services HealthOmics can't read it, GetRun returns resourceDigestsUri and omits resourceDigests. While Amazon Web Services HealthOmics validates the parameters, or if Amazon Web Services HealthOmics has no digest file for the run, resourceDigests contains only the digests of container images and of the engineConfig file. For more information, see resourceDigestsUri.
         resourceDigests: {string : string}
         -- Who started the run.
         startedBy: string
@@ -2408,6 +2410,8 @@ local record M
         requesterPaysEnabled: boolean
         -- For a run that you started with parametersUri, the service returns the location of the run parameters in this field instead of parameters. The value is one of the following values: A presigned HTTPS URL for the copy of the parameters file that Amazon Web Services HealthOmics stores for the run The S3 URI that you submitted, if Amazon Web Services HealthOmics has not stored a copy of the file yet or the run failed validation A presigned URL expires after a limited time. Call GetRun again to get a new URL. Treat the URL as a credential and do not share it. If the run failed because the parameters were not valid, check failureReason and statusMessage.
         parametersUri: string
+        -- For a run that you started with parametersUri, a presigned HTTPS URL for a JSON file that contains the digest of every input URI of the run. The file is one JSON object that maps each input URI to its digest, in the same form as resourceDigests. The digest of an S3 object starts with etag:, the digest of a container image starts with sha256:, and the value for an omics:// URI is ACTIVE. When GetRun returns this field, it omits resourceDigests. GetRun omits this field when any of the following is true: You did not start the run with parametersUri. The digest file is 1,000,000 bytes or smaller and Amazon Web Services HealthOmics can read it. In this case, GetRun returns all of its digests in resourceDigests. Amazon Web Services HealthOmics is still validating the parameters, or validation failed. The run started before this field was available. Amazon Web Services HealthOmics could not record the file or create the URL. In the last three cases, resourceDigests contains only the digests of container images and of the engineConfig file. The presigned URL expires after a limited time. Call GetRun again to get a new URL. Treat the URL as a credential. You must not share or log it, because anyone who has it can read the file.
+        resourceDigestsUri: string
     end
 
     record GetRunCacheInput

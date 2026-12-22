@@ -43,6 +43,8 @@ local record Client
     createFindingAggregator: function(Client, types.CreateFindingAggregatorInput, ? base_client.InvokeOptions): async.Operation<types.CreateFindingAggregatorOutput>
     createInsight: function(Client, types.CreateInsightInput, ? base_client.InvokeOptions): async.Operation<types.CreateInsightOutput>
     createMembers: function(Client, types.CreateMembersInput, ? base_client.InvokeOptions): async.Operation<types.CreateMembersOutput>
+    createProviderDeployment: function(Client, types.CreateProviderDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.CreateProviderDeploymentOutput>
+    createProviderTenant: function(Client, types.CreateProviderTenantInput, ? base_client.InvokeOptions): async.Operation<types.CreateProviderTenantOutput>
     createTicketV2: function(Client, types.CreateTicketV2Input, ? base_client.InvokeOptions): async.Operation<types.CreateTicketV2Output>
     declineInvitations: function(Client, types.DeclineInvitationsInput, ? base_client.InvokeOptions): async.Operation<types.DeclineInvitationsOutput>
     deleteActionTarget: function(Client, types.DeleteActionTargetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteActionTargetOutput>
@@ -55,6 +57,8 @@ local record Client
     deleteInsight: function(Client, types.DeleteInsightInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInsightOutput>
     deleteInvitations: function(Client, types.DeleteInvitationsInput, ? base_client.InvokeOptions): async.Operation<types.DeleteInvitationsOutput>
     deleteMembers: function(Client, types.DeleteMembersInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMembersOutput>
+    deleteProviderDeployment: function(Client, types.DeleteProviderDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProviderDeploymentOutput>
+    deleteProviderTenant: function(Client, types.DeleteProviderTenantInput, ? base_client.InvokeOptions): async.Operation<types.DeleteProviderTenantOutput>
     describeActionTargets: function(Client, types.DescribeActionTargetsInput, ? base_client.InvokeOptions): async.Operation<types.DescribeActionTargetsOutput>
     describeHub: function(Client, types.DescribeHubInput, ? base_client.InvokeOptions): async.Operation<types.DescribeHubOutput>
     describeOrganizationConfiguration: function(Client, types.DescribeOrganizationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeOrganizationConfigurationOutput>
@@ -97,6 +101,8 @@ local record Client
     getInvitationsCount: function(Client, types.GetInvitationsCountInput, ? base_client.InvokeOptions): async.Operation<types.GetInvitationsCountOutput>
     getMasterAccount: function(Client, types.GetMasterAccountInput, ? base_client.InvokeOptions): async.Operation<types.GetMasterAccountOutput>
     getMembers: function(Client, types.GetMembersInput, ? base_client.InvokeOptions): async.Operation<types.GetMembersOutput>
+    getProviderDeployment: function(Client, types.GetProviderDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.GetProviderDeploymentOutput>
+    getProviderTenant: function(Client, types.GetProviderTenantInput, ? base_client.InvokeOptions): async.Operation<types.GetProviderTenantOutput>
     getRecommendedPolicyV2: function(Client, types.GetRecommendedPolicyV2Input, ? base_client.InvokeOptions): async.Operation<types.GetRecommendedPolicyV2Output>
     getRemediationsV2: function(Client, types.GetRemediationsV2Input, ? base_client.InvokeOptions): async.Operation<types.GetRemediationsV2Output>
     getResourcesStatisticsV2: function(Client, types.GetResourcesStatisticsV2Input, ? base_client.InvokeOptions): async.Operation<types.GetResourcesStatisticsV2Output>
@@ -122,13 +128,17 @@ local record Client
     listInvitations: function(Client, types.ListInvitationsInput, ? base_client.InvokeOptions): async.Operation<types.ListInvitationsOutput>
     listMembers: function(Client, types.ListMembersInput, ? base_client.InvokeOptions): async.Operation<types.ListMembersOutput>
     listOrganizationAdminAccounts: function(Client, types.ListOrganizationAdminAccountsInput, ? base_client.InvokeOptions): async.Operation<types.ListOrganizationAdminAccountsOutput>
+    listProviderDeployments: function(Client, types.ListProviderDeploymentsInput, ? base_client.InvokeOptions): async.Operation<types.ListProviderDeploymentsOutput>
+    listProviderTenants: function(Client, types.ListProviderTenantsInput, ? base_client.InvokeOptions): async.Operation<types.ListProviderTenantsOutput>
     listSecurityControlDefinitions: function(Client, types.ListSecurityControlDefinitionsInput, ? base_client.InvokeOptions): async.Operation<types.ListSecurityControlDefinitionsOutput>
     listStandardsControlAssociations: function(Client, types.ListStandardsControlAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListStandardsControlAssociationsOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
+    putProviderParameters: function(Client, types.PutProviderParametersInput, ? base_client.InvokeOptions): async.Operation<types.PutProviderParametersOutput>
     registerConnectorV2: function(Client, types.RegisterConnectorV2Input, ? base_client.InvokeOptions): async.Operation<types.RegisterConnectorV2Output>
     startConfigurationPolicyAssociation: function(Client, types.StartConfigurationPolicyAssociationInput, ? base_client.InvokeOptions): async.Operation<types.StartConfigurationPolicyAssociationOutput>
     startConfigurationPolicyDisassociation: function(Client, types.StartConfigurationPolicyDisassociationInput, ? base_client.InvokeOptions): async.Operation<types.StartConfigurationPolicyDisassociationOutput>
     startExportJobV2: function(Client, types.StartExportJobV2Input, ? base_client.InvokeOptions): async.Operation<types.StartExportJobV2Output>
+    startProviderDeployment: function(Client, types.StartProviderDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.StartProviderDeploymentOutput>
     tagResource: function(Client, types.TagResourceInput, ? base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateActionTarget: function(Client, types.UpdateActionTargetInput, ? base_client.InvokeOptions): async.Operation<types.UpdateActionTargetOutput>
@@ -141,6 +151,8 @@ local record Client
     updateFindings: function(Client, types.UpdateFindingsInput, ? base_client.InvokeOptions): async.Operation<types.UpdateFindingsOutput>
     updateInsight: function(Client, types.UpdateInsightInput, ? base_client.InvokeOptions): async.Operation<types.UpdateInsightOutput>
     updateOrganizationConfiguration: function(Client, types.UpdateOrganizationConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateOrganizationConfigurationOutput>
+    updateProviderDeployment: function(Client, types.UpdateProviderDeploymentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProviderDeploymentOutput>
+    updateProviderTenant: function(Client, types.UpdateProviderTenantInput, ? base_client.InvokeOptions): async.Operation<types.UpdateProviderTenantOutput>
     updateSecurityControl: function(Client, types.UpdateSecurityControlInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityControlOutput>
     updateSecurityHubConfiguration: function(Client, types.UpdateSecurityHubConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubConfigurationOutput>
     updateSecurityHubV2: function(Client, types.UpdateSecurityHubV2Input, ? base_client.InvokeOptions): async.Operation<types.UpdateSecurityHubV2Output>
@@ -289,6 +301,14 @@ function C:createMembers(input: types.CreateMembersInput, options?: base_client.
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateMembers as schema.OperationSchema, input, options) as async.Operation<types.CreateMembersOutput>
 end
 
+function C:createProviderDeployment(input: types.CreateProviderDeploymentInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProviderDeploymentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProviderDeployment as schema.OperationSchema, input, options) as async.Operation<types.CreateProviderDeploymentOutput>
+end
+
+function C:createProviderTenant(input: types.CreateProviderTenantInput, options?: base_client.InvokeOptions): async.Operation<types.CreateProviderTenantOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateProviderTenant as schema.OperationSchema, input, options) as async.Operation<types.CreateProviderTenantOutput>
+end
+
 function C:createTicketV2(input: types.CreateTicketV2Input, options?: base_client.InvokeOptions): async.Operation<types.CreateTicketV2Output>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateTicketV2 as schema.OperationSchema, input, options) as async.Operation<types.CreateTicketV2Output>
 end
@@ -335,6 +355,14 @@ end
 
 function C:deleteMembers(input: types.DeleteMembersInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteMembersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteMembers as schema.OperationSchema, input, options) as async.Operation<types.DeleteMembersOutput>
+end
+
+function C:deleteProviderDeployment(input: types.DeleteProviderDeploymentInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProviderDeploymentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProviderDeployment as schema.OperationSchema, input, options) as async.Operation<types.DeleteProviderDeploymentOutput>
+end
+
+function C:deleteProviderTenant(input: types.DeleteProviderTenantInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteProviderTenantOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteProviderTenant as schema.OperationSchema, input, options) as async.Operation<types.DeleteProviderTenantOutput>
 end
 
 function C:describeActionTargets(input: types.DescribeActionTargetsInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeActionTargetsOutput>
@@ -505,6 +533,14 @@ function C:getMembers(input: types.GetMembersInput, options?: base_client.Invoke
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetMembers as schema.OperationSchema, input, options) as async.Operation<types.GetMembersOutput>
 end
 
+function C:getProviderDeployment(input: types.GetProviderDeploymentInput, options?: base_client.InvokeOptions): async.Operation<types.GetProviderDeploymentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetProviderDeployment as schema.OperationSchema, input, options) as async.Operation<types.GetProviderDeploymentOutput>
+end
+
+function C:getProviderTenant(input: types.GetProviderTenantInput, options?: base_client.InvokeOptions): async.Operation<types.GetProviderTenantOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetProviderTenant as schema.OperationSchema, input, options) as async.Operation<types.GetProviderTenantOutput>
+end
+
 function C:getRecommendedPolicyV2(input: types.GetRecommendedPolicyV2Input, options?: base_client.InvokeOptions): async.Operation<types.GetRecommendedPolicyV2Output>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetRecommendedPolicyV2 as schema.OperationSchema, input, options) as async.Operation<types.GetRecommendedPolicyV2Output>
 end
@@ -605,6 +641,14 @@ function C:listOrganizationAdminAccounts(input: types.ListOrganizationAdminAccou
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListOrganizationAdminAccounts as schema.OperationSchema, input, options) as async.Operation<types.ListOrganizationAdminAccountsOutput>
 end
 
+function C:listProviderDeployments(input: types.ListProviderDeploymentsInput, options?: base_client.InvokeOptions): async.Operation<types.ListProviderDeploymentsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListProviderDeployments as schema.OperationSchema, input, options) as async.Operation<types.ListProviderDeploymentsOutput>
+end
+
+function C:listProviderTenants(input: types.ListProviderTenantsInput, options?: base_client.InvokeOptions): async.Operation<types.ListProviderTenantsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListProviderTenants as schema.OperationSchema, input, options) as async.Operation<types.ListProviderTenantsOutput>
+end
+
 function C:listSecurityControlDefinitions(input: types.ListSecurityControlDefinitionsInput, options?: base_client.InvokeOptions): async.Operation<types.ListSecurityControlDefinitionsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListSecurityControlDefinitions as schema.OperationSchema, input, options) as async.Operation<types.ListSecurityControlDefinitionsOutput>
 end
@@ -615,6 +659,10 @@ end
 
 function C:listTagsForResource(input: types.ListTagsForResourceInput, options?: base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTagsForResource as schema.OperationSchema, input, options) as async.Operation<types.ListTagsForResourceOutput>
+end
+
+function C:putProviderParameters(input: types.PutProviderParametersInput, options?: base_client.InvokeOptions): async.Operation<types.PutProviderParametersOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutProviderParameters as schema.OperationSchema, input, options) as async.Operation<types.PutProviderParametersOutput>
 end
 
 function C:registerConnectorV2(input: types.RegisterConnectorV2Input, options?: base_client.InvokeOptions): async.Operation<types.RegisterConnectorV2Output>
@@ -631,6 +679,10 @@ end
 
 function C:startExportJobV2(input: types.StartExportJobV2Input, options?: base_client.InvokeOptions): async.Operation<types.StartExportJobV2Output>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartExportJobV2 as schema.OperationSchema, input, options) as async.Operation<types.StartExportJobV2Output>
+end
+
+function C:startProviderDeployment(input: types.StartProviderDeploymentInput, options?: base_client.InvokeOptions): async.Operation<types.StartProviderDeploymentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.StartProviderDeployment as schema.OperationSchema, input, options) as async.Operation<types.StartProviderDeploymentOutput>
 end
 
 function C:tagResource(input: types.TagResourceInput, options?: base_client.InvokeOptions): async.Operation<types.TagResourceOutput>
@@ -679,6 +731,14 @@ end
 
 function C:updateOrganizationConfiguration(input: types.UpdateOrganizationConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateOrganizationConfigurationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateOrganizationConfiguration as schema.OperationSchema, input, options) as async.Operation<types.UpdateOrganizationConfigurationOutput>
+end
+
+function C:updateProviderDeployment(input: types.UpdateProviderDeploymentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateProviderDeploymentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateProviderDeployment as schema.OperationSchema, input, options) as async.Operation<types.UpdateProviderDeploymentOutput>
+end
+
+function C:updateProviderTenant(input: types.UpdateProviderTenantInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateProviderTenantOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateProviderTenant as schema.OperationSchema, input, options) as async.Operation<types.UpdateProviderTenantOutput>
 end
 
 function C:updateSecurityControl(input: types.UpdateSecurityControlInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateSecurityControlOutput>

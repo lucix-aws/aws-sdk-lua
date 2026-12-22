@@ -430,9 +430,9 @@ local record M
         ResourceType: string
     end
 
-    -- The configuration for an AutoAllowlist firewall rule, which observes the DNS traffic of the VPCs that use the rule group, through a rule group association or a Route 53 Profile. The rule allows the domains on its managed domain list. When you create the rule, DNS Firewall seeds the observed domains from the look-back window of each VPC. After that, a domain is listed as observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, so place a rule that blocks the domains you haven't approved after the AutoAllowlist rule. To review the observed domains, call ListFirewallRuleDomains. To approve or deny them, call UpdateFirewallDomains on the rule's managed domain list.
-    -- An AutoAllowlist rule uses the ALLOW action, applies to all query types, and always inspects redirection domains. You can't set Qtype, FirewallDomainRedirectionAction, BlockResponse, or the DNS Firewall Advanced settings on it. A rule group can contain one AutoAllowlist rule.
-    -- A new AutoAllowlist rule has status CREATING while DNS Firewall reads the look-back window of each VPC that uses the rule group, which can take hours for a rule group that many VPCs use. Until the status is COMPLETE, the observed domains and request counts are partial and UpdateFirewallRule rejects the rule. You can approve, remove, and deny domains while the rule is CREATING.
+    -- The configuration for an AutoAllowlist firewall rule, which observes the DNS traffic of the VPCs that use the rule group, through a rule group association or a Route 53 Profile. The rule allows the domains on its managed domain list. When you create the rule, DNS Firewall seeds the observed domains from the look-back window of each VPC. After that, a domain can be listed as observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, so place a rule that blocks the domains you haven't approved after the AutoAllowlist rule. Place rules that block known threats before the AutoAllowlist rule, because an observed domain can be one that a threat protection rule blocked. DNS Firewall keeps up to 10,000 domains in each status for a rule, so while a status is full, a newly blocked domain might not be listed. For more information, see Considerations for Automated Allowlists in the Amazon Route 53 Developer Guide. To review the observed domains, call ListFirewallRuleDomains. To approve or deny them, call UpdateFirewallDomains on the rule's managed domain list.
+    -- An AutoAllowlist rule uses the ALLOW action, applies to all query types, and always inspects redirection domains. You can't set Qtype, FirewallDomainRedirectionAction, BlockResponse, or the DNS Firewall Advanced settings on it. A rule group can contain one AutoAllowlist rule. For an AutoAllowlist rule, set Action to ALLOW. DNS Firewall rejects BLOCK and ALERT, both when you create the rule and when you update it.
+    -- A new AutoAllowlist rule has status CREATING while DNS Firewall reads the look-back window of each VPC that uses the rule group, which can take days for a rule group that thousands of VPCs use. Until the status is COMPLETE, the observed domains and request counts are partial and UpdateFirewallRule rejects the rule. You can approve, remove, and deny domains while the rule is CREATING, except while its managed domain list has status IMPORTING.
     record AutoAllowlistConfig
         -- The look-back window, in hours, of historical DNS traffic that DNS Firewall uses to seed the initial set of observed domains when you create the rule. Valid values are from 1 to 168 (7 days). You can't change this value after you create the rule.
         InitialDataTimeframeHours: number
@@ -508,7 +508,7 @@ local record M
     end
 
     -- The rule-type configuration for a DNS Firewall rule. FirewallRuleType is a tagged union — exactly one member must be set per rule, and the member determines what the rule matches against. This shape is mutually exclusive with the top-level FirewallDomainListId and DnsThreatProtection fields on CreateFirewallRule and UpdateFirewallRule.
-    -- Call ListFirewallRuleTypes to discover which rule-type variants and which values within each variant are available in your account and Region. It doesn't return the AutoAllowlist variant.
+    -- Call ListFirewallRuleTypes to discover which rule-type variants and which values within each variant are available in your account and Region.
     record FirewallRuleType
         -- Configures the rule to match a third-party threat feed delivered through Amazon Web Services Marketplace. The calling account must hold an active subscription to the partner product named in Partner; if the subscription is missing or revoked, the rule is created with Status
         -- CREATION_FAILED and cannot be modified — only deleted. See PartnerThreatProtectionConfig.
@@ -555,6 +555,7 @@ local record M
         -- How you want the rule to evaluate DNS redirection in the DNS redirection chain, such as CNAME or DNAME.
         -- INSPECT_REDIRECTION_DOMAIN: (Default) inspects all domains in the redirection chain. The individual domains in the redirection chain must be added to the domain list.
         -- TRUST_REDIRECTION_DOMAIN: Inspects only the first domain in the redirection chain. You don't need to add the subsequent domains in the redirection list to the domain list.
+        -- You can't set this value on an AutoAllowlist rule, which always inspects the redirection chain.
         FirewallDomainRedirectionAction: string
         -- The DNS query type you want the rule to evaluate. Allowed values are:
         -- A: Returns an IPv4 address.
@@ -571,6 +572,7 @@ local record M
         -- SRV: Application specific values that identify servers.
         -- TXT: Verifies email senders and application-specific values.
         -- A query type you define by using the DNS type ID, for example 28 for AAAA. The values must be defined as TYPENUMBER, where the NUMBER can be 1-65534, for example, TYPE28. For more information, see List of DNS record types.
+        -- You can't set Qtype on an AutoAllowlist rule, because the rule applies to all query types.
         Qtype: string
         -- The type of the DNS Firewall Advanced rule. This setting is mutually exclusive with FirewallDomainListId and FirewallRuleType. Valid values are:
         -- DGA: Domain generation algorithms detection. DGAs are used by attackers to generate a large number of domains to launch malware attacks.
@@ -587,8 +589,8 @@ local record M
         -- FirewallAdvancedThreatCategory — match an Amazon Web Services-managed advanced threat category (for example, PHISHING).
         -- DnsThreatProtection — match a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
         -- PartnerThreatProtection — match a third-party threat feed delivered through Amazon Web Services Marketplace. The selected partner must be an active subscription on the calling account.
-        -- AutoAllowlist — automatically observe the domains that the VPCs associated with the rule group resolve, and allow the ones that you approve. See AutoAllowlistConfig.
-        -- To enumerate the values supported in your account, call ListFirewallRuleTypes. It doesn't return AutoAllowlist.
+        -- AutoAllowlist — observe the DNS traffic of the VPCs that use the rule group, through a rule group association or a Route 53 Profile, and allow the domains that you approve. See AutoAllowlistConfig.
+        -- To enumerate the values supported in your account, call ListFirewallRuleTypes.
         FirewallRuleType: FirewallRuleType
     end
 
@@ -677,7 +679,7 @@ local record M
         -- DnsThreatProtection — a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
         -- PartnerThreatProtection — a third-party threat feed delivered through Amazon Web Services Marketplace.
         -- AutoAllowlist — an AutoAllowlist rule, which allows the domains on its managed domain list. See AutoAllowlistConfig.
-        -- To enumerate the values supported in your account, call ListFirewallRuleTypes. It doesn't return AutoAllowlist.
+        -- To enumerate the values supported in your account, call ListFirewallRuleTypes.
         FirewallRuleType: FirewallRuleType
         -- The lifecycle state of the firewall rule. Possible values:
         -- CREATING — DNS Firewall is provisioning the rule. Rules created with the PartnerThreatProtection rule type begin in this state while DNS Firewall verifies the calling account's Amazon Web Services Marketplace entitlement. Rules created with the AutoAllowlist rule type begin in this state while DNS Firewall reads the look-back window of each VPC that uses the rule group.
@@ -772,6 +774,7 @@ local record M
         -- How you want the rule to evaluate DNS redirection in the DNS redirection chain, such as CNAME or DNAME.
         -- INSPECT_REDIRECTION_DOMAIN: (Default) inspects all domains in the redirection chain. The individual domains in the redirection chain must be added to the domain list.
         -- TRUST_REDIRECTION_DOMAIN: Inspects only the first domain in the redirection chain. You don't need to add the subsequent domains in the redirection list to the domain list.
+        -- You can't set this value on an AutoAllowlist rule, which always inspects the redirection chain.
         FirewallDomainRedirectionAction: string
         -- The DNS query type you want the rule to evaluate. Allowed values are:
         -- A: Returns an IPv4 address.
@@ -788,6 +791,7 @@ local record M
         -- SRV: Application specific values that identify servers.
         -- TXT: Verifies email senders and application-specific values.
         -- A query type you define by using the DNS type ID, for example 28 for AAAA. The values must be defined as TYPENUMBER, where the NUMBER can be 1-65534, for example, TYPE28. For more information, see List of DNS record types.
+        -- You can't set Qtype on an AutoAllowlist rule, because the rule applies to all query types.
         Qtype: string
         -- The type of the DNS Firewall Advanced rule. This setting is mutually exclusive with FirewallDomainListId and FirewallRuleType. Valid values are:
         -- DGA: Domain generation algorithms detection. DGAs are used by attackers to generate a large number of domains to launch malware attacks.
@@ -804,7 +808,7 @@ local record M
         -- FirewallAdvancedThreatCategory — match an Amazon Web Services-managed advanced threat category (for example, PHISHING).
         -- DnsThreatProtection — match a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
         -- PartnerThreatProtection — match a third-party threat feed delivered through Amazon Web Services Marketplace. The selected partner must be an active subscription on the calling account.
-        -- To enumerate the values supported in your account, call ListFirewallRuleTypes. It doesn't return AutoAllowlist.
+        -- To enumerate the values supported in your account, call ListFirewallRuleTypes.
         -- You can't specify FirewallRuleType when you update an AutoAllowlist rule, even with its current values. InitialDataTimeframeHours and ImportFromFirewallDomainListId can't be changed. To change them, delete the rule and create a new one. Deleting an AutoAllowlist rule also deletes its managed domain list and the domains that you allowed.
         FirewallRuleType: FirewallRuleType
     end
@@ -867,7 +871,7 @@ local record M
         Name: string
         -- The number of domain names that are specified in the domain list.
         DomainCount: number
-        -- The status of the domain list.
+        -- The status of the domain list. For the status values of an AutoAllowlist rule's managed domain list, see FirewallDomainListMetadata.
         Status: string
         -- Additional information about the status of the list, if available.
         StatusMessage: string
@@ -974,8 +978,8 @@ local record M
         -- FirewallAdvancedThreatCategory — match an Amazon Web Services-managed advanced threat category (for example, PHISHING).
         -- DnsThreatProtection — match a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
         -- PartnerThreatProtection — match a third-party threat feed delivered through Amazon Web Services Marketplace. The selected partner must be an active subscription on the calling account.
-        -- AutoAllowlist — automatically observe the domains that the VPCs associated with the rule group resolve, and allow the ones that you approve. See AutoAllowlistConfig.
-        -- To enumerate the values supported in your account, call ListFirewallRuleTypes. It doesn't return AutoAllowlist.
+        -- AutoAllowlist — observe the DNS traffic of the VPCs that use the rule group, through a rule group association or a Route 53 Profile, and allow the domains that you approve. See AutoAllowlistConfig.
+        -- To enumerate the values supported in your account, call ListFirewallRuleTypes.
         FirewallRuleType: FirewallRuleType
     end
 
@@ -1154,8 +1158,6 @@ local record M
         IpAddresses: {IpAddressRequest}
         -- The Amazon Resource Name (ARN) of the Outpost. If you specify this, you must also specify a
         -- value for the PreferredInstanceType.
-        -- Resolver endpoints on Outposts are supported on first-generation Outposts only. Inbound and outbound
-        -- Resolver endpoints aren't supported on second-generation Outposts.
         OutpostArn: string
         -- The instance type. If you specify this, you must also specify a value for the OutpostArn.
         PreferredInstanceType: string
@@ -1433,7 +1435,7 @@ local record M
         FirewallRuleGroupId: string
         -- The ID of the domain list that's used in the rule.
         FirewallDomainListId: string
-        -- The ID that is created for a DNS Firewall Advanced rule.
+        -- The ID that is created for a DNS Firewall Advanced rule. For an AutoAllowlist rule, use this ID to delete the rule.
         FirewallThreatProtectionId: string
         -- The DNS query type that the rule you are deleting evaluates. Allowed values are;
         -- A: Returns an IPv4 address.
@@ -1722,11 +1724,11 @@ local record M
         ManagedListType: string
         -- The category of the domain list.
         Category: string
-        -- For an AutoAllowlist domain list, the ID of the firewall rule group that contains the auto-allowlist rule that owns this domain list. Use it to navigate to the rule group and its VPC associations. Present only when ManagedListType is AUTOALLOWLIST.
+        -- For an AutoAllowlist domain list, the ID of the firewall rule group that contains the AutoAllowlist rule that owns this domain list. Present only when ManagedListType is AUTOALLOWLIST.
         FirewallRuleGroupId: string
-        -- For an AutoAllowlist domain list, the threat protection ID of the auto-allowlist rule that owns this domain list. Provide it to ListFirewallRuleDomains to review the observed, allowed, and denied domains. Present only when ManagedListType is AUTOALLOWLIST.
+        -- For an AutoAllowlist domain list, the threat protection ID of the AutoAllowlist rule that owns this domain list. Provide it to ListFirewallRuleDomains to review the observed, allowed, and denied domains. Present only when ManagedListType is AUTOALLOWLIST.
         FirewallThreatProtectionId: string
-        -- For an AutoAllowlist domain list, the status of the list: IMPORTING while domains are being copied from the source domain list specified at rule creation, COMPLETE_IMPORT_FAILED if that copy failed, UPDATING while a change made with UpdateFirewallDomains is being applied, COMPLETE otherwise, and DELETING while the owning rule is being deleted. The first change that you make after a failed copy replaces COMPLETE_IMPORT_FAILED with UPDATING and then COMPLETE. Present only when ManagedListType is AUTOALLOWLIST. Use GetFirewallDomainList for the status of other domain lists.
+        -- For an AutoAllowlist domain list, the status of the list: IMPORTING while domains are being copied from the source domain list specified at rule creation, COMPLETE_IMPORT_FAILED if that copy failed, UPDATING while a change made with UpdateFirewallDomains is being applied, COMPLETE otherwise, and DELETING while the owning rule is being deleted. You can't change the list's domains while its status is IMPORTING. The first change that you make after a failed copy replaces COMPLETE_IMPORT_FAILED with UPDATING and then COMPLETE. Present only when ManagedListType is AUTOALLOWLIST. Use GetFirewallDomainList for the status of other domain lists.
         Status: string
     end
 
@@ -1755,8 +1757,8 @@ local record M
         -- The domain name.
         DomainName: string
         -- The review status of the domain:
-        -- OBSERVED - DNS Firewall saw the domain in the VPCs' DNS traffic and you haven't allowed or denied it. The look-back window seeds the initial observed domains. After that, a domain becomes observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, or when you remove it from the managed domain list with REMOVE. To keep observing new domains, place a rule that blocks the domains you haven't approved after the AutoAllowlist rule. Domains from the look-back period that keep being queried and aren't blocked move to ALLOWED within about a day after the rule is created. Observed domains aren't evaluated for safety, so review them before you allow them.
-        -- ALLOWED - DNS Firewall allowed queries for the domain, whether or not the domain is in the rule's managed domain list. To get the domains in the managed domain list (the allowlist that the rule enforces), call ListFirewallRuleDomains with FirewallDomainListId.
+        -- OBSERVED - DNS Firewall saw the domain in the VPCs' DNS traffic and listed it for your review. The look-back window seeds the initial observed domains. After that, a domain becomes observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, or when you remove it from the managed domain list with REMOVE. An observed domain can already be on the managed domain list, for example when a rule that is evaluated before the AutoAllowlist rule blocks it. An ADD request fails as a whole if any of its domains is already on the list, so check the list first by calling ListFirewallRuleDomains with FirewallDomainListId. The managed domain list returns each domain name with a trailing period (for example, example.com.), and the observed, allowed, and denied domains are returned without one (example.com), so remove the trailing period before you compare them. DNS Firewall keeps up to 10,000 domains in each status for a rule. While a status is full, a newly blocked domain might not be listed. Allowing or denying observed domains makes room, and so do observed domains that stop being queried. To find blocked domains that aren't listed, check your Resolver query logs. For more information, see Considerations for Automated Allowlists in the Amazon Route 53 Developer Guide. To keep observing new domains, place a rule that blocks the domains you haven't approved after the AutoAllowlist rule. Domains from the look-back period that keep being queried and aren't blocked move to ALLOWED about a day after DNS Firewall reads them from the look-back window. Observed domains can include domains that a threat protection rule blocked, and the response doesn't say which rule blocked a domain, so review them before you allow them. Place rules that block known threats before the AutoAllowlist rule in each VPC's rule evaluation order, so that an allowed domain can't bypass them.
+        -- ALLOWED - DNS Firewall allowed queries for the domain, whether or not the domain is in the rule's managed domain list. A domain that you approve with the ADD operation of UpdateFirewallDomains is also listed as allowed. To get the domains in the managed domain list (the allowlist that the rule enforces), call ListFirewallRuleDomains with FirewallDomainListId. Names in the managed domain list end with a trailing period, and names returned for a status don't.
         -- DENIED - The domain was denied with the DENY operation of UpdateFirewallDomains, which also removes it from the managed domain list if it was there. A denied domain that is still queried and not blocked can move to ALLOWED.
         DomainStatus: string
         -- The number of DNS requests observed for this domain in the last 24 hours.
@@ -1842,7 +1844,7 @@ local record M
         FirewallDomainList: FirewallDomainList
         -- For an AutoAllowlist domain list, the ID of the firewall rule group that contains the AutoAllowlist rule that owns this domain list. Present only when ManagedListType is AUTOALLOWLIST.
         FirewallRuleGroupId: string
-        -- For an AutoAllowlist domain list, the threat protection ID of the auto-allowlist rule that owns this domain list. Provide it to ListFirewallRuleDomains to review the observed, allowed, and denied domains. Present only when ManagedListType is AUTOALLOWLIST.
+        -- For an AutoAllowlist domain list, the threat protection ID of the AutoAllowlist rule that owns this domain list. Provide it to ListFirewallRuleDomains to review the observed, allowed, and denied domains. Present only when ManagedListType is AUTOALLOWLIST.
         FirewallThreatProtectionId: string
     end
 
@@ -2194,9 +2196,9 @@ local record M
     -- Optional filters and sort order for ListFirewallRuleDomains.
     record ListFirewallRuleDomainsQueryOptions
         -- Filters the returned domains by review status. Valid values:
-        -- OBSERVED - Domains that DNS Firewall saw in the VPCs' DNS traffic and that you haven't allowed or denied. After the look-back window, a domain is observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, or when you remove it from the managed domain list. Domains from the look-back period that keep being queried and aren't blocked move to ALLOWED within about a day after the rule is created.
-        -- ALLOWED - Domains that DNS Firewall allowed queries for, whether or not they're in the rule's managed domain list.
-        -- DENIED - Domains that were denied with the DENY operation. A denied domain that is still queried and not blocked can move to ALLOWED.
+        -- OBSERVED - DNS Firewall saw the domain in the VPCs' DNS traffic and listed it for your review. The look-back window seeds the initial observed domains. After that, a domain becomes observed when any DNS Firewall rule blocks a query for it from a VPC that uses the rule group, including rules in other rule groups, or when you remove it from the managed domain list with REMOVE. An observed domain can already be on the managed domain list, for example when a rule that is evaluated before the AutoAllowlist rule blocks it. An ADD request fails as a whole if any of its domains is already on the list, so check the list first by calling ListFirewallRuleDomains with FirewallDomainListId. The managed domain list returns each domain name with a trailing period (for example, example.com.), and the observed, allowed, and denied domains are returned without one (example.com), so remove the trailing period before you compare them. DNS Firewall keeps up to 10,000 domains in each status for a rule. While a status is full, a newly blocked domain might not be listed. Allowing or denying observed domains makes room, and so do observed domains that stop being queried. To find blocked domains that aren't listed, check your Resolver query logs. For more information, see Considerations for Automated Allowlists in the Amazon Route 53 Developer Guide. To keep observing new domains, place a rule that blocks the domains you haven't approved after the AutoAllowlist rule. Domains from the look-back period that keep being queried and aren't blocked move to ALLOWED about a day after DNS Firewall reads them from the look-back window. Observed domains can include domains that a threat protection rule blocked, and the response doesn't say which rule blocked a domain, so review them before you allow them. Place rules that block known threats before the AutoAllowlist rule in each VPC's rule evaluation order, so that an allowed domain can't bypass them.
+        -- ALLOWED - DNS Firewall allowed queries for the domain, whether or not the domain is in the rule's managed domain list. A domain that you approve with the ADD operation of UpdateFirewallDomains is also listed as allowed. To get the domains in the managed domain list (the allowlist that the rule enforces), call ListFirewallRuleDomains with FirewallDomainListId. Names in the managed domain list end with a trailing period, and names returned for a status don't.
+        -- DENIED - The domain was denied with the DENY operation of UpdateFirewallDomains, which also removes it from the managed domain list if it was there. A denied domain that is still queried and not blocked can move to ALLOWED.
         -- If you don't specify a value, the operation returns OBSERVED domains.
         DomainStatus: string
         -- The attribute to sort the returned domains by. Valid values:
@@ -2214,11 +2216,11 @@ local record M
     record ListFirewallRuleDomainsInput
         -- The unique identifier of the firewall rule group that contains the rule.
         FirewallRuleGroupId: string
-        -- The threat protection ID that identifies an AutoAllowlist rule. Provide this to list an AutoAllowlist rule's domains.
+        -- The threat protection ID that identifies an AutoAllowlist rule. Provide this to list an AutoAllowlist rule's domains. Specify either FirewallThreatProtectionId or FirewallDomainListId, but not both.
         FirewallThreatProtectionId: string
-        -- The ID of the AutoAllowlist rule's managed domain list. Provide this to list the domains that the rule currently allows.
+        -- The ID of the AutoAllowlist rule's managed domain list. Provide this to list the domains that the rule currently allows. Only the AutoAllowlist rule's managed domain list is accepted. In this mode, each returned domain includes only DomainName, which ends with a trailing period (for example, example.com.), and you can't specify QueryOptions. Specify either FirewallThreatProtectionId or FirewallDomainListId, but not both.
         FirewallDomainListId: string
-        -- Optional filters and sort order for the returned domains. If you don't specify this, the operation returns the OBSERVED domains sorted by TIME_ADDED in descending order. See ListFirewallRuleDomainsQueryOptions.
+        -- Optional filters and sort order for the returned domains. If you don't specify this, the operation returns the OBSERVED domains sorted by TIME_ADDED in descending order. Valid only with FirewallThreatProtectionId. See ListFirewallRuleDomainsQueryOptions.
         QueryOptions: ListFirewallRuleDomainsQueryOptions
         -- The maximum number of domains that you want to return in a single call. If more domains remain than can be returned, the response includes a NextToken value that you can use in a subsequent call to get the next batch. The default is 100.
         MaxResults: number
@@ -2893,7 +2895,7 @@ local record M
         -- FirewallAdvancedThreatCategory — match an Amazon Web Services-managed advanced threat category (for example, PHISHING).
         -- DnsThreatProtection — match a built-in DNS Firewall Advanced threat detector (DGA, DNS_TUNNELING, or DICTIONARY_DGA).
         -- PartnerThreatProtection — match a third-party threat feed delivered through Amazon Web Services Marketplace. The selected partner must be an active subscription on the calling account.
-        -- To enumerate the values supported in your account, call ListFirewallRuleTypes. It doesn't return AutoAllowlist.
+        -- To enumerate the values supported in your account, call ListFirewallRuleTypes.
         -- You can't specify FirewallRuleType when you update an AutoAllowlist rule, even with its current values. InitialDataTimeframeHours and ImportFromFirewallDomainListId can't be changed. To change them, delete the rule and create a new one. Deleting an AutoAllowlist rule also deletes its managed domain list and the domains that you allowed.
         FirewallRuleType: FirewallRuleType
     end

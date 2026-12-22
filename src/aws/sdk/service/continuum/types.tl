@@ -1169,7 +1169,7 @@ local record M
         findingArn: string
         -- The title.
         title: string
-        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
         status: string
         -- The timestamp when the resource was created.
         createdAt: number
@@ -1263,6 +1263,34 @@ local record M
         "CRITICAL"
         "FATAL"
         "OTHER"
+    end
+
+    enum CodeSourceRepositoryProvider
+        "GITHUB"
+        "GITLAB"
+        "S3"
+    end
+
+    -- The historical code source selected for a finding or issue. This is provenance, not the environment's current configuration. The referenced integration may have been removed.
+    record CodeSourceRepository
+        -- The integration that supplied this repository when its source was pinned.
+        integrationId: string
+        -- The provider that supplied this repository.
+        provider: string
+        -- GitHub owner/repo, GitLab full project path, or S3 logical archive name.
+        repository: string
+        -- The Build workspace directory used in workspace-qualified code paths.
+        workspaceName: string
+        -- Optional pinned GitHub or GitLab commit captured from the verified manifest
+        -- when the finding is pinned or released, then inherited by its issue.
+        -- Absent for S3 and for older or backfilled records whose manifest has expired
+        -- or did not record a commit. Read operations never fetch the manifest.
+        -- The repository can be known even when this member is absent.
+        commitSha: string
+        -- Optional pinned GitHub or GitLab branch captured with the finding's source.
+        -- Absent for S3 and for older or backfilled records whose manifest has expired
+        -- or did not record a branch. Read operations never fetch the manifest.
+        branch: string
     end
 
     enum FindingType
@@ -1451,7 +1479,7 @@ local record M
         sourceFindingId: string
         -- The reported At.
         reportedAt: number
-        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
         status: string
         -- The status Updated At.
         statusUpdatedAt: number
@@ -1471,6 +1499,11 @@ local record M
         createdIssueId: string
         -- The completed At.
         completedAt: number
+        -- The historical repository or archive this item came from. Absent when source
+        -- lineage is not yet pinned, or when older records cannot be resolved. Absence
+        -- means unknown, not the currently configured repository. An issue carries its
+        -- primary finding's source; all sourced members must have compatible repository provenance.
+        sourceRepository: CodeSourceRepository
         -- May be present when status is NOT_PURSUED: why Continuum did not pursue it. Only findings submitted with CreateCodeFinding are returned when not pursued, so in practice FOCUS_MODE.
         notPursuedReason: string
     end
@@ -1500,7 +1533,7 @@ local record M
         sourceFindingId: string
         -- The reported At.
         reportedAt: number
-        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states — a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+        -- The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED finding is associated with an issue, which owns the subsequent remediation lifecycle. The finding's own status doesn't change after that.
         status: string
         -- The status Updated At.
         statusUpdatedAt: number
@@ -1520,6 +1553,11 @@ local record M
         createdIssueId: string
         -- The completed At.
         completedAt: number
+        -- The historical repository or archive this item came from. Absent when source
+        -- lineage is not yet pinned, or when older records cannot be resolved. Absence
+        -- means unknown, not the currently configured repository. An issue carries its
+        -- primary finding's source; all sourced members must have compatible repository provenance.
+        sourceRepository: CodeSourceRepository
         -- The title.
         title: string
         -- The severity.
@@ -1704,6 +1742,11 @@ local record M
 
     -- Contains the current state and details of the requested issue.
     record GetCodeIssueOutput
+        -- The historical repository or archive this item came from. Absent when source
+        -- lineage is not yet pinned, or when older records cannot be resolved. Absence
+        -- means unknown, not the currently configured repository. An issue carries its
+        -- primary finding's source; all sourced members must have compatible repository provenance.
+        sourceRepository: CodeSourceRepository
         -- The identifier of the issue.
         issueId: string
         -- The Amazon Resource Name (ARN) of the issue.
@@ -2383,6 +2426,11 @@ local record M
 
     -- A summary of an issue returned in list responses.
     record IssueSummary
+        -- The historical repository or archive this item came from. Absent when source
+        -- lineage is not yet pinned, or when older records cannot be resolved. Absence
+        -- means unknown, not the currently configured repository. An issue carries its
+        -- primary finding's source; all sourced members must have compatible repository provenance.
+        sourceRepository: CodeSourceRepository
         -- The identifier of the issue.
         issueId: string
         -- The Amazon Resource Name (ARN) of the issue.
@@ -2682,13 +2730,13 @@ local record M
         "UNTRIAGED"
     end
 
-    -- The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, stringValue for EQUALS or NOT_EQUALS, and stringSet for IN.
+    -- The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, and stringSet for INSPECTOR_SEVERITY with IN. No signal takes stringValue.
     record ConditionValue
         -- The package to match, for the PACKAGE_IDENTITY signal.
         packageIdentity: PackageIdentity
         -- An Amazon Inspector severity, for the INSPECTOR_SEVERITY signal.
         severity: string
-        -- A single value, for the EQUALS and NOT_EQUALS operators.
+        -- A single string value. No signal accepts it, so a condition that sets stringValue returns ValidationException. For one severity, use severity.
         stringValue: string
         -- A set of up to 20 values, for the IN operator.
         stringSet: {string}
@@ -3372,12 +3420,14 @@ local record M
         redirectUrl: string
     end
 
-    -- Configuration for a GitHub.com integration using the OAuth authorization code flow.
+    -- Configuration for a GitHub.com integration. Authorize it with either an OAuth authorization code or an organization owner's access token.
     record GitHubConfiguration
-        -- OAuth authorization used to establish the integration. Required on create; not returned on read operations.
+        -- OAuth authorization used to establish the integration. Optional when accessToken is set. Set exactly one of authorization and accessToken. Not returned on read operations.
         authorization: GitHubAuthorizationConfiguration
         -- Optional name of the GitHub organization to associate with the integration. If omitted, the integration is associated with the authenticated user's personal account.
         organizationName: string
+        -- A GitHub access token used to establish the integration in place of authorization. Set exactly one of authorization and accessToken. Requires organizationName. Write-only; not stored or returned after creation. Use a fine-grained personal access token that an owner of the GitHub organization created, with read access to Organization Administration. The Continuum GitHub App must be installed on the organization.
+        accessToken: string
     end
 
     enum GitLabTargetType
@@ -3409,7 +3459,7 @@ local record M
 
     -- Provider-specific configuration for a Continuum integration. Exactly one member is set.
     record ProviderConfiguration
-        -- Configuration for a GitHub.com integration using the OAuth authorization code flow.
+        -- Configuration for a GitHub.com integration. Authorize it with either an OAuth authorization code or an organization owner's access token.
         github: GitHubConfiguration
         -- Configuration for a GitLab integration using a pasted access token.
         gitlab: GitLabConfiguration

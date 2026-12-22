@@ -256,6 +256,10 @@ M.InternetFallbackProtocolList = schema.new({ type = "list", list_member = prelu
 
 M.OAuthScopes = schema.new({ type = "list", list_member = prelude.String })
 
+M.SnapshotPropertyDifferenceList = schema.new({ type = "list", list_member = M.SnapshotPropertyDifference })
+
+M.WorkSpaceApplicationSummaryList = schema.new({ type = "list", list_member = M.WorkSpaceApplicationSummary })
+
 M.AcceptAccountLinkInvitationInput = schema.new({
     id = id.from(_N, "AcceptAccountLinkInvitationRequest"),
     type = "structure",
@@ -7584,6 +7588,90 @@ M.DescribeWorkspaceSnapshotsInput = schema.new({
     },
 })
 
+M.WorkSpaceApplicationSummary = schema.new({
+    id = id.from(_N, "WorkSpaceApplicationSummary"),
+    type = "structure",
+    members = {
+        ApplicationId = schema.new({
+            id = id.from(_N, "WorkSpaceApplicationSummary", "ApplicationId"),
+            type = "string",
+            name = "ApplicationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DisplayName = schema.new({
+            id = id.from(_N, "WorkSpaceApplicationSummary", "DisplayName"),
+            type = "string",
+            name = "DisplayName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.InstalledApplicationsDifference = schema.new({
+    id = id.from(_N, "InstalledApplicationsDifference"),
+    type = "structure",
+    members = {
+        RemovedApplications = schema.new({
+            id = id.from(_N, "InstalledApplicationsDifference", "RemovedApplications"),
+            type = "list",
+            name = "RemovedApplications",
+            target_id = prelude.Document.id,
+            list_member = M.WorkSpaceApplicationSummary,
+        }),
+    },
+})
+
+M.SnapshotPropertyDifferenceDetails = schema.new({
+    id = id.from(_N, "SnapshotPropertyDifferenceDetails"),
+    type = "structure",
+    members = {
+        InstalledApplications = schema.new({
+            id = id.from(_N, "SnapshotPropertyDifferenceDetails", "InstalledApplications"),
+            type = "structure",
+            name = "InstalledApplications",
+            target_id = id.from(_N, "InstalledApplicationsDifference"),
+            target = M.InstalledApplicationsDifference,
+        }),
+    },
+})
+
+M.SnapshotPropertyDifference = schema.new({
+    id = id.from(_N, "SnapshotPropertyDifference"),
+    type = "structure",
+    members = {
+        PropertyName = schema.new({
+            id = id.from(_N, "SnapshotPropertyDifference", "PropertyName"),
+            type = "string",
+            name = "PropertyName",
+            target_id = prelude.String.id,
+        }),
+        Details = schema.new({
+            id = id.from(_N, "SnapshotPropertyDifference", "Details"),
+            type = "structure",
+            name = "Details",
+            target_id = id.from(_N, "SnapshotPropertyDifferenceDetails"),
+            target = M.SnapshotPropertyDifferenceDetails,
+        }),
+    },
+})
+
+M.SnapshotProperties = schema.new({
+    id = id.from(_N, "SnapshotProperties"),
+    type = "structure",
+    members = {
+        PropertyDifferences = schema.new({
+            id = id.from(_N, "SnapshotProperties", "PropertyDifferences"),
+            type = "list",
+            name = "PropertyDifferences",
+            target_id = prelude.Document.id,
+            list_member = M.SnapshotPropertyDifference,
+        }),
+    },
+})
+
 M.Snapshot = schema.new({
     id = id.from(_N, "Snapshot"),
     type = "structure",
@@ -7593,6 +7681,19 @@ M.Snapshot = schema.new({
             type = "timestamp",
             name = "SnapshotTime",
             target_id = prelude.Timestamp.id,
+        }),
+        ExpirationTime = schema.new({
+            id = id.from(_N, "Snapshot", "ExpirationTime"),
+            type = "timestamp",
+            name = "ExpirationTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        SnapshotProperties = schema.new({
+            id = id.from(_N, "Snapshot", "SnapshotProperties"),
+            type = "structure",
+            name = "SnapshotProperties",
+            target_id = id.from(_N, "SnapshotProperties"),
+            target = M.SnapshotProperties,
         }),
     },
 })
@@ -9556,6 +9657,12 @@ M.RebuildRequest = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        SelectedSnapshotTimestamp = schema.new({
+            id = id.from(_N, "RebuildRequest", "SelectedSnapshotTimestamp"),
+            type = "timestamp",
+            name = "SelectedSnapshotTimestamp",
+            target_id = prelude.Timestamp.id,
+        }),
     },
 })
 
@@ -9778,6 +9885,12 @@ M.RestoreWorkspaceInput = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+        SelectedSnapshotTimestamp = schema.new({
+            id = id.from(_N, "RestoreWorkspaceInput", "SelectedSnapshotTimestamp"),
+            type = "timestamp",
+            name = "SelectedSnapshotTimestamp",
+            target_id = prelude.Timestamp.id,
         }),
     },
 })

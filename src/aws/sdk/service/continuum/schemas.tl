@@ -3119,6 +3119,61 @@ M.FindingResource = schema.new({
     },
 })
 
+M.CodeSourceRepository = schema.new({
+    id = id.from(_N, "CodeSourceRepository"),
+    type = "structure",
+    members = {
+        integrationId = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "integrationId"),
+            type = "string",
+            name = "integrationId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        provider = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "provider"),
+            type = "string",
+            name = "provider",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        repository = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "repository"),
+            type = "string",
+            name = "repository",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        workspaceName = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "workspaceName"),
+            type = "string",
+            name = "workspaceName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        commitSha = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "commitSha"),
+            type = "string",
+            name = "commitSha",
+            target_id = prelude.String.id,
+        }),
+        branch = schema.new({
+            id = id.from(_N, "CodeSourceRepository", "branch"),
+            type = "string",
+            name = "branch",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.FindingEvidence = schema.new({
     id = id.from(_N, "FindingEvidence"),
     type = "structure",
@@ -3691,6 +3746,13 @@ M.GetCodeFindingOutput = schema.new({
                 [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
             },
         }),
+        sourceRepository = schema.new({
+            id = id.from(_N, "GetCodeFindingOutput", "sourceRepository"),
+            type = "structure",
+            name = "sourceRepository",
+            target_id = id.from(_N, "CodeSourceRepository"),
+            target = M.CodeSourceRepository,
+        }),
         notPursuedReason = schema.new({
             id = id.from(_N, "GetCodeFindingOutput", "notPursuedReason"),
             type = "string",
@@ -3868,6 +3930,13 @@ M.FindingSummary = schema.new({
                 [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
             },
         }),
+        sourceRepository = schema.new({
+            id = id.from(_N, "FindingSummary", "sourceRepository"),
+            type = "structure",
+            name = "sourceRepository",
+            target_id = id.from(_N, "CodeSourceRepository"),
+            target = M.CodeSourceRepository,
+        }),
         type = schema.new({
             id = id.from(_N, "FindingSummary", "type"),
             type = "string",
@@ -4027,6 +4096,13 @@ M.GetCodeIssueOutput = schema.new({
     id = id.from(_N, "GetCodeIssueOutput"),
     type = "structure",
     members = {
+        sourceRepository = schema.new({
+            id = id.from(_N, "GetCodeIssueOutput", "sourceRepository"),
+            type = "structure",
+            name = "sourceRepository",
+            target_id = id.from(_N, "CodeSourceRepository"),
+            target = M.CodeSourceRepository,
+        }),
         issueId = schema.new({
             id = id.from(_N, "GetCodeIssueOutput", "issueId"),
             type = "string",
@@ -5751,6 +5827,13 @@ M.IssueSummary = schema.new({
     id = id.from(_N, "IssueSummary"),
     type = "structure",
     members = {
+        sourceRepository = schema.new({
+            id = id.from(_N, "IssueSummary", "sourceRepository"),
+            type = "structure",
+            name = "sourceRepository",
+            target_id = id.from(_N, "CodeSourceRepository"),
+            target = M.CodeSourceRepository,
+        }),
         issueId = schema.new({
             id = id.from(_N, "IssueSummary", "issueId"),
             type = "string",
@@ -8771,6 +8854,12 @@ M.GitHubConfiguration = schema.new({
             id = id.from(_N, "GitHubConfiguration", "organizationName"),
             type = "string",
             name = "organizationName",
+            target_id = prelude.String.id,
+        }),
+        accessToken = schema.new({
+            id = id.from(_N, "GitHubConfiguration", "accessToken"),
+            type = "string",
+            name = "accessToken",
             target_id = prelude.String.id,
         }),
     },

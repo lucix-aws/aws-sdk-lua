@@ -619,6 +619,11 @@ local record M
         "DISABLED"
     end
 
+    enum AutoDeploymentMode
+        "ENABLED"
+        "DISABLED"
+    end
+
     enum AutoEnableStandards
         "NONE"
         "DEFAULT"
@@ -12579,6 +12584,173 @@ local record M
         UnprocessedAccounts: {Result}
     end
 
+    -- A key-value pair for a parameter of a capability template.
+    record DeploymentParameter
+        -- The name of the parameter. The capability template declares the parameter names. For the parameters of each capability, see Tenant data and deployment parameters in the Security Hub User Guide.
+        Key: string
+        -- The value of the parameter.
+        Value: string
+    end
+
+    enum DeploymentTargetType
+        "ALL_ACCOUNTS"
+        "ORGANIZATIONAL_UNITS"
+    end
+
+    -- The organizational units (OUs) or the organization root that a provider deployment targets.
+    record DeploymentTargets
+        -- The type of target. If the value is ALL_ACCOUNTS, the deployment targets all accounts in the organization. If the value is ORGANIZATIONAL_UNITS, the deployment targets the accounts in the OUs that you specify.
+        TargetType: string
+        -- The IDs of the target OUs, or the ID of the organization root. If TargetType is ALL_ACCOUNTS, specify only the ID of the organization root (r-*). If TargetType is ORGANIZATIONAL_UNITS, specify 1–50 OU IDs.
+        OrganizationalUnitIds: {string}
+    end
+
+    record CreateProviderDeploymentInput
+        -- The identifier of the provider tenant to create the deployment for. The tenant must be in your account.
+        TenantId: string
+        -- The identifier of the capability to include in the provider deployment. The capability must belong to the product of the tenant that you specify in TenantId. For the capabilities of each product, see Supported products in the Security Hub User Guide.
+        CapabilityId: string
+        -- The organizational units (OUs) or the organization root to deploy to.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions to deploy to. If the capability supports multiple Regions, specify 1–50 unique Regions. Otherwise, specify only the Region of the endpoint that you call.
+        TargetRegions: {string}
+        -- Values for the parameters of the capability template, as key-value pairs. You can specify up to 100 parameters. Security Hub validates the parameters against the capability template. For the parameters of each capability, see Tenant data and deployment parameters in the Security Hub User Guide.
+        DeploymentParameters: {DeploymentParameter}
+        -- Specifies whether Security Hub starts the deployment automatically. If the value is ENABLED, Security Hub starts the deployment after the provider completes the provisioning. If the value is DISABLED, you start the deployment with StartProviderDeployment.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role. The principal that calls this operation must have iam:PassRole permission on this role. For more information, see Prerequisites for auto deployment of Extended plan products in the Security Hub User Guide.
+        InvokerRoleArn: string
+        -- The ARN of a role in the management account of your organization. Security Hub assumes this role by chaining from the deployment invoker role. If the capability deploys from the management account, you must specify this parameter. Otherwise, don't specify it. For the account that each capability deploys from, see Supported products in the Security Hub User Guide.
+        CrossAccountRoleArns: {string}
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+        -- The tags to add to the provider deployment.
+        Tags: {string : string}
+    end
+
+    enum DeploymentStatus
+        "CAPABILITY_PROVISIONING_IN_PROGRESS"
+        "CAPABILITY_PROVISIONING_COMPLETED"
+        "CAPABILITY_PROVISIONING_FAILED"
+        "PENDING_DEPLOYMENT"
+        "DEPLOYING"
+        "DEPLOY_FAILED"
+        "DEPLOYED"
+        "DELETING"
+        "DELETE_FAILED"
+        "DELETED"
+    end
+
+    record CreateProviderDeploymentOutput
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The identifier of the provider tenant that the deployment is for.
+        TenantId: string
+        -- The identifier of the Extended plan product that the deployment is for.
+        ProductId: string
+        -- The identifier of the capability that the deployment deploys.
+        CapabilityId: string
+        -- The version of the capability template that the deployment uses.
+        CapabilityVersion: string
+        -- The organizational units (OUs) or the organization root that the deployment targets.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions that the deployment targets.
+        TargetRegions: {string}
+        -- The values that you specified for the parameters of the capability template.
+        DeploymentParameters: {DeploymentParameter}
+        -- Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role.
+        InvokerRoleArn: string
+        -- The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+        CrossAccountRoleArns: {string}
+        -- The status of the deployment. For the meaning of each status, see Deployment statuses in the Security Hub User Guide.
+        DeploymentStatus: string
+        -- Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+        DeploymentStatusReason: string
+        -- The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+        DeploymentResourceArn: string
+        -- The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+        DeploymentRequestToken: string
+        -- The date and time when the most recent deployment started.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        StartedAt: number
+        -- The date and time when the deployment was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the deployment was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
+    enum EncryptionKeyType
+        "CUSTOMER_MANAGED_KEY"
+        "AWS_OWNED_KEY"
+    end
+
+    -- A key-value pair of tenant data.
+    record TenantDataItem
+        -- The key of the tenant data item. The product sets the keys that it requires. For the keys that each product requires, see Tenant data and deployment parameters in the Security Hub User Guide.
+        Key: string
+        -- The value of the tenant data item. The product can set a format for the value.
+        Value: string
+    end
+
+    record CreateProviderTenantInput
+        -- The identifier of the Extended plan product. Your account must be subscribed to the product.
+        ProductId: string
+        -- The provider sign-up information, as a list of key-value pairs. The product sets the keys that it requires and the format of each value. You can specify up to 20 items. You can't change the tenant data after you create the tenant. For the keys that each product requires, see Tenant data and deployment parameters in the Security Hub User Guide.
+        TenantData: {TenantDataItem}
+        -- The customer managed key in Key Management Service (KMS) that Security Hub uses to encrypt the tenant data. Specify one of the following:
+        -- The key ID, for example 1234abcd-12ab-34cd-56ef-1234567890ab
+        -- The key ARN, for example arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab
+        -- The alias name, for example alias/ExampleAlias
+        -- The alias ARN, for example arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias
+        -- The key must be in the same Amazon Web Services Region where you call the operation. It must be an enabled symmetric encryption key (SYMMETRIC_DEFAULT) with the key usage ENCRYPT_DECRYPT. If you specify this parameter, you must also specify TenantData. For more information, see Key requirements in the Security Hub User Guide.
+        KmsEncryptionKeyId: string
+        -- The type of key that Security Hub uses to encrypt the tenant data. If you specify CUSTOMER_MANAGED_KEY, you must also specify KmsEncryptionKeyId. If you specify AWS_OWNED_KEY, don't specify KmsEncryptionKeyId.
+        -- If you don't specify this parameter and you specify KmsEncryptionKeyId, Security Hub uses CUSTOMER_MANAGED_KEY. If you specify neither parameter, Security Hub uses AWS_OWNED_KEY.
+        EncryptionKeyType: string
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+        -- The tags to add to the provider tenant.
+        Tags: {string : string}
+    end
+
+    enum TenantStatus
+        "PROVIDER_PROVISIONING_IN_PROGRESS"
+        "PROVIDER_PROVISIONING_COMPLETED"
+        "PROVIDER_PROVISIONING_FAILED"
+        "DELETED"
+    end
+
+    record CreateProviderTenantOutput
+        -- The unique identifier of the provider tenant.
+        TenantId: string
+        -- The Amazon Resource Name (ARN) of the provider tenant.
+        TenantArn: string
+        -- The identifier of the Extended plan product that the tenant is for.
+        ProductId: string
+        -- The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+        TenantData: {TenantDataItem}
+        -- The type of key that Security Hub uses to encrypt the tenant data.
+        EncryptionKeyType: string
+        -- The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY.
+        KmsEncryptionKeyArn: string
+        -- The status of the tenant. For the meaning of each status, see Tenant statuses in the Security Hub User Guide.
+        TenantStatus: string
+        -- Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+        TenantStatusReason: string
+        -- The date and time when the tenant was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the tenant was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
     enum TicketCreationMode
         "DRYRUN"
     end
@@ -12813,6 +12985,42 @@ local record M
         -- The list of Amazon Web Services accounts that were not deleted. For each account, the list includes the
         -- account ID and the email address.
         UnprocessedAccounts: {Result}
+    end
+
+    record DeleteProviderDeploymentInput
+        -- The identifier of the provider deployment to delete.
+        DeploymentId: string
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record DeleteProviderDeploymentOutput
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The status of the deployment after the delete request. For a new request, the value is DELETING if you started the deployment before, or DELETED if you didn't. For a repeated request with the same ClientToken, the value is the current status.
+        DeploymentStatus: string
+        -- Describes why the deletion failed. This parameter is present when DeploymentStatus is DELETE_FAILED.
+        DeploymentStatusReason: string
+    end
+
+    record DeleteProviderTenantInput
+        -- The identifier of the provider tenant to delete.
+        TenantId: string
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record DeleteProviderTenantOutput
+        -- The unique identifier of the provider tenant.
+        TenantId: string
+        -- The Amazon Resource Name (ARN) of the provider tenant.
+        TenantArn: string
+        -- The status of the tenant after the delete request. The value is DELETED.
+        TenantStatus: string
+        -- The cause of the current status, if one is available.
+        TenantStatusReason: string
     end
 
     record DescribeActionTargetsInput
@@ -14220,6 +14428,85 @@ local record M
         UnprocessedAccounts: {Result}
     end
 
+    record GetProviderDeploymentInput
+        -- The identifier of the provider deployment to retrieve.
+        DeploymentId: string
+    end
+
+    record GetProviderDeploymentOutput
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The identifier of the provider tenant that the deployment is for.
+        TenantId: string
+        -- The identifier of the Extended plan product that the deployment is for.
+        ProductId: string
+        -- The identifier of the capability that the deployment deploys.
+        CapabilityId: string
+        -- The version of the capability template that the deployment uses.
+        CapabilityVersion: string
+        -- The organizational units (OUs) or the organization root that the deployment targets.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions that the deployment targets.
+        TargetRegions: {string}
+        -- The values that you specified for the parameters of the capability template.
+        DeploymentParameters: {DeploymentParameter}
+        -- Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role.
+        InvokerRoleArn: string
+        -- The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+        CrossAccountRoleArns: {string}
+        -- The status of the deployment. For the meaning of each status, see Deployment statuses in the Security Hub User Guide.
+        DeploymentStatus: string
+        -- Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+        DeploymentStatusReason: string
+        -- The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+        DeploymentResourceArn: string
+        -- The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+        DeploymentRequestToken: string
+        -- The date and time when the most recent deployment started.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        StartedAt: number
+        -- The date and time when the deployment was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the deployment was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
+    record GetProviderTenantInput
+        -- The identifier of the provider tenant to retrieve.
+        TenantId: string
+    end
+
+    record GetProviderTenantOutput
+        -- The unique identifier of the provider tenant.
+        TenantId: string
+        -- The Amazon Resource Name (ARN) of the provider tenant.
+        TenantArn: string
+        -- The identifier of the Extended plan product that the tenant is for.
+        ProductId: string
+        -- The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+        TenantData: {TenantDataItem}
+        -- The type of key that Security Hub uses to encrypt the tenant data.
+        EncryptionKeyType: string
+        -- The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY and you call the operation from the delegated administrator account. The response to the provider doesn't include this parameter.
+        KmsEncryptionKeyArn: string
+        -- The status of the tenant. For the meaning of each status, see Tenant statuses in the Security Hub User Guide.
+        TenantStatus: string
+        -- Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+        TenantStatusReason: string
+        -- The date and time when the tenant was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the tenant was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
     record GetRecommendedPolicyV2Input
         -- The unique identifier (ID) of Security Hub OCSF findings found under the metadata.uid field of the finding.
         MetadataUid: string
@@ -15297,6 +15584,91 @@ local record M
         Feature: string
     end
 
+    record ListProviderDeploymentsInput
+        -- Filters the results to deployments for the specified provider tenant.
+        TenantId: string
+        -- The maximum number of results to return in a single call. Valid range is 1–100. The default value is 25.
+        MaxResults: number
+        -- The token required for pagination.
+        -- On your first call, set the value of this parameter to NULL.
+        -- For subsequent calls, to continue listing data, set the value of this parameter to the value returned in the previous response. If you don't specify this parameter, the operation returns the first page of results.
+        NextToken: string
+    end
+
+    -- A summary of a provider deployment, as returned by ListProviderDeployments.
+    record ProviderDeploymentSummary
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The identifier of the provider tenant that the deployment is for.
+        TenantId: string
+        -- The identifier of the Extended plan product that the deployment is for.
+        ProductId: string
+        -- The identifier of the capability that the deployment deploys.
+        CapabilityId: string
+        -- The version of the capability template that the deployment uses.
+        CapabilityVersion: string
+        -- The status of the deployment. For the meaning of each status, see Deployment statuses in the Security Hub User Guide.
+        DeploymentStatus: string
+        -- Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        AutoDeploymentMode: string
+        -- The date and time when the deployment was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the deployment was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+        -- The date and time when the most recent deployment started.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        StartedAt: number
+    end
+
+    record ListProviderDeploymentsOutput
+        -- The provider deployments in your account, as ProviderDeploymentSummary objects.
+        ProviderDeployments: {ProviderDeploymentSummary}
+        -- The pagination token to use to request the next page of results. Otherwise, this parameter is null.
+        NextToken: string
+    end
+
+    record ListProviderTenantsInput
+        -- Filters the results to tenants for the specified product.
+        ProductId: string
+        -- The maximum number of results to return in a single call. Valid range is 1–100. The default value is 25.
+        MaxResults: number
+        -- The token required for pagination.
+        -- On your first call, set the value of this parameter to NULL.
+        -- For subsequent calls, to continue listing data, set the value of this parameter to the value returned in the previous response. If you don't specify this parameter, the operation returns the first page of results.
+        NextToken: string
+    end
+
+    -- A summary of a provider tenant, as returned by ListProviderTenants. The summary doesn't include the tenant data or the encryption settings.
+    record ProviderTenantSummary
+        -- The unique identifier of the provider tenant.
+        TenantId: string
+        -- The Amazon Resource Name (ARN) of the provider tenant.
+        TenantArn: string
+        -- The identifier of the Extended plan product that the tenant is for.
+        ProductId: string
+        -- The status of the tenant. For the meaning of each status, see Tenant statuses in the Security Hub User Guide.
+        TenantStatus: string
+        -- Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+        TenantStatusReason: string
+        -- The date and time when the tenant was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the tenant was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
+    record ListProviderTenantsOutput
+        -- The provider tenants in your account, as ProviderTenantSummary objects.
+        ProviderTenants: {ProviderTenantSummary}
+        -- The pagination token to use to request the next page of results. Otherwise, this parameter is null.
+        NextToken: string
+    end
+
     record ListSecurityControlDefinitionsInput
         -- The Amazon Resource Name (ARN) of the standard that you want to view controls for.
         StandardsArn: string
@@ -15382,6 +15754,14 @@ local record M
         Tags: {string : string}
     end
 
+    -- A key-value pair for a provider parameter that the provider sends with PutProviderParameters.
+    record ProviderParameter
+        -- The name of the provider parameter. The capability template declares the parameter names.
+        Key: string
+        -- The value of the provider parameter.
+        Value: string
+    end
+
     -- The parameters used to modify an existing ServiceNow integration.
     record ServiceNowUpdateConfiguration
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that contains the ServiceNow credentials.
@@ -15398,6 +15778,36 @@ local record M
         Azure: AzureUpdateConfiguration
         -- The parameters required to update the configuration for a Google Cloud Platform (GCP) CSPM integration.
         GCP: GcpUpdateConfiguration
+    end
+
+    enum ProvisioningStatus
+        "ACKNOWLEDGED"
+        "IN_PROGRESS"
+        "COMPLETED"
+        "FAILED"
+    end
+
+    record PutProviderParametersInput
+        -- The identifier of the provisioning request that Security Hub sent to the provider. Use the value from the provisioning request.
+        MessageId: string
+        -- The Amazon Web Services account ID of the customer that the provisioning request is for. The value must match the account in the provisioning request.
+        CustomerAccountId: string
+        -- The status of the provisioning.
+        -- Send ACKNOWLEDGED first, then IN_PROGRESS zero or more times, and then COMPLETED or FAILED. COMPLETED and FAILED are final, and you can't change one to the other. If you send any other status that doesn't follow the current status, Security Hub ignores the request and returns a successful response.
+        ProvisioningStatus: string
+        -- The reason that the provisioning failed. Specify this parameter only if ProvisioningStatus is FAILED. Your customer can see this value. The value can be up to 1,024 characters. It can't contain control characters, for example, tabs or line breaks.
+        FailedReason: string
+        -- The values of the provider parameters that the capability template declares, as key-value pairs. You can specify up to 100 parameters. Security Hub doesn't store a key that the template doesn't declare. If you specify such a key, the response includes Error, which names the key.
+        ProviderParameters: {ProviderParameter}
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record PutProviderParametersOutput
+        -- The identifier of the provisioning request.
+        MessageId: string
+        -- A message that names the keys in ProviderParameters that the capability template doesn't declare. Security Hub doesn't store these keys, and stores the other provider parameters. The response includes this parameter only if the request contains a key that the template doesn't declare. If Security Hub ignores the request, or if the request repeats the ClientToken of a previous request, the response doesn't include this parameter.
+        Error: string
     end
 
     record RegisterConnectorV2Input
@@ -15466,6 +15876,57 @@ local record M
     record StartExportJobV2Output
         -- The unique identifier of the export job that Security Hub started. Use this value with GetExportJobV2 or CancelExportJobV2.
         ExportJobId: string
+    end
+
+    record StartProviderDeploymentInput
+        -- The identifier of the provider deployment to start.
+        DeploymentId: string
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record StartProviderDeploymentOutput
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The identifier of the provider tenant that the deployment is for.
+        TenantId: string
+        -- The identifier of the Extended plan product that the deployment is for.
+        ProductId: string
+        -- The identifier of the capability that the deployment deploys.
+        CapabilityId: string
+        -- The version of the capability template that the deployment uses.
+        CapabilityVersion: string
+        -- The organizational units (OUs) or the organization root that the deployment targets.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions that the deployment targets.
+        TargetRegions: {string}
+        -- The values that you specified for the parameters of the capability template.
+        DeploymentParameters: {DeploymentParameter}
+        -- Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role.
+        InvokerRoleArn: string
+        -- The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+        CrossAccountRoleArns: {string}
+        -- The status of the deployment. For the meaning of each status, see Deployment statuses in the Security Hub User Guide.
+        DeploymentStatus: string
+        -- Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+        DeploymentStatusReason: string
+        -- The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+        DeploymentResourceArn: string
+        -- The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+        DeploymentRequestToken: string
+        -- The date and time when the most recent deployment started.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        StartedAt: number
+        -- The date and time when the deployment was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the deployment was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
     end
 
     record TagResourceInput
@@ -15673,6 +16134,110 @@ local record M
     end
 
     record UpdateOrganizationConfigurationOutput
+    end
+
+    record UpdateProviderDeploymentInput
+        -- The identifier of the provider deployment to update.
+        DeploymentId: string
+        -- The organizational units (OUs) or the organization root to deploy to. This value replaces the current targets. If you don't specify this parameter, the current targets don't change.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions to deploy to. If the capability supports multiple Regions, specify 1–50 unique Regions. Otherwise, specify only the Region of the endpoint that you call. This list replaces the current Regions. If you don't specify this parameter, the current Regions don't change.
+        TargetRegions: {string}
+        -- Values for the parameters of the capability template, as key-value pairs. You can specify up to 100 parameters. Security Hub validates the parameters against the capability template version of the deployment. This list replaces all current deployment parameters. Include each parameter that you want to keep. If you don't specify this parameter, the current deployment parameters don't change. For the parameters of each capability, see Tenant data and deployment parameters in the Security Hub User Guide.
+        DeploymentParameters: {DeploymentParameter}
+        -- Specifies whether Security Hub starts the deployment automatically after the provider completes the provisioning. If you don't specify this parameter, the current mode doesn't change.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role. The principal that calls this operation must have iam:PassRole permission on this role. If you don't specify this parameter, the current role doesn't change. For more information, see Prerequisites for auto deployment of Extended plan products in the Security Hub User Guide.
+        InvokerRoleArn: string
+        -- The ARN of a role in the management account of your organization. Security Hub assumes this role by chaining from the deployment invoker role. If you don't specify this parameter, the current role doesn't change. If you specify it and the capability deploys from the management account, the list must contain one ARN in the management account of your organization. If the capability doesn't deploy from the management account, don't specify an ARN. For the account that each capability deploys from, see Supported products in the Security Hub User Guide.
+        CrossAccountRoleArns: {string}
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record UpdateProviderDeploymentOutput
+        -- The unique identifier of the provider deployment.
+        DeploymentId: string
+        -- The Amazon Resource Name (ARN) of the provider deployment.
+        DeploymentArn: string
+        -- The identifier of the provider tenant that the deployment is for.
+        TenantId: string
+        -- The identifier of the Extended plan product that the deployment is for.
+        ProductId: string
+        -- The identifier of the capability that the deployment deploys.
+        CapabilityId: string
+        -- The version of the capability template that the deployment uses.
+        CapabilityVersion: string
+        -- The organizational units (OUs) or the organization root that the deployment targets.
+        DeploymentTargets: DeploymentTargets
+        -- The Amazon Web Services Regions that the deployment targets.
+        TargetRegions: {string}
+        -- The values that you specified for the parameters of the capability template.
+        DeploymentParameters: {DeploymentParameter}
+        -- Shows whether Security Hub starts the deployment automatically after the provider completes the provisioning.
+        AutoDeploymentMode: string
+        -- The ARN of the deployment invoker role.
+        InvokerRoleArn: string
+        -- The ARN of the management account role. This parameter is present only if the deployment uses a management account role.
+        CrossAccountRoleArns: {string}
+        -- The status of the deployment. For the meaning of each status, see Deployment statuses in the Security Hub User Guide.
+        DeploymentStatus: string
+        -- Describes why the deployment is in a failed status. This parameter is present when DeploymentStatus is CAPABILITY_PROVISIONING_FAILED, DEPLOY_FAILED, or DELETE_FAILED.
+        DeploymentStatusReason: string
+        -- The ARN of the CloudFormation stack that the deployment creates. This parameter is present only after the deployment starts for the first time.
+        DeploymentResourceArn: string
+        -- The ClientRequestToken that Security Hub passed to CloudFormation when it last started the deployment. Use this token to find the matching CloudFormation stack operation.
+        DeploymentRequestToken: string
+        -- The date and time when the most recent deployment started.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        StartedAt: number
+        -- The date and time when the deployment was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the deployment was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
+    end
+
+    record UpdateProviderTenantInput
+        -- The identifier of the provider tenant to update.
+        TenantId: string
+        -- The customer managed key in Key Management Service (KMS) that Security Hub uses to encrypt the tenant data. Specify one of the following:
+        -- The key ID, for example 1234abcd-12ab-34cd-56ef-1234567890ab
+        -- The key ARN, for example arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab
+        -- The alias name, for example alias/ExampleAlias
+        -- The alias ARN, for example arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias
+        -- The key must be in the same Amazon Web Services Region where you call the operation. It must be an enabled symmetric encryption key (SYMMETRIC_DEFAULT) with the key usage ENCRYPT_DECRYPT. To change from an Amazon Web Services owned key to a customer managed key, you must also set EncryptionKeyType to CUSTOMER_MANAGED_KEY. If you specify neither this parameter nor EncryptionKeyType, the encryption settings don't change.
+        KmsEncryptionKeyId: string
+        -- The type of key that Security Hub uses to encrypt the tenant data. To change to an Amazon Web Services owned key, specify AWS_OWNED_KEY and don't specify KmsEncryptionKeyId. To change to a customer managed key, specify CUSTOMER_MANAGED_KEY and KmsEncryptionKeyId. If you specify neither this parameter nor KmsEncryptionKeyId, the encryption settings don't change.
+        EncryptionKeyType: string
+        -- A unique, case-sensitive identifier that you provide to make sure that the operation completes no more than one time. If this token matches a previous request, Security Hub returns the result of the first request and doesn't perform the operation again.
+        ClientToken: string
+    end
+
+    record UpdateProviderTenantOutput
+        -- The unique identifier of the provider tenant.
+        TenantId: string
+        -- The Amazon Resource Name (ARN) of the provider tenant.
+        TenantArn: string
+        -- The identifier of the Extended plan product that the tenant is for.
+        ProductId: string
+        -- The tenant data, as a list of key-value pairs. The provider uses this information to provision your tenant.
+        TenantData: {TenantDataItem}
+        -- The type of key that Security Hub uses to encrypt the tenant data.
+        EncryptionKeyType: string
+        -- The ARN of the customer managed key that encrypts your tenant data. The response includes this parameter only if EncryptionKeyType is CUSTOMER_MANAGED_KEY.
+        KmsEncryptionKeyArn: string
+        -- The status of the tenant. For the meaning of each status, see Tenant statuses in the Security Hub User Guide.
+        TenantStatus: string
+        -- Describes why the tenant is in a failed status. This parameter is present when TenantStatus is PROVIDER_PROVISIONING_FAILED.
+        TenantStatusReason: string
+        -- The date and time when the tenant was created.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        CreatedAt: number
+        -- The date and time when the tenant was last updated.
+        -- For more information about the validation and formatting of timestamp fields in Security Hub, see Timestamps.
+        UpdatedAt: number
     end
 
     record UpdateSecurityControlInput

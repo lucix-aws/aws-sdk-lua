@@ -508,6 +508,42 @@ function M.items_list_organization_admin_accounts(client, input)
     })
 end
 
+--- Returns a page iterator for listProviderDeployments.
+function M.pages_list_provider_deployments(client, input)
+    return paginator.pages(client, "listProviderDeployments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ProviderDeployments",
+    })
+end
+
+--- Returns an item iterator for listProviderDeployments.
+function M.items_list_provider_deployments(client, input)
+    return paginator.items(client, "listProviderDeployments", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ProviderDeployments",
+    })
+end
+
+--- Returns a page iterator for listProviderTenants.
+function M.pages_list_provider_tenants(client, input)
+    return paginator.pages(client, "listProviderTenants", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ProviderTenants",
+    })
+end
+
+--- Returns an item iterator for listProviderTenants.
+function M.items_list_provider_tenants(client, input)
+    return paginator.items(client, "listProviderTenants", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "ProviderTenants",
+    })
+end
+
 --- Returns a page iterator for listSecurityControlDefinitions.
 function M.pages_list_security_control_definitions(client, input)
     return paginator.pages(client, "listSecurityControlDefinitions", input, {

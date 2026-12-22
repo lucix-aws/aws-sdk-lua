@@ -78,6 +78,14 @@ M.AccountDetailsList = schema.new({ type = "list", list_member = M.AccountDetail
 
 M.ResultList = schema.new({ type = "list", list_member = M.Result })
 
+M.AutoDeploymentRegionList = schema.new({ type = "list", list_member = prelude.String })
+
+M.DeploymentParameterList = schema.new({ type = "list", list_member = M.DeploymentParameter })
+
+M.CrossAccountRoleArnList = schema.new({ type = "list", list_member = prelude.String })
+
+M.TenantDataList = schema.new({ type = "list", list_member = M.TenantDataItem })
+
 M.AccountIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.ArnList = schema.new({ type = "list", list_member = prelude.String })
@@ -162,11 +170,17 @@ M.InvitationList = schema.new({ type = "list", list_member = M.Invitation })
 
 M.AdminAccounts = schema.new({ type = "list", list_member = M.AdminAccount })
 
+M.ProviderDeploymentSummaryList = schema.new({ type = "list", list_member = M.ProviderDeploymentSummary })
+
+M.ProviderTenantSummaryList = schema.new({ type = "list", list_member = M.ProviderTenantSummary })
+
 M.SecurityControlsProviders = schema.new({ type = "list", list_member = prelude.String })
 
 M.SecurityControlDefinitions = schema.new({ type = "list", list_member = M.SecurityControlDefinition })
 
 M.StandardsControlAssociationSummaries = schema.new({ type = "list", list_member = M.StandardsControlAssociationSummary })
+
+M.ProviderParameterList = schema.new({ type = "list", list_member = M.ProviderParameter })
 
 M.TagKeyList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -185,6 +199,8 @@ M.IpFilterList = schema.new({ type = "list", list_member = M.IpFilter })
 M.KeywordFilterList = schema.new({ type = "list", list_member = M.KeywordFilter })
 
 M.BooleanFilterList = schema.new({ type = "list", list_member = M.BooleanFilter })
+
+M.AutoDeploymentOrganizationalUnitIdList = schema.new({ type = "list", list_member = prelude.String })
 
 M.HealthIssueList = schema.new({ type = "list", list_member = M.HealthIssue })
 
@@ -28374,6 +28390,503 @@ M.CreateMembersOutput = schema.new({
     },
 })
 
+M.DeploymentParameter = schema.new({
+    id = id.from(_N, "DeploymentParameter"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "DeploymentParameter", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "DeploymentParameter", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DeploymentTargets = schema.new({
+    id = id.from(_N, "DeploymentTargets"),
+    type = "structure",
+    members = {
+        TargetType = schema.new({
+            id = id.from(_N, "DeploymentTargets", "TargetType"),
+            type = "string",
+            name = "TargetType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OrganizationalUnitIds = schema.new({
+            id = id.from(_N, "DeploymentTargets", "OrganizationalUnitIds"),
+            type = "list",
+            name = "OrganizationalUnitIds",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateProviderDeploymentInput = schema.new({
+    id = id.from(_N, "CreateProviderDeploymentRequest"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateProviderDeploymentOutput = schema.new({
+    id = id.from(_N, "CreateProviderDeploymentResponse"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityVersion = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "CapabilityVersion"),
+            type = "string",
+            name = "CapabilityVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatusReason = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentStatusReason"),
+            type = "string",
+            name = "DeploymentStatusReason",
+            target_id = prelude.String.id,
+        }),
+        DeploymentResourceArn = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentResourceArn"),
+            type = "string",
+            name = "DeploymentResourceArn",
+            target_id = prelude.String.id,
+        }),
+        DeploymentRequestToken = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "DeploymentRequestToken"),
+            type = "string",
+            name = "DeploymentRequestToken",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "CreateProviderDeploymentOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TenantDataItem = schema.new({
+    id = id.from(_N, "TenantDataItem"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "TenantDataItem", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "TenantDataItem", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateProviderTenantInput = schema.new({
+    id = id.from(_N, "CreateProviderTenantRequest"),
+    type = "structure",
+    members = {
+        ProductId = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantData = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "TenantData"),
+            type = "list",
+            name = "TenantData",
+            target_id = prelude.Document.id,
+            list_member = M.TenantDataItem,
+        }),
+        KmsEncryptionKeyId = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "KmsEncryptionKeyId"),
+            type = "string",
+            name = "KmsEncryptionKeyId",
+            target_id = prelude.String.id,
+        }),
+        EncryptionKeyType = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "EncryptionKeyType"),
+            type = "string",
+            name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateProviderTenantInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateProviderTenantOutput = schema.new({
+    id = id.from(_N, "CreateProviderTenantResponse"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantArn = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "TenantArn"),
+            type = "string",
+            name = "TenantArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantData = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "TenantData"),
+            type = "list",
+            name = "TenantData",
+            target_id = prelude.Document.id,
+            list_member = M.TenantDataItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionKeyType = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "EncryptionKeyType"),
+            type = "string",
+            name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsEncryptionKeyArn = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "KmsEncryptionKeyArn"),
+            type = "string",
+            name = "KmsEncryptionKeyArn",
+            target_id = prelude.String.id,
+        }),
+        TenantStatus = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "TenantStatus"),
+            type = "string",
+            name = "TenantStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatusReason = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "TenantStatusReason"),
+            type = "string",
+            name = "TenantStatusReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "CreateProviderTenantOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateTicketV2Input = schema.new({
     id = id.from(_N, "CreateTicketV2Request"),
     type = "structure",
@@ -28985,6 +29498,140 @@ M.DeleteMembersOutput = schema.new({
             name = "UnprocessedAccounts",
             target_id = prelude.Document.id,
             list_member = M.Result,
+        }),
+    },
+})
+
+M.DeleteProviderDeploymentInput = schema.new({
+    id = id.from(_N, "DeleteProviderDeploymentRequest"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentInput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ClientToken" },
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteProviderDeploymentOutput = schema.new({
+    id = id.from(_N, "DeleteProviderDeploymentResponse"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentOutput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentOutput", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentOutput", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatusReason = schema.new({
+            id = id.from(_N, "DeleteProviderDeploymentOutput", "DeploymentStatusReason"),
+            type = "string",
+            name = "DeploymentStatusReason",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteProviderTenantInput = schema.new({
+    id = id.from(_N, "DeleteProviderTenantRequest"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "DeleteProviderTenantInput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteProviderTenantInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ClientToken" },
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteProviderTenantOutput = schema.new({
+    id = id.from(_N, "DeleteProviderTenantResponse"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "DeleteProviderTenantOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantArn = schema.new({
+            id = id.from(_N, "DeleteProviderTenantOutput", "TenantArn"),
+            type = "string",
+            name = "TenantArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatus = schema.new({
+            id = id.from(_N, "DeleteProviderTenantOutput", "TenantStatus"),
+            type = "string",
+            name = "TenantStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatusReason = schema.new({
+            id = id.from(_N, "DeleteProviderTenantOutput", "TenantStatusReason"),
+            type = "string",
+            name = "TenantStatusReason",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -31757,6 +32404,318 @@ M.GetMembersOutput = schema.new({
     },
 })
 
+M.GetProviderDeploymentInput = schema.new({
+    id = id.from(_N, "GetProviderDeploymentRequest"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "GetProviderDeploymentInput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetProviderDeploymentOutput = schema.new({
+    id = id.from(_N, "GetProviderDeploymentResponse"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantId = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityVersion = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "CapabilityVersion"),
+            type = "string",
+            name = "CapabilityVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatusReason = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentStatusReason"),
+            type = "string",
+            name = "DeploymentStatusReason",
+            target_id = prelude.String.id,
+        }),
+        DeploymentResourceArn = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentResourceArn"),
+            type = "string",
+            name = "DeploymentResourceArn",
+            target_id = prelude.String.id,
+        }),
+        DeploymentRequestToken = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "DeploymentRequestToken"),
+            type = "string",
+            name = "DeploymentRequestToken",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetProviderDeploymentOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.GetProviderTenantInput = schema.new({
+    id = id.from(_N, "GetProviderTenantRequest"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "GetProviderTenantInput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.GetProviderTenantOutput = schema.new({
+    id = id.from(_N, "GetProviderTenantResponse"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantArn = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "TenantArn"),
+            type = "string",
+            name = "TenantArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantData = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "TenantData"),
+            type = "list",
+            name = "TenantData",
+            target_id = prelude.Document.id,
+            list_member = M.TenantDataItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionKeyType = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "EncryptionKeyType"),
+            type = "string",
+            name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsEncryptionKeyArn = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "KmsEncryptionKeyArn"),
+            type = "string",
+            name = "KmsEncryptionKeyArn",
+            target_id = prelude.String.id,
+        }),
+        TenantStatus = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "TenantStatus"),
+            type = "string",
+            name = "TenantStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatusReason = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "TenantStatusReason"),
+            type = "string",
+            name = "TenantStatusReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "GetProviderTenantOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.GetRecommendedPolicyV2Input = schema.new({
     id = id.from(_N, "GetRecommendedPolicyV2Request"),
     type = "structure",
@@ -34445,6 +35404,309 @@ M.ListOrganizationAdminAccountsOutput = schema.new({
     },
 })
 
+M.ListProviderDeploymentsInput = schema.new({
+    id = id.from(_N, "ListProviderDeploymentsRequest"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "ListProviderDeploymentsInput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "TenantId" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListProviderDeploymentsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProviderDeploymentsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.ProviderDeploymentSummary = schema.new({
+    id = id.from(_N, "ProviderDeploymentSummary"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantId = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityVersion = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "CapabilityVersion"),
+            type = "string",
+            name = "CapabilityVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "ProviderDeploymentSummary", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.ListProviderDeploymentsOutput = schema.new({
+    id = id.from(_N, "ListProviderDeploymentsResponse"),
+    type = "structure",
+    members = {
+        ProviderDeployments = schema.new({
+            id = id.from(_N, "ListProviderDeploymentsOutput", "ProviderDeployments"),
+            type = "list",
+            name = "ProviderDeployments",
+            target_id = prelude.Document.id,
+            list_member = M.ProviderDeploymentSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProviderDeploymentsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListProviderTenantsInput = schema.new({
+    id = id.from(_N, "ListProviderTenantsRequest"),
+    type = "structure",
+    members = {
+        ProductId = schema.new({
+            id = id.from(_N, "ListProviderTenantsInput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "ProductId" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListProviderTenantsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "MaxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProviderTenantsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "NextToken" },
+            },
+        }),
+    },
+})
+
+M.ProviderTenantSummary = schema.new({
+    id = id.from(_N, "ProviderTenantSummary"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantArn = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "TenantArn"),
+            type = "string",
+            name = "TenantArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatus = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "TenantStatus"),
+            type = "string",
+            name = "TenantStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatusReason = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "TenantStatusReason"),
+            type = "string",
+            name = "TenantStatusReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "ProviderTenantSummary", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ListProviderTenantsOutput = schema.new({
+    id = id.from(_N, "ListProviderTenantsResponse"),
+    type = "structure",
+    members = {
+        ProviderTenants = schema.new({
+            id = id.from(_N, "ListProviderTenantsOutput", "ProviderTenants"),
+            type = "list",
+            name = "ProviderTenants",
+            target_id = prelude.Document.id,
+            list_member = M.ProviderTenantSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListProviderTenantsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListSecurityControlDefinitionsInput = schema.new({
     id = id.from(_N, "ListSecurityControlDefinitionsRequest"),
     type = "structure",
@@ -34679,6 +35941,31 @@ M.ListTagsForResourceOutput = schema.new({
     },
 })
 
+M.ProviderParameter = schema.new({
+    id = id.from(_N, "ProviderParameter"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "ProviderParameter", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "ProviderParameter", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.ServiceNowUpdateConfiguration = schema.new({
     id = id.from(_N, "ServiceNowUpdateConfiguration"),
     type = "structure",
@@ -34723,6 +36010,85 @@ M.ProviderUpdateConfiguration = schema.new({
             name = "GCP",
             target_id = id.from(_N, "GcpUpdateConfiguration"),
             target = M.GcpUpdateConfiguration,
+        }),
+    },
+})
+
+M.PutProviderParametersInput = schema.new({
+    id = id.from(_N, "PutProviderParametersRequest"),
+    type = "structure",
+    members = {
+        MessageId = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "MessageId"),
+            type = "string",
+            name = "MessageId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        CustomerAccountId = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "CustomerAccountId"),
+            type = "string",
+            name = "CustomerAccountId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProvisioningStatus = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "ProvisioningStatus"),
+            type = "string",
+            name = "ProvisioningStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FailedReason = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "FailedReason"),
+            type = "string",
+            name = "FailedReason",
+            target_id = prelude.String.id,
+        }),
+        ProviderParameters = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "ProviderParameters"),
+            type = "list",
+            name = "ProviderParameters",
+            target_id = prelude.Document.id,
+            list_member = M.ProviderParameter,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "PutProviderParametersInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.PutProviderParametersOutput = schema.new({
+    id = id.from(_N, "PutProviderParametersResponse"),
+    type = "structure",
+    members = {
+        MessageId = schema.new({
+            id = id.from(_N, "PutProviderParametersOutput", "MessageId"),
+            type = "string",
+            name = "MessageId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Error = schema.new({
+            id = id.from(_N, "PutProviderParametersOutput", "Error"),
+            type = "string",
+            name = "Error",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -34912,6 +36278,210 @@ M.StartExportJobV2Output = schema.new({
             name = "ExportJobId",
             target_id = prelude.String.id,
             traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.StartProviderDeploymentInput = schema.new({
+    id = id.from(_N, "StartProviderDeploymentRequest"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "StartProviderDeploymentInput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "StartProviderDeploymentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.StartProviderDeploymentOutput = schema.new({
+    id = id.from(_N, "StartProviderDeploymentResponse"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantId = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityVersion = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "CapabilityVersion"),
+            type = "string",
+            name = "CapabilityVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatusReason = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentStatusReason"),
+            type = "string",
+            name = "DeploymentStatusReason",
+            target_id = prelude.String.id,
+        }),
+        DeploymentResourceArn = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentResourceArn"),
+            type = "string",
+            name = "DeploymentResourceArn",
+            target_id = prelude.String.id,
+        }),
+        DeploymentRequestToken = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "DeploymentRequestToken"),
+            type = "string",
+            name = "DeploymentRequestToken",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "StartProviderDeploymentOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
                 [traits.REQUIRED] = {},
             },
         }),
@@ -35456,6 +37026,388 @@ M.UpdateOrganizationConfigurationInput = schema.new({
 M.UpdateOrganizationConfigurationOutput = schema.new({
     id = id.from(_N, "UpdateOrganizationConfigurationResponse"),
     type = "structure",
+})
+
+M.UpdateProviderDeploymentInput = schema.new({
+    id = id.from(_N, "UpdateProviderDeploymentRequest"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateProviderDeploymentOutput = schema.new({
+    id = id.from(_N, "UpdateProviderDeploymentResponse"),
+    type = "structure",
+    members = {
+        DeploymentId = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentId"),
+            type = "string",
+            name = "DeploymentId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentArn = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentArn"),
+            type = "string",
+            name = "DeploymentArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantId = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityId = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "CapabilityId"),
+            type = "string",
+            name = "CapabilityId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CapabilityVersion = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "CapabilityVersion"),
+            type = "string",
+            name = "CapabilityVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentTargets = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentTargets"),
+            type = "structure",
+            name = "DeploymentTargets",
+            target_id = id.from(_N, "DeploymentTargets"),
+            target = M.DeploymentTargets,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TargetRegions = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "TargetRegions"),
+            type = "list",
+            name = "TargetRegions",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentParameters = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentParameters"),
+            type = "list",
+            name = "DeploymentParameters",
+            target_id = prelude.Document.id,
+            list_member = M.DeploymentParameter,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        AutoDeploymentMode = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "AutoDeploymentMode"),
+            type = "string",
+            name = "AutoDeploymentMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InvokerRoleArn = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "InvokerRoleArn"),
+            type = "string",
+            name = "InvokerRoleArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CrossAccountRoleArns = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "CrossAccountRoleArns"),
+            type = "list",
+            name = "CrossAccountRoleArns",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        DeploymentStatus = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentStatus"),
+            type = "string",
+            name = "DeploymentStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DeploymentStatusReason = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentStatusReason"),
+            type = "string",
+            name = "DeploymentStatusReason",
+            target_id = prelude.String.id,
+        }),
+        DeploymentResourceArn = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentResourceArn"),
+            type = "string",
+            name = "DeploymentResourceArn",
+            target_id = prelude.String.id,
+        }),
+        DeploymentRequestToken = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "DeploymentRequestToken"),
+            type = "string",
+            name = "DeploymentRequestToken",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "UpdateProviderDeploymentOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateProviderTenantInput = schema.new({
+    id = id.from(_N, "UpdateProviderTenantRequest"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "UpdateProviderTenantInput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        KmsEncryptionKeyId = schema.new({
+            id = id.from(_N, "UpdateProviderTenantInput", "KmsEncryptionKeyId"),
+            type = "string",
+            name = "KmsEncryptionKeyId",
+            target_id = prelude.String.id,
+        }),
+        EncryptionKeyType = schema.new({
+            id = id.from(_N, "UpdateProviderTenantInput", "EncryptionKeyType"),
+            type = "string",
+            name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "UpdateProviderTenantInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateProviderTenantOutput = schema.new({
+    id = id.from(_N, "UpdateProviderTenantResponse"),
+    type = "structure",
+    members = {
+        TenantId = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "TenantId"),
+            type = "string",
+            name = "TenantId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantArn = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "TenantArn"),
+            type = "string",
+            name = "TenantArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProductId = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "ProductId"),
+            type = "string",
+            name = "ProductId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantData = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "TenantData"),
+            type = "list",
+            name = "TenantData",
+            target_id = prelude.Document.id,
+            list_member = M.TenantDataItem,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        EncryptionKeyType = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "EncryptionKeyType"),
+            type = "string",
+            name = "EncryptionKeyType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        KmsEncryptionKeyArn = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "KmsEncryptionKeyArn"),
+            type = "string",
+            name = "KmsEncryptionKeyArn",
+            target_id = prelude.String.id,
+        }),
+        TenantStatus = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "TenantStatus"),
+            type = "string",
+            name = "TenantStatus",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TenantStatusReason = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "TenantStatusReason"),
+            type = "string",
+            name = "TenantStatusReason",
+            target_id = prelude.String.id,
+        }),
+        CreatedAt = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "CreatedAt"),
+            type = "timestamp",
+            name = "CreatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        UpdatedAt = schema.new({
+            id = id.from(_N, "UpdateProviderTenantOutput", "UpdatedAt"),
+            type = "timestamp",
+            name = "UpdatedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
 })
 
 M.UpdateSecurityControlInput = schema.new({
@@ -37083,6 +39035,30 @@ M.CreateMembers = schema.operation({
     },
 })
 
+M.CreateProviderDeployment = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "CreateProviderDeployment"),
+    input = M.CreateProviderDeploymentInput,
+    output = M.CreateProviderDeploymentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/providerdeployments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateProviderTenant = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "CreateProviderTenant"),
+    input = M.CreateProviderTenantInput,
+    output = M.CreateProviderTenantOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/providertenants" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.CreateTicketV2 = schema.operation({
     id = id.from("com.amazonaws.securityhub", "CreateTicketV2"),
     input = M.CreateTicketV2Input,
@@ -37221,6 +39197,30 @@ M.DeleteMembers = schema.operation({
     output = M.DeleteMembersOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/members/delete" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteProviderDeployment = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "DeleteProviderDeployment"),
+    input = M.DeleteProviderDeploymentInput,
+    output = M.DeleteProviderDeploymentOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/providerdeployments/{DeploymentId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteProviderTenant = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "DeleteProviderTenant"),
+    input = M.DeleteProviderTenantInput,
+    output = M.DeleteProviderTenantOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/providertenants/{TenantId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -37731,6 +39731,30 @@ M.GetMembers = schema.operation({
     },
 })
 
+M.GetProviderDeployment = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "GetProviderDeployment"),
+    input = M.GetProviderDeploymentInput,
+    output = M.GetProviderDeploymentOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/providerdeployments/{DeploymentId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetProviderTenant = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "GetProviderTenant"),
+    input = M.GetProviderTenantInput,
+    output = M.GetProviderTenantOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/providertenants/{TenantId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.GetRecommendedPolicyV2 = schema.operation({
     id = id.from("com.amazonaws.securityhub", "GetRecommendedPolicyV2"),
     input = M.GetRecommendedPolicyV2Input,
@@ -38031,6 +40055,30 @@ M.ListOrganizationAdminAccounts = schema.operation({
     },
 })
 
+M.ListProviderDeployments = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "ListProviderDeployments"),
+    input = M.ListProviderDeploymentsInput,
+    output = M.ListProviderDeploymentsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/providerdeployments" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListProviderTenants = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "ListProviderTenants"),
+    input = M.ListProviderTenantsInput,
+    output = M.ListProviderTenantsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/providertenants" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListSecurityControlDefinitions = schema.operation({
     id = id.from("com.amazonaws.securityhub", "ListSecurityControlDefinitions"),
     input = M.ListSecurityControlDefinitionsInput,
@@ -38061,6 +40109,18 @@ M.ListTagsForResource = schema.operation({
     output = M.ListTagsForResourceOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/tags/{ResourceArn}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutProviderParameters = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "PutProviderParameters"),
+    input = M.PutProviderParametersInput,
+    output = M.PutProviderParametersOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/providerparameters/{MessageId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -38109,6 +40169,18 @@ M.StartExportJobV2 = schema.operation({
     output = M.StartExportJobV2Output,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/exportjobsv2" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.StartProviderDeployment = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "StartProviderDeployment"),
+    input = M.StartProviderDeploymentInput,
+    output = M.StartProviderDeploymentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/providerdeployments/{DeploymentId}/start" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -38253,6 +40325,30 @@ M.UpdateOrganizationConfiguration = schema.operation({
     output = M.UpdateOrganizationConfigurationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/organization/configuration" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateProviderDeployment = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "UpdateProviderDeployment"),
+    input = M.UpdateProviderDeploymentInput,
+    output = M.UpdateProviderDeploymentOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/providerdeployments/{DeploymentId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateProviderTenant = schema.operation({
+    id = id.from("com.amazonaws.securityhub", "UpdateProviderTenant"),
+    input = M.UpdateProviderTenantInput,
+    output = M.UpdateProviderTenantOutput,
+    traits = {
+        [traits.HTTP] = { method = "PATCH", path = "/providertenants/{TenantId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

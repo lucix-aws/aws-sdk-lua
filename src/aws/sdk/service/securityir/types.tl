@@ -46,6 +46,7 @@ local record M
         "me-south-1"
         "mx-central-1"
         "sa-east-1"
+        "sa-west-1"
         "us-east-1"
         "us-east-2"
         "us-west-1"
@@ -704,10 +705,7 @@ local record M
         findingsTriaged: number
         -- The number of triaged findings that were closed as false positives during the requested date range.
         findingsTriagedFalsePositive: number
-        -- The total number of findings attached to an investigation during the requested date range,
-        -- before deduplicating to origin findings. This is the wide end of the investigation flow;
-        -- `findingsInvestigated` is the deduplicated (origin-finding) subset.
-        -- Optional (additive): older producers deployed before the Clio service change will omit it.
+        -- The total number of findings investigated during the requested date range.
         totalFindingsInvestigated: number
         -- The number of findings investigated during the requested date range.
         findingsInvestigated: number
@@ -720,18 +718,12 @@ local record M
         -- The number of findings confirmed as true positives during the requested date range.
         findingsTruePositive: number
         -- The number of findings whose triage was in progress during the requested date range.
-        -- These are findings that have been triaged but do not yet have a triage outcome: they have
-        -- not been sent to investigation, classified as posture, or closed as a triage false positive.
-        -- Optional (additive): older producers deployed before the Clio service change will omit it.
         findingsTriagedInProgress: number
         -- The number of findings whose investigation was in progress during the requested date range.
         findingsInvestigatedInProgress: number
         -- The number of findings whose escalation was in progress during the requested date range.
         findingsEscalatedInProgress: number
         -- The number of findings triaged as posture or low-fidelity during the requested date range.
-        -- These are findings that were triaged out as posture/low-fidelity (triage result "Other")
-        -- rather than progressing to an investigation.
-        -- Optional (additive): older producers deployed before the Clio service change will omit it.
         postureFindings: number
     end
 

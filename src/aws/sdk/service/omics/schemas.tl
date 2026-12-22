@@ -2715,6 +2715,12 @@ M.InlineSetting = schema.new({
             name = "engineSettings",
             target_id = prelude.Document.id,
         }),
+        parametersUri = schema.new({
+            id = id.from(_N, "InlineSetting", "parametersUri"),
+            type = "string",
+            name = "parametersUri",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -7154,6 +7160,12 @@ M.GetRunOutput = schema.new({
             id = id.from(_N, "GetRunOutput", "parametersUri"),
             type = "string",
             name = "parametersUri",
+            target_id = prelude.String.id,
+        }),
+        resourceDigestsUri = schema.new({
+            id = id.from(_N, "GetRunOutput", "resourceDigestsUri"),
+            type = "string",
+            name = "resourceDigestsUri",
             target_id = prelude.String.id,
         }),
     },

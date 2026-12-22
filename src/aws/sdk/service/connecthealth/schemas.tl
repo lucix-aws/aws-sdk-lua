@@ -38,6 +38,8 @@ M.ChecklistItemList = schema.new({ type = "list", list_member = M.ChecklistItem 
 
 M.TemplateInstructions = schema.new({ type = "list", list_member = M.TemplateSectionInstruction })
 
+M.SectionNameList = schema.new({ type = "list", list_member = prelude.String })
+
 M.AccessDeniedException = schema.new({
     id = id.from(_N, "AccessDeniedException"),
     type = "structure",
@@ -216,6 +218,11 @@ M.ValidationException = schema.new({
     },
 })
 
+M.AllBaseSections = schema.new({
+    id = id.from(_N, "AllBaseSections"),
+    type = "structure",
+})
+
 M.ArtifactDetails = schema.new({
     id = id.from(_N, "ArtifactDetails"),
     type = "structure",
@@ -237,6 +244,27 @@ M.ArtifactDetails = schema.new({
             type = "string",
             name = "failureReason",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.BaseSectionSelection = schema.new({
+    id = id.from(_N, "BaseSectionSelection"),
+    type = "union",
+    members = {
+        allSections = schema.new({
+            id = id.from(_N, "BaseSectionSelection", "allSections"),
+            type = "structure",
+            name = "allSections",
+            target_id = id.from(_N, "AllBaseSections"),
+            target = M.AllBaseSections,
+        }),
+        sectionNames = schema.new({
+            id = id.from(_N, "BaseSectionSelection", "sectionNames"),
+            type = "list",
+            name = "sectionNames",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -365,8 +393,15 @@ M.CustomTemplate = schema.new({
             target_id = prelude.Document.id,
             list_member = M.TemplateSectionInstruction,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = smithy.mark_array({}) },
             },
+        }),
+        baseSectionsToInclude = schema.new({
+            id = id.from(_N, "CustomTemplate", "baseSectionsToInclude"),
+            type = "union",
+            name = "baseSectionsToInclude",
+            target_id = id.from(_N, "BaseSectionSelection"),
+            target = M.BaseSectionSelection,
         }),
     },
 })

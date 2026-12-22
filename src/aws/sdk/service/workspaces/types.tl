@@ -3447,10 +3447,75 @@ local record M
         WorkspaceId: string
     end
 
+    -- Describes a WorkSpaces application that a snapshot property difference refers
+    -- to.
+    record WorkSpaceApplicationSummary
+        -- The identifier of the WorkSpaces application. Use it to associate and deploy the
+        -- application again after a restore.
+        ApplicationId: string
+        -- The display name of the application. Use ApplicationId to identify or
+        -- compare applications. This member is absent when WorkSpaces can't resolve the
+        -- name.
+        DisplayName: string
+    end
+
+    -- Describes the applications that differ between a snapshot and the WorkSpace as it is
+    -- now.
+    record InstalledApplicationsDifference
+        -- The applications that were installed when the snapshot was taken and aren't installed
+        -- on the WorkSpace now. Restoring the snapshot restores the files of these applications, but
+        -- it doesn't update the WorkSpaces application metadata. Associate and deploy each
+        -- application again before you use it.
+        RemovedApplications: {WorkSpaceApplicationSummary}
+    end
+
+    -- Describes the details of a snapshot property difference. At most one member is set, and
+    -- it matches PropertyName. No member exists for
+    -- PROTOCOL_COMPATIBILITY or FIRMWARE_COMPATIBILITY.
+    record SnapshotPropertyDifferenceDetails
+        -- The details of an INSTALLED_APPLICATIONS difference.
+        InstalledApplications: InstalledApplicationsDifference
+    end
+
+    enum SnapshotPropertyName
+        "INSTALLED_APPLICATIONS"
+        "PROTOCOL_COMPATIBILITY"
+        "FIRMWARE_COMPATIBILITY"
+    end
+
+    -- Describes a difference between a snapshot and the WorkSpace as it is now.
+    record SnapshotPropertyDifference
+        -- The property that differs. The possible values are:
+        -- INSTALLED_APPLICATIONS means that applications installed when the
+        -- snapshot was taken aren't installed on the WorkSpace now.
+        -- PROTOCOL_COMPATIBILITY means that the streaming protocol of the
+        -- WorkSpace changed after the snapshot was taken. You can use the snapshot only to
+        -- rebuild the WorkSpace.
+        -- FIRMWARE_COMPATIBILITY means that the firmware of the WorkSpace
+        -- changed after the snapshot was taken. You can use the snapshot only to rebuild the
+        -- WorkSpace.
+        PropertyName: string
+        -- The details of the difference that PropertyName names. This member is
+        -- absent when the property has no details to report.
+        Details: SnapshotPropertyDifferenceDetails
+    end
+
+    -- Describes the properties of a snapshot.
+    record SnapshotProperties
+        -- The differences between the snapshot and the WorkSpace as it is now.
+        PropertyDifferences: {SnapshotPropertyDifference}
+    end
+
     -- Describes a snapshot.
     record Snapshot
         -- The time when the snapshot was created.
         SnapshotTime: number
+        -- The time when the snapshot expires. After this time, you can't use the snapshot to
+        -- restore or rebuild the WorkSpace.
+        ExpirationTime: number
+        -- The properties of the snapshot, including how it differs from the WorkSpace as it is
+        -- now.
+        SnapshotProperties: SnapshotProperties
     end
 
     record DescribeWorkspaceSnapshotsOutput
@@ -4234,6 +4299,11 @@ local record M
     record RebuildRequest
         -- The identifier of the WorkSpace.
         WorkspaceId: string
+        -- The time of the snapshot to rebuild the WorkSpace from. Use a SnapshotTime
+        -- value from RebuildSnapshots in the DescribeWorkspaceSnapshots
+        -- response. If you don't specify a time, WorkSpaces rebuilds the WorkSpace from its most
+        -- recent snapshot.
+        SelectedSnapshotTimestamp: number
     end
 
     record RebuildWorkspacesInput
@@ -4322,6 +4392,11 @@ local record M
     record RestoreWorkspaceInput
         -- The identifier of the WorkSpace.
         WorkspaceId: string
+        -- The time of the snapshot to restore the WorkSpace from. Use a SnapshotTime
+        -- value from RestoreSnapshots in the DescribeWorkspaceSnapshots
+        -- response. If you don't specify a time, WorkSpaces restores the WorkSpace to its last known
+        -- healthy state.
+        SelectedSnapshotTimestamp: number
     end
 
     record RestoreWorkspaceOutput
