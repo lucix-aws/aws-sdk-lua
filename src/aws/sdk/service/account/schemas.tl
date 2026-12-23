@@ -25,9 +25,6 @@ M.AcceptPrimaryEmailUpdateInput = schema.new({
             type = "string",
             name = "AccountId",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         PrimaryEmail = schema.new({
             id = id.from(_N, "AcceptPrimaryEmailUpdateInput", "PrimaryEmail"),
@@ -47,6 +44,12 @@ M.AcceptPrimaryEmailUpdateInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        RequesterComment = schema.new({
+            id = id.from(_N, "AcceptPrimaryEmailUpdateInput", "RequesterComment"),
+            type = "string",
+            name = "RequesterComment",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -58,6 +61,12 @@ M.AcceptPrimaryEmailUpdateOutput = schema.new({
             id = id.from(_N, "AcceptPrimaryEmailUpdateOutput", "Status"),
             type = "string",
             name = "Status",
+            target_id = prelude.String.id,
+        }),
+        MpaSessionArn = schema.new({
+            id = id.from(_N, "AcceptPrimaryEmailUpdateOutput", "MpaSessionArn"),
+            type = "string",
+            name = "MpaSessionArn",
             target_id = prelude.String.id,
         }),
     },
@@ -709,6 +718,192 @@ M.PutContactInformationInput = schema.new({
 
 M.PutContactInformationOutput = prelude.Unit
 
+M.DeleteMpaConfigurationInput = schema.new({
+    id = id.from(_N, "DeleteMpaConfigurationRequest"),
+    type = "structure",
+    members = {
+        ClientToken = schema.new({
+            id = id.from(_N, "DeleteMpaConfigurationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        RequesterComment = schema.new({
+            id = id.from(_N, "DeleteMpaConfigurationInput", "RequesterComment"),
+            type = "string",
+            name = "RequesterComment",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.DeleteMpaConfigurationOutput = schema.new({
+    id = id.from(_N, "DeleteMpaConfigurationResponse"),
+    type = "structure",
+    members = {
+        MpaSessionArn = schema.new({
+            id = id.from(_N, "DeleteMpaConfigurationOutput", "MpaSessionArn"),
+            type = "string",
+            name = "MpaSessionArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.GetMpaConfigurationInput = schema.new({
+    id = id.from(_N, "GetMpaConfigurationRequest"),
+    type = "structure",
+})
+
+M.ConfigurationRequestDetails = schema.new({
+    id = id.from(_N, "ConfigurationRequestDetails"),
+    type = "structure",
+    members = {
+        CurrentTeamSessionArn = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "CurrentTeamSessionArn"),
+            type = "string",
+            name = "CurrentTeamSessionArn",
+            target_id = prelude.String.id,
+        }),
+        NewTeamSessionArn = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "NewTeamSessionArn"),
+            type = "string",
+            name = "NewTeamSessionArn",
+            target_id = prelude.String.id,
+        }),
+        Operation = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "Operation"),
+            type = "string",
+            name = "Operation",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        RequestedTeamArn = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "RequestedTeamArn"),
+            type = "string",
+            name = "RequestedTeamArn",
+            target_id = prelude.String.id,
+        }),
+        RequestedProtectedActionsVersion = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "RequestedProtectedActionsVersion"),
+            type = "string",
+            name = "RequestedProtectedActionsVersion",
+            target_id = prelude.String.id,
+        }),
+        StartedAt = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "StartedAt"),
+            type = "timestamp",
+            name = "StartedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        CompletedAt = schema.new({
+            id = id.from(_N, "ConfigurationRequestDetails", "CompletedAt"),
+            type = "timestamp",
+            name = "CompletedAt",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+    },
+})
+
+M.GetMpaConfigurationOutput = schema.new({
+    id = id.from(_N, "GetMpaConfigurationResponse"),
+    type = "structure",
+    members = {
+        MpaApprovalTeamArn = schema.new({
+            id = id.from(_N, "GetMpaConfigurationOutput", "MpaApprovalTeamArn"),
+            type = "string",
+            name = "MpaApprovalTeamArn",
+            target_id = prelude.String.id,
+        }),
+        ProtectedActionsVersion = schema.new({
+            id = id.from(_N, "GetMpaConfigurationOutput", "ProtectedActionsVersion"),
+            type = "string",
+            name = "ProtectedActionsVersion",
+            target_id = prelude.String.id,
+        }),
+        ConfigurationRequest = schema.new({
+            id = id.from(_N, "GetMpaConfigurationOutput", "ConfigurationRequest"),
+            type = "structure",
+            name = "ConfigurationRequest",
+            target_id = id.from(_N, "ConfigurationRequestDetails"),
+            target = M.ConfigurationRequestDetails,
+        }),
+    },
+})
+
+M.PutMpaConfigurationInput = schema.new({
+    id = id.from(_N, "PutMpaConfigurationRequest"),
+    type = "structure",
+    members = {
+        MpaApprovalTeamArn = schema.new({
+            id = id.from(_N, "PutMpaConfigurationInput", "MpaApprovalTeamArn"),
+            type = "string",
+            name = "MpaApprovalTeamArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ProtectedActionsVersion = schema.new({
+            id = id.from(_N, "PutMpaConfigurationInput", "ProtectedActionsVersion"),
+            type = "string",
+            name = "ProtectedActionsVersion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "PutMpaConfigurationInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+        RequesterComment = schema.new({
+            id = id.from(_N, "PutMpaConfigurationInput", "RequesterComment"),
+            type = "string",
+            name = "RequesterComment",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.PutMpaConfigurationOutput = schema.new({
+    id = id.from(_N, "PutMpaConfigurationResponse"),
+    type = "structure",
+    members = {
+        CurrentTeamSessionArn = schema.new({
+            id = id.from(_N, "PutMpaConfigurationOutput", "CurrentTeamSessionArn"),
+            type = "string",
+            name = "CurrentTeamSessionArn",
+            target_id = prelude.String.id,
+        }),
+        NewTeamSessionArn = schema.new({
+            id = id.from(_N, "PutMpaConfigurationOutput", "NewTeamSessionArn"),
+            type = "string",
+            name = "NewTeamSessionArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.SendPhoneNumberVerificationInput = schema.new({
     id = id.from(_N, "SendPhoneNumberVerificationRequest"),
     type = "structure",
@@ -779,9 +974,6 @@ M.GetPrimaryEmailInput = schema.new({
             type = "string",
             name = "AccountId",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
     },
 })
@@ -812,6 +1004,25 @@ M.GetPrimaryEmailUpdateStatusInput = schema.new({
     },
 })
 
+M.PrimaryEmailMpaStatus = schema.new({
+    id = id.from(_N, "PrimaryEmailMpaStatus"),
+    type = "structure",
+    members = {
+        SessionArn = schema.new({
+            id = id.from(_N, "PrimaryEmailMpaStatus", "SessionArn"),
+            type = "string",
+            name = "SessionArn",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "PrimaryEmailMpaStatus", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GetPrimaryEmailUpdateStatusOutput = schema.new({
     id = id.from(_N, "GetPrimaryEmailUpdateStatusResponse"),
     type = "structure",
@@ -831,6 +1042,13 @@ M.GetPrimaryEmailUpdateStatusOutput = schema.new({
             name = "UpdatedAt",
             target_id = prelude.Timestamp.id,
         }),
+        MpaStatus = schema.new({
+            id = id.from(_N, "GetPrimaryEmailUpdateStatusOutput", "MpaStatus"),
+            type = "structure",
+            name = "MpaStatus",
+            target_id = id.from(_N, "PrimaryEmailMpaStatus"),
+            target = M.PrimaryEmailMpaStatus,
+        }),
     },
 })
 
@@ -843,9 +1061,6 @@ M.StartPrimaryEmailUpdateInput = schema.new({
             type = "string",
             name = "AccountId",
             target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         PrimaryEmail = schema.new({
             id = id.from(_N, "StartPrimaryEmailUpdateInput", "PrimaryEmail"),
@@ -1081,6 +1296,18 @@ M.DeleteAlternateContact = schema.operation({
     },
 })
 
+M.DeleteMpaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.account", "DeleteMpaConfiguration"),
+    input = M.DeleteMpaConfigurationInput,
+    output = M.DeleteMpaConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/deleteMpaConfiguration" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DisableRegion = schema.operation({
     id = id.from("com.amazonaws.account", "DisableRegion"),
     input = M.DisableRegionInput,
@@ -1147,6 +1374,18 @@ M.GetGovCloudAccountInformation = schema.operation({
     output = M.GetGovCloudAccountInformationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/getGovCloudAccountInformation" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.GetMpaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.account", "GetMpaConfiguration"),
+    input = M.GetMpaConfigurationInput,
+    output = M.GetMpaConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/getMpaConfiguration" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -1231,6 +1470,18 @@ M.PutContactInformation = schema.operation({
     output = M.PutContactInformationOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/putContactInformation" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.PutMpaConfiguration = schema.operation({
+    id = id.from("com.amazonaws.account", "PutMpaConfiguration"),
+    input = M.PutMpaConfigurationInput,
+    output = M.PutMpaConfigurationOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/putMpaConfiguration" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

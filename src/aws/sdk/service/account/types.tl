@@ -3,12 +3,14 @@
 local record M
 
     record AcceptPrimaryEmailUpdateInput
-        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
+        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation applies to the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
         AccountId: string
         -- The new primary email address for use with the specified account. This must match the PrimaryEmail from the StartPrimaryEmailUpdate API call.
         PrimaryEmail: string
         -- The OTP code sent to the PrimaryEmail specified on the StartPrimaryEmailUpdate API call.
         Otp: string
+        -- An optional comment, up to 200 characters. When multi-party approval protects the account, accepting the update starts an approval session for the associated team, and the approvers see this comment with the approval request.
+        RequesterComment: string
     end
 
     enum PrimaryEmailUpdateStatus
@@ -16,11 +18,14 @@ local record M
         "ACCEPTED"
         "COMPLETED"
         "FAILED"
+        "PENDING_APPROVAL"
     end
 
     record AcceptPrimaryEmailUpdateOutput
-        -- Retrieves the status of the accepted primary email update request.
+        -- Retrieves the status of the accepted primary email update request. When the account is protected by multi-party approval, accepting the update starts an approval session and the status is PENDING_APPROVAL, which means the update is waiting for approval from the account's multi-party approval team. The primary email address changes only after the approval session is approved.
         Status: string
+        -- The Amazon Resource Name (ARN) of the approval session started for the associated team. This member is present only when the update requires approval. When the update requires approval, the Status is PENDING_APPROVAL and the primary email address changes only after the session is approved.
+        MpaSessionArn: string
     end
 
     -- The operation failed because the calling identity doesn't have the minimum required permissions.
@@ -30,7 +35,7 @@ local record M
         errorType: string
     end
 
-    -- The request could not be processed because of a conflict in the current status of the resource. For example, this happens if you try to enable a Region that is currently being disabled (in a status of DISABLING) or if you try to change an account’s root user email to an email address which is already in use.
+    -- The request could not be processed because of a conflict in the current status of the resource. This happens in cases such as the following: You try to enable a Region that is currently being disabled (in a status of DISABLING). You try to change an account’s root user email to an email address that is already in use. The primary contact phone number changes after you call SendPhoneNumberVerification and before you call VerifyPhoneNumber. You call PutMpaConfiguration or DeleteMpaConfiguration while the account has a pending multi-party approval configuration request.
     record ConflictException
         message: string
         -- The value populated to the x-amzn-ErrorType response header by API Gateway.
@@ -100,7 +105,7 @@ local record M
         AccountName: string
         -- The date and time the account was created.
         AccountCreatedDate: number
-        -- The state of the account. Each account state represents a specific phase in the account lifecycle. Use this information to manage account access, automate workflows, or trigger actions based on account state changes. Valid values: PENDING_ACTIVATION | ACTIVE | SUSPENDED | CLOSED
+        -- The state of the account. Each account state represents a specific phase in the account lifecycle. Use this information to manage account access, automate workflows, or trigger actions based on account state changes.
         AccountState: string
     end
 
@@ -243,7 +248,7 @@ local record M
     record GetContactInformationOutput
         -- Contains the details of the primary contact information associated with an Amazon Web Services account.
         ContactInformation: ContactInformation
-        -- The verification status of the phone number in the primary contact information associated with an Amazon Web Services account. Valid values: PENDING – A one-time passcode has been sent and is waiting to be submitted. VERIFIED – The phone number has been verified. UNVERIFIED – The phone number has not been verified. NOT_SUPPORTED – Phone number verification isn't available for this account.
+        -- The verification status of the primary contact phone number that is currently associated with the account. Valid values: VERIFIED: The phone number currently on file is verified. UNVERIFIED: The phone number currently on file isn't verified. If you change the phone number, the status describes the new number. NOT_SUPPORTED: Phone number verification isn't available for this account. This operation doesn't return PENDING. After you call SendPhoneNumberVerification, the status remains UNVERIFIED until VerifyPhoneNumber succeeds. In partitions where phone number verification isn't offered, the response doesn't include this field.
         VerificationStatus: string
     end
 
@@ -257,30 +262,108 @@ local record M
     record PutContactInformationOutput
     end
 
+    record DeleteMpaConfigurationInput
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token and the same parameters, the operation returns the result of the original request without an error and doesn't start a new approval session. If you use the same client token with different parameters, the operation returns a ConflictException. Amazon Web Services SDKs generate a client token for you if you don't specify one.
+        ClientToken: string
+        -- An optional comment, up to 200 characters, that the approvers see with the approval request. Use it to explain why you're removing multi-party approval.
+        RequesterComment: string
+    end
+
+    record DeleteMpaConfigurationOutput
+        -- The Amazon Resource Name (ARN) of the approval session for the currently associated team.
+        MpaSessionArn: string
+    end
+
+    record GetMpaConfigurationInput
+    end
+
+    enum Operation
+        "PutMpaConfiguration"
+        "DeleteMpaConfiguration"
+    end
+
+    enum ProtectedActionsVersion
+        "V1"
+    end
+
+    enum RequestStatus
+        "PENDING"
+        "APPROVED"
+        "FAILED"
+        "CANCELLED"
+    end
+
+    -- Describes a request to change the multi-party approval configuration of an account.
+    record ConfigurationRequestDetails
+        -- The Amazon Resource Name (ARN) of the approval session for the team that was associated with the account when the request started. This member is omitted when the request enables multi-party approval.
+        CurrentTeamSessionArn: string
+        -- The Amazon Resource Name (ARN) of the approval session for the requested team. This member is omitted for DeleteMpaConfiguration.
+        NewTeamSessionArn: string
+        -- The operation that created the request, either PutMpaConfiguration or DeleteMpaConfiguration.
+        Operation: string
+        -- The status of the configuration request. Valid values: PENDING: The request is waiting for one or more approvals. APPROVED: The request received every required approval, and the change took effect. FAILED or CANCELLED: The request ended without the change taking effect.
+        Status: string
+        -- For PutMpaConfiguration, the Amazon Resource Name (ARN) of the team that the request associates with the account. This member is omitted for DeleteMpaConfiguration.
+        RequestedTeamArn: string
+        -- For PutMpaConfiguration, the version of protected actions that the request applies.
+        RequestedProtectedActionsVersion: string
+        -- The date and time when the request started, in ISO 8601 format.
+        StartedAt: number
+        -- The date and time when the request ended, in ISO 8601 format. This member is omitted while the request is pending.
+        CompletedAt: number
+    end
+
+    record GetMpaConfigurationOutput
+        -- The Amazon Resource Name (ARN) of the multi-party approval team associated with the account. This member is omitted when multi-party approval isn't enabled.
+        MpaApprovalTeamArn: string
+        -- The version of protected actions in effect for the account. This member is omitted when multi-party approval isn't enabled.
+        ProtectedActionsVersion: string
+        -- The pending configuration request, if one exists. Otherwise, the most recent completed configuration request. This member is omitted if the account has never made a configuration request.
+        ConfigurationRequest: ConfigurationRequestDetails
+    end
+
+    record PutMpaConfigurationInput
+        -- The Amazon Resource Name (ARN) of the multi-party approval team to associate with the account. The team must be an AWS::MPA::ApprovalTeam in the calling account, must be active, and must not be pending deletion. It must be different from the team that is currently associated with the account.
+        MpaApprovalTeamArn: string
+        -- The version of protected actions to apply to the account. When you enable multi-party approval, including when you re-enable it after removing it, you must specify the newest version (V1). When you change an existing configuration, you can keep the current version or move to a newer version. You can't move to an older version.
+        ProtectedActionsVersion: string
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token and the same parameters, the operation returns the result of the original request without an error and doesn't start new approval sessions. If you use the same client token with different parameters, the operation returns a ConflictException. Amazon Web Services SDKs generate a client token for you if you don't specify one.
+        ClientToken: string
+        -- An optional comment, up to 200 characters, that the approvers see with the approval request. Use it to explain why you're making the change.
+        RequesterComment: string
+    end
+
+    record PutMpaConfigurationOutput
+        -- The Amazon Resource Name (ARN) of the approval session for the currently associated team. This member is present only when you change an existing team.
+        CurrentTeamSessionArn: string
+        -- The Amazon Resource Name (ARN) of the approval session for the new team.
+        NewTeamSessionArn: string
+    end
+
     record SendPhoneNumberVerificationInput
         -- Specifies the 12 digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. If you do not specify this parameter, it defaults to the Amazon Web Services account of the identity used to call the operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account, and the specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated administrator account assigned. The management account can't specify its own AccountId; it must call the operation in standalone context by not including the AccountId parameter. To call this operation on an account that is not a member of an organization, then don't specify this parameter, and call the operation using an identity belonging to the account whose contacts you wish to retrieve or modify.
         AccountId: string
     end
 
     record SendPhoneNumberVerificationOutput
-        -- The verification status of the phone number in the primary contact information after the one-time passcode is sent. Valid values: PENDING – A one-time passcode has been sent and is waiting to be submitted. VERIFIED – The phone number has been verified. UNVERIFIED – The phone number has not been verified. NOT_SUPPORTED – Phone number verification isn't available for this account.
+        -- The verification status of the phone number. On a successful call, the value is PENDING: a verification code has been sent to the account's primary contact phone number and is awaiting entry through VerifyPhoneNumber.
         Status: string
     end
 
     record VerifyPhoneNumberInput
         -- Specifies the 12 digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. If you do not specify this parameter, it defaults to the Amazon Web Services account of the identity used to call the operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account, and the specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated administrator account assigned. The management account can't specify its own AccountId; it must call the operation in standalone context by not including the AccountId parameter. To call this operation on an account that is not a member of an organization, then don't specify this parameter, and call the operation using an identity belonging to the account whose contacts you wish to retrieve or modify.
         AccountId: string
-        -- The one-time passcode sent to the phone number in the primary contact information by the SendPhoneNumberVerification operation.
+        -- The one-time passcode (OTP) that was sent by SMS to the account's primary contact phone number by a call to SendPhoneNumberVerification. The code expires 5 minutes after it is sent. If you call SendPhoneNumberVerification again, codes that were sent earlier no longer work.
         Otp: string
     end
 
     record VerifyPhoneNumberOutput
-        -- The verification status of the phone number in the primary contact information after the submitted one-time passcode is evaluated. Valid values: PENDING – A one-time passcode has been sent and is waiting to be submitted. VERIFIED – The phone number has been verified. UNVERIFIED – The phone number has not been verified. NOT_SUPPORTED – Phone number verification isn't available for this account.
+        -- The verification status of the phone number. On a successful call, the value is VERIFIED: the passcode matched and the account's primary contact phone number is now verified.
         Status: string
     end
 
     record GetPrimaryEmailInput
-        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
+        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation returns the primary email address of the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
         AccountId: string
     end
 
@@ -290,19 +373,36 @@ local record M
     end
 
     record GetPrimaryEmailUpdateStatusInput
-        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
+        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation returns the status of the most recent primary email update request for the calling account. The management account can't specify its own AccountId.
         AccountId: string
     end
 
+    enum PrimaryEmailMpaSessionStatus
+        "PENDING_APPROVAL"
+        "APPROVED"
+        "CANCELLED"
+        "FAILED"
+    end
+
+    -- Describes the multi-party approval status of a primary email update. This structure is present only when the update required multi-party approval.
+    record PrimaryEmailMpaStatus
+        -- The Amazon Resource Name (ARN) of the approval session.
+        SessionArn: string
+        -- The status of the approval session. Valid values: PENDING_APPROVAL: The approval session is waiting for a decision from the account's multi-party approval team. APPROVED: The approval session ended with the team's approval. CANCELLED: The approval session was canceled. FAILED: The approval session failed.
+        Status: string
+    end
+
     record GetPrimaryEmailUpdateStatusOutput
-        -- The status of the most recent primary email update request.
+        -- The status of the most recent primary email update request. A status of PENDING_APPROVAL means the update is waiting for approval from the account's multi-party approval team.
         Status: string
         -- The date and time that the most recent primary email update status was last changed.
         UpdatedAt: number
+        -- The approval session for the primary email update, with its Amazon Resource Name (ARN) and status. This member is present only when the update required multi-party approval.
+        MpaStatus: PrimaryEmailMpaStatus
     end
 
     record StartPrimaryEmailUpdateInput
-        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The management account can't specify its own AccountId.
+        -- Specifies the 12-digit account ID number of the Amazon Web Services account that you want to access or modify with this operation. To use this parameter, the caller must be an identity in the organization's management account or a delegated administrator account. The specified account ID must be a member account in the same organization. The organization must have all features enabled, and the organization must have trusted access enabled for the Account Management service, and optionally a delegated admin account assigned. This operation can only be called from the management account or the delegated administrator account of an organization for a member account. The AccountId is optional. If you omit it, the operation applies to the calling account. Omitting AccountId is supported when the caller is the management account of an organization that has multi-party approval enabled. The management account can't specify its own AccountId.
         AccountId: string
         -- The new primary email address (also known as the root user email address) to use in the specified account.
         PrimaryEmail: string

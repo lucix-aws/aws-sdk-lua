@@ -1779,6 +1779,288 @@ local record M
         AgentStatusId: string
     end
 
+    enum AnalyticsBooleanConditionComparison
+        "IS_TRUE"
+        "IS_FALSE"
+    end
+
+    -- A condition on a boolean value.
+    record AnalyticsBooleanFilterCondition
+        -- The filter key.
+        Key: string
+        -- The comparison operator. Valid values: IS_TRUE | IS_FALSE.
+        Comparison: string
+    end
+
+    enum AnalyticsMetricConditionComparison
+        "LESSER"
+        "LESSER_OR_EQUAL"
+        "GREATER"
+        "GREATER_OR_EQUAL"
+        "EQUAL"
+        "NOT_APPLICABLE"
+    end
+
+    -- A condition on a metric value.
+    record AnalyticsMetricFilterCondition
+        -- The alias of the metric.
+        MetricAlias: string
+        -- The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | EQUAL | NOT_APPLICABLE.
+        Comparison: string
+        -- The values to compare against.
+        Values: {number}
+    end
+
+    enum AnalyticsNumberConditionComparison
+        "LESSER"
+        "LESSER_OR_EQUAL"
+        "GREATER"
+        "GREATER_OR_EQUAL"
+        "BETWEEN"
+        "EQUAL"
+    end
+
+    enum AnalyticsWidgetUnit
+        "SECONDS"
+        "MINUTES"
+        "HOURS"
+        "DAYS"
+    end
+
+    -- A condition on a number value.
+    record AnalyticsNumberFilterCondition
+        -- The filter key.
+        Key: string
+        -- The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN | EQUAL.
+        Comparison: string
+        -- The values to compare against.
+        Values: {number}
+        -- The type of the filter key.
+        FilterKeyType: string
+        -- The unit of the values. Valid values: SECONDS | MINUTES | HOURS | DAYS.
+        Unit: string
+    end
+
+    enum AnalyticsStringConditionComparison
+        "MATCHES_ANY"
+        "NOT_EXISTS"
+    end
+
+    -- A condition on a string value.
+    record AnalyticsStringFilterCondition
+        -- The filter key.
+        Key: string
+        -- The comparison operator. Valid values: MATCHES_ANY | NOT_EXISTS.
+        Comparison: string
+        -- The values to compare against.
+        Values: {string}
+        -- The type of the filter key.
+        FilterKeyType: string
+    end
+
+    -- A tag key and value.
+    record AnalyticsTagFilterValue
+        -- The tag key.
+        Key: string
+        -- The tag value.
+        Value: string
+    end
+
+    -- A condition on resource tags.
+    record AnalyticsTagFilterCondition
+        -- The resource type that the tags belong to.
+        ResourceType: string
+        -- The tags to match.
+        Values: {AnalyticsTagFilterValue}
+    end
+
+    -- The time range of a data segment.
+    record AnalyticsTimeRangeSegment
+        -- The start of the time range, for example now-15m.
+        Start: string
+        -- The end of the time range, for example now.
+        End: string
+        -- The time zone of the time range, for example America/Los_Angeles.
+        Timezone: string
+    end
+
+    -- A filter that users viewing a dashboard or widget can change.
+    record AnalyticsFilterOption
+        -- The identifier of the filter.
+        Id: string
+    end
+
+    enum AnalyticsDashboardStatus
+        "PUBLISHED"
+        "SAVED"
+    end
+
+    -- A grouping of the widget data.
+    record AnalyticsWidgetGrouping
+        -- The identifier of the grouping.
+        Id: string
+        -- The display properties of the grouping, as a JSON string.
+        -- RenderForm: The way the grouping will be rendered. Valid
+        -- values are: TEXT | LINK.
+        DisplayProperties: string
+    end
+
+    -- Contains information about the filter used when retrieving metrics. MetricFiltersV2 can be used on
+    -- the following metrics: AVG_AGENT_CONNECTING_TIME, CONTACTS_CREATED,
+    -- CONTACTS_HANDLED, SUM_CONTACTS_DISCONNECTED.
+    record MetricFilterV2
+        -- The key to use for filtering data.
+        -- Valid metric filter keys:
+        -- ANSWERING_MACHINE_DETECTION_STATUS
+        -- CASE_STATUS
+        -- DISCONNECT_REASON
+        -- FLOWS_ACTION_IDENTIFIER
+        -- FLOWS_NEXT_ACTION_IDENTIFIER
+        -- FLOWS_OUTCOME_TYPE
+        -- FLOWS_RESOURCE_TYPE
+        -- INITIATION_METHOD
+        MetricFilterKey: string
+        -- The values to use for filtering data. Values for metric-level filters can be either a fixed set of values or a
+        -- customized list, depending on the use case.
+        -- For valid values of metric-level filters INITIATION_METHOD, DISCONNECT_REASON, and
+        -- ANSWERING_MACHINE_DETECTION_STATUS, see ContactTraceRecord in the
+        -- Connect Customer Administrator Guide.
+        -- For valid values of the metric-level filter FLOWS_OUTCOME_TYPE, see the description for the Flow outcome
+        -- metric in the Connect Customer Administrator Guide.
+        -- For valid values of the metric-level filter BOT_CONVERSATION_OUTCOME_TYPE, see the description for
+        -- the Bot conversations completed in the Connect Customer Administrator Guide.
+        -- For valid values of the metric-level filter BOT_INTENT_OUTCOME_TYPE, see the description for the
+        -- Bot
+        -- intents completed metric in the Connect Customer Administrator Guide.
+        MetricFilterValues: {string}
+        -- If set to true, the API response contains results that filter out the results matched by the
+        -- metric-level filters condition. By default, Negate is set to false.
+        Negate: boolean
+    end
+
+    enum MetricThresholdComparison
+        "LESSER"
+        "LESSER_OR_EQUAL"
+        "GREATER"
+    end
+
+    -- A threshold on a metric.
+    record MetricThreshold
+        -- The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER.
+        Comparison: string
+        -- The threshold value.
+        ThresholdValue: number
+        -- The unit of the threshold value. Valid values: SECONDS | MINUTES | HOURS | DAYS.
+        Unit: string
+    end
+
+    -- A metric that is used inside a metric expression.
+    record AnalyticsMetricExpressionComponent
+        -- The identifier of the metric.
+        MetricId: string
+        -- The data segment that the metric reads.
+        SegmentId: string
+        -- The alias that is used for the metric in the expression.
+        Alias: string
+        -- The thresholds of the metric.
+        Thresholds: {MetricThreshold}
+        -- The filters of the metric.
+        MetricFilters: {MetricFilterV2}
+        -- Specifies whether to drop the last grouping for this component.
+        DropLastGrouping: boolean
+    end
+
+    -- The metric to show, as a metric ID or a metric expression.
+    record AnalyticsMetricDefinition
+        -- The identifier of the metric.
+        MetricId: string
+        -- A metric expression that combines the metrics in MetricExpressionComponents, for example PERCENTAGE(m0, m1).
+        MetricExpression: string
+        -- The metrics that are used in the expression.
+        MetricExpressionComponents: {AnalyticsMetricExpressionComponent}
+        -- The data segment that the metric reads.
+        SegmentId: string
+        -- The alias of the metric.
+        Alias: string
+        -- The filters of the metric.
+        MetricFilters: {MetricFilterV2}
+        -- The thresholds of the metric.
+        Thresholds: {MetricThreshold}
+    end
+
+    -- Overrides for a widget metric.
+    record AnalyticsWidgetMetricOverrides
+        -- The display name of the metric.
+        Name: string
+    end
+
+    -- A metric shown in a widget.
+    record AnalyticsWidgetMetric
+        -- The metric to show, as a metric ID or a metric expression.
+        MetricDefinition: AnalyticsMetricDefinition
+        -- The display properties of the metric, as a JSON string.
+        -- Mark: The mark applied to this metric. It applies to widget presentation type CHART. Valid
+        -- values are: BAR | LINE.
+        -- CellType: The cell format for the specified metric, for a TABLE presentation type. Valid
+        -- values are: MINI_BAR_CHART | MINI_PROGRESS_BAR.
+        -- Width: The width for the specified metric, for a TABLE presentation type.
+        -- ConditionalFormats: The conditional formats for the widget, defined as a list. Each list item includes the following:
+        -- Color: The color for the conditional format. Valid values are: RED | YELLOW | GREEN.
+        -- Required: Yes
+        -- AndConditions: The list of conditions (defined by Condition below) to match in order to display the above color.
+        -- Required: Yes if Condition is not defined
+        -- Condition: The condition to meet to display the above color. It includes the following:
+        -- MetricAlias: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        -- MetricAlias: The alias for the metric set in Metrics.
+        -- Required: Yes
+        -- Comparison: The comparison to use for the metric. Valid values are: MATCHES_ANY | LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN.
+        -- Required: Yes
+        -- Values: The value(s) set for comparison. It should include two values when using a comparison of BETWEEN.
+        -- Required: Yes
+        -- Unit: The unit to use for comparison. Can be set to {now} for when LAST_UPDATE is set for the type.
+        -- Required: No
+        -- Required: Yes if AndConditions is not defined
+        -- Tooltip: The tooltip displayed next to the metric header. It includes the following:
+        -- Content: The content to be displayed in the tooltip.
+        DisplayProperties: string
+        -- Overrides for the metric.
+        Overrides: AnalyticsWidgetMetricOverrides
+        -- The visibility of the metric.
+        Visibility: string
+    end
+
+    enum AnalyticsWidgetSortDirection
+        "ASC"
+        "DESC"
+    end
+
+    -- The sort order of the widget data.
+    record AnalyticsWidgetSortOrder
+        -- The alias of the metric to sort by.
+        MetricAlias: string
+        -- The sort direction. Valid values: ASC | DESC.
+        Direction: string
+    end
+
+    record CreateAnalyticsDashboardOutput
+        -- The Amazon Resource Name (ARN) of the dashboard.
+        DashboardArn: string
+        -- The identifier of the dashboard.
+        DashboardId: string
+    end
+
+    enum AnalyticsWidgetStatus
+        "PUBLISHED"
+        "SAVED"
+    end
+
+    record CreateAnalyticsWidgetOutput
+        -- The Amazon Resource Name (ARN) of the widget.
+        WidgetArn: string
+        -- The identifier of the widget. Use it as the Id of a dashboard widget to link this widget from a dashboard.
+        WidgetId: string
+    end
+
     record CreateAttachedFileInput
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
         -- request. If not provided, the Amazon Web Services
@@ -5156,6 +5438,26 @@ local record M
     record DeleteAllEntitySessionsOutput
     end
 
+    record DeleteAnalyticsDashboardInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the dashboard to delete.
+        DashboardId: string
+    end
+
+    record DeleteAnalyticsDashboardOutput
+    end
+
+    record DeleteAnalyticsWidgetInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the widget to delete.
+        WidgetId: string
+    end
+
+    record DeleteAnalyticsWidgetOutput
+    end
+
     -- Request to DeleteAttachedFile API
     record DeleteAttachedFileInput
         -- The unique identifier of the Connect instance.
@@ -5653,6 +5955,30 @@ local record M
         AgentStatus: AgentStatus
     end
 
+    record DescribeAnalyticsDashboardInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the dashboard.
+        DashboardId: string
+    end
+
+    enum AnalyticsDashboardType
+        "CUSTOMER_MANAGED"
+        "AWS_MANAGED"
+    end
+
+    record DescribeAnalyticsWidgetInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the widget.
+        WidgetId: string
+    end
+
+    enum AnalyticsWidgetType
+        "CUSTOMER_MANAGED"
+        "AWS_MANAGED"
+    end
+
     enum AttachmentScope
         "EMAIL"
         "CHAT"
@@ -5723,7 +6049,7 @@ local record M
         -- control in the Connect Customer Administrator Guide.
         BlockedIps: {string}
         -- Shows whether the authentication profile is the default authentication profile for the Connect Customer
-        -- instance. The default authentication profile applies to all agents in an Connect Customer instance, unless
+        -- instance. The default authentication profile applies to all agents in a Connect Customer instance, unless
         -- overridden by another authentication profile.
         IsDefault: boolean
         -- The timestamp when the authentication profile was created.
@@ -7045,7 +7371,7 @@ local record M
         -- The name of the instance.
         Instance: Instance
         -- Status information about the replication process. This field is included only when you are using the ReplicateInstance API to
-        -- replicate an Connect Customer instance across Amazon Web Services Regions. For information about replicating Connect Customer instances, see Create a replica of your existing Connect Customer instance in the Connect Customer Administrator Guide.
+        -- replicate a Connect Customer instance across Amazon Web Services Regions. For information about replicating Connect Customer instances, see Create a replica of your existing Connect Customer instance in the Connect Customer Administrator Guide.
         ReplicationConfiguration: ReplicationConfiguration
     end
 
@@ -7978,7 +8304,7 @@ local record M
         InstanceId: string
     end
 
-    -- Contains information about a user account for an Connect Customer instance.
+    -- Contains information about a user account for a Connect Customer instance.
     record User
         -- The identifier of the user account.
         Id: string
@@ -9646,39 +9972,6 @@ local record M
         IntervalPeriod: string
     end
 
-    -- Contains information about the filter used when retrieving metrics. MetricFiltersV2 can be used on
-    -- the following metrics: AVG_AGENT_CONNECTING_TIME, CONTACTS_CREATED,
-    -- CONTACTS_HANDLED, SUM_CONTACTS_DISCONNECTED.
-    record MetricFilterV2
-        -- The key to use for filtering data.
-        -- Valid metric filter keys:
-        -- ANSWERING_MACHINE_DETECTION_STATUS
-        -- CASE_STATUS
-        -- DISCONNECT_REASON
-        -- FLOWS_ACTION_IDENTIFIER
-        -- FLOWS_NEXT_ACTION_IDENTIFIER
-        -- FLOWS_OUTCOME_TYPE
-        -- FLOWS_RESOURCE_TYPE
-        -- INITIATION_METHOD
-        MetricFilterKey: string
-        -- The values to use for filtering data. Values for metric-level filters can be either a fixed set of values or a
-        -- customized list, depending on the use case.
-        -- For valid values of metric-level filters INITIATION_METHOD, DISCONNECT_REASON, and
-        -- ANSWERING_MACHINE_DETECTION_STATUS, see ContactTraceRecord in the
-        -- Connect Customer Administrator Guide.
-        -- For valid values of the metric-level filter FLOWS_OUTCOME_TYPE, see the description for the Flow outcome
-        -- metric in the Connect Customer Administrator Guide.
-        -- For valid values of the metric-level filter BOT_CONVERSATION_OUTCOME_TYPE, see the description for
-        -- the Bot conversations completed in the Connect Customer Administrator Guide.
-        -- For valid values of the metric-level filter BOT_INTENT_OUTCOME_TYPE, see the description for the
-        -- Bot
-        -- intents completed metric in the Connect Customer Administrator Guide.
-        MetricFilterValues: {string}
-        -- If set to true, the API response contains results that filter out the results matched by the
-        -- metric-level filters condition. By default, Negate is set to false.
-        Negate: boolean
-    end
-
     -- Contains information about the threshold for service level metrics.
     record ThresholdV2
         -- The type of comparison. Currently, "less than" (LT), "less than equal" (LTE), and "greater than" (GT)
@@ -9703,7 +9996,7 @@ local record M
     end
 
     record GetMetricDataV2Input
-        -- The Amazon Resource Name (ARN) of the resource. This includes the instanceId an Connect Customer instance.
+        -- The Amazon Resource Name (ARN) of the resource. This includes the instanceId a Connect Customer instance.
         ResourceArn: string
         -- The timestamp, in UNIX Epoch time format, at which to start the reporting interval for the retrieval of
         -- historical metrics data. The time must be before the end time timestamp. The start and end time depends on the
@@ -11193,6 +11486,43 @@ local record M
         AgentStatusSummaryList: {AgentStatusSummary}
     end
 
+    record ListAnalyticsDashboardsInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The type of dashboards to list. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        Type: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+    end
+
+    -- Contains summary information about an analytics dashboard.
+    record AnalyticsDashboardSummary
+        -- The Amazon Resource Name (ARN) of the dashboard.
+        Arn: string
+        -- The identifier of the dashboard.
+        Id: string
+        -- The name of the dashboard.
+        Name: string
+        -- The status of the dashboard.
+        Status: string
+        -- The type of the dashboard.
+        Type: string
+        -- The Region where the dashboard was last modified.
+        LastModifiedRegion: string
+        -- The timestamp of when the dashboard was last modified.
+        LastModifiedTime: number
+    end
+
+    record ListAnalyticsDashboardsOutput
+        -- The list of dashboard summaries.
+        DashboardSummaryList: {AnalyticsDashboardSummary}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+    end
+
     record ListAnalyticsDataAssociationsInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
@@ -11237,6 +11567,43 @@ local record M
         -- An array of successful results: DataSetId, DataSetName. This is a paginated API, so
         -- nextToken is given if there are more results to be returned.
         Results: {AnalyticsDataSetsResult}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+    end
+
+    record ListAnalyticsWidgetsInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The type of widgets to list. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        Type: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+    end
+
+    -- Contains summary information about an analytics widget.
+    record AnalyticsWidgetSummary
+        -- The Amazon Resource Name (ARN) of the widget.
+        Arn: string
+        -- The identifier of the widget.
+        Id: string
+        -- The name of the widget.
+        Name: string
+        -- The status of the widget.
+        Status: string
+        -- The type of the widget.
+        Type: string
+        -- The Region where the widget was last modified.
+        LastModifiedRegion: string
+        -- The timestamp of when the widget was last modified.
+        LastModifiedTime: number
+    end
+
+    record ListAnalyticsWidgetsOutput
+        -- The list of widget summaries.
+        WidgetSummaryList: {AnalyticsWidgetSummary}
         -- If there are additional results, this is the token for the next set of results.
         NextToken: string
     end
@@ -11350,7 +11717,7 @@ local record M
         -- The name of the authentication profile summary.
         Name: string
         -- Shows whether the authentication profile is the default authentication profile for the Connect Customer
-        -- instance. The default authentication profile applies to all agents in an Connect Customer instance, unless
+        -- instance. The default authentication profile applies to all agents in a Connect Customer instance, unless
         -- overridden by another authentication profile.
         IsDefault: boolean
         -- The timestamp when the authentication profile summary was last modified.
@@ -14252,6 +14619,56 @@ local record M
         ApproximateTotalCount: number
     end
 
+    enum DateTimeComparisonType
+        "GREATER_THAN"
+        "LESS_THAN"
+        "GREATER_THAN_OR_EQUAL_TO"
+        "LESS_THAN_OR_EQUAL_TO"
+        "EQUAL_TO"
+        "RANGE"
+    end
+
+    -- A datetime search condition for Search APIs.
+    record DateTimeCondition
+        -- A name of the datetime property to be searched
+        FieldName: string
+        -- A minimum value of the property.
+        MinValue: string
+        -- A maximum value of the property.
+        MaxValue: string
+        -- Datetime property comparison type.
+        ComparisonType: string
+    end
+
+    -- An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an
+    -- OR of AND (List of List) input where:
+    -- Top level list specifies conditions that need to be applied with OR operator
+    -- Inner list specifies conditions that need to be applied with AND operator.
+    record ControlPlaneTagFilter
+        -- A list of conditions which would be applied together with an OR condition.
+        OrConditions: {{TagCondition}}
+        -- A list of conditions which would be applied together with an AND condition.
+        AndConditions: {TagCondition}
+        -- A leaf node condition which can be used to specify a tag condition.
+        TagCondition: TagCondition
+    end
+
+    -- Filters to apply when searching for analytics dashboards.
+    record AnalyticsDashboardSearchFilter
+        -- An object that can be used to specify tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
+        -- The top level list specifies conditions that need to be applied with OR operator.
+        -- The inner list specifies conditions that need to be applied with AND operator.
+        TagFilter: ControlPlaneTagFilter
+    end
+
+    -- Filters to apply when searching for analytics widgets.
+    record AnalyticsWidgetSearchFilter
+        -- An object that can be used to specify tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where:
+        -- The top level list specifies conditions that need to be applied with OR operator.
+        -- The inner list specifies conditions that need to be applied with AND operator.
+        TagFilter: ControlPlaneTagFilter
+    end
+
     record SearchAvailablePhoneNumbersInput
         -- The Amazon Resource Name (ARN) for Connect Customer instances or traffic distribution groups that phone number inbound traffic is routed through. You must enter InstanceId or TargetArn.
         TargetArn: string
@@ -14299,27 +14716,6 @@ local record M
         -- A name of the property to be searched.
         FieldName: string
         -- Boolean property comparison type.
-        ComparisonType: string
-    end
-
-    enum DateTimeComparisonType
-        "GREATER_THAN"
-        "LESS_THAN"
-        "GREATER_THAN_OR_EQUAL_TO"
-        "LESS_THAN_OR_EQUAL_TO"
-        "EQUAL_TO"
-        "RANGE"
-    end
-
-    -- A datetime search condition for Search APIs.
-    record DateTimeCondition
-        -- A name of the datetime property to be searched
-        FieldName: string
-        -- A minimum value of the property.
-        MinValue: string
-        -- A maximum value of the property.
-        MaxValue: string
-        -- Datetime property comparison type.
         ComparisonType: string
     end
 
@@ -14500,19 +14896,6 @@ local record M
         NextToken: string
         -- The total number of contact evaluations that matched your search query.
         ApproximateTotalCount: number
-    end
-
-    -- An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an
-    -- OR of AND (List of List) input where:
-    -- Top level list specifies conditions that need to be applied with OR operator
-    -- Inner list specifies conditions that need to be applied with AND operator.
-    record ControlPlaneTagFilter
-        -- A list of conditions which would be applied together with an OR condition.
-        OrConditions: {{TagCondition}}
-        -- A list of conditions which would be applied together with an AND condition.
-        AndConditions: {TagCondition}
-        -- A leaf node condition which can be used to specify a tag condition.
-        TagCondition: TagCondition
     end
 
     -- The search criteria to be used to return flow modules.
@@ -15852,7 +16235,7 @@ local record M
         -- see Enable persistent
         -- chat.
         PersistentChat: PersistentChat
-        -- The identifier of an Connect Customer contact related to the new assistant contact.
+        -- The identifier of a Connect Customer contact related to the new assistant contact.
         -- You cannot provide both RelatedContactId and PersistentChat.
         RelatedContactId: string
     end
@@ -16731,6 +17114,46 @@ local record M
     end
 
     record UpdateAgentStatusOutput
+    end
+
+    record UpdateAnalyticsDashboardContentOutput
+    end
+
+    record UpdateAnalyticsDashboardMetadataInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the dashboard to update.
+        DashboardId: string
+        -- The updated name of the dashboard.
+        Name: string
+        -- The updated description of the dashboard.
+        Description: string
+        -- The updated status of the dashboard. Valid values: PUBLISHED | SAVED.
+        Status: string
+        -- The updated identifier of the owner of the dashboard.
+        OwnerId: string
+    end
+
+    record UpdateAnalyticsDashboardMetadataOutput
+    end
+
+    record UpdateAnalyticsWidgetContentOutput
+    end
+
+    record UpdateAnalyticsWidgetMetadataInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the widget to update.
+        WidgetId: string
+        -- The updated name of the widget.
+        Name: string
+        -- The updated description of the widget.
+        Description: string
+        -- The updated status of the widget. Valid values: PUBLISHED | SAVED.
+        Status: string
+    end
+
+    record UpdateAnalyticsWidgetMetadataOutput
     end
 
     record UpdateAttachedFilesConfigurationInput
@@ -18103,6 +18526,50 @@ local record M
         StringCondition: StringCondition
     end
 
+    -- The search criteria to be used to return analytics dashboards.
+    record AnalyticsDashboardSearchCriteria
+        -- A list of conditions which would be applied together with an OR condition.
+        OrConditions: {AnalyticsDashboardSearchCriteria}
+        -- A list of conditions which would be applied together with an AND condition.
+        AndConditions: {AnalyticsDashboardSearchCriteria}
+        -- A leaf node condition which can be used to specify a string condition.
+        -- The currently supported values for FieldName are name, description, status, type, createdUser, lastModifiedUser, and ownerId.
+        StringCondition: StringCondition
+        -- A leaf node condition which can be used to specify a date and time condition.
+        DateTimeCondition: DateTimeCondition
+    end
+
+    -- Filter criteria. Combine conditions with AndConditions and OrConditions. Set one condition type, or one combination, per criteria.
+    record AnalyticsFilterSearchCriteria
+        -- Criteria of which at least one must match.
+        OrConditions: {AnalyticsFilterSearchCriteria}
+        -- Criteria that must all match.
+        AndConditions: {AnalyticsFilterSearchCriteria}
+        -- A condition on a number value.
+        NumberCondition: AnalyticsNumberFilterCondition
+        -- A condition on a string value.
+        StringCondition: AnalyticsStringFilterCondition
+        -- A condition on a boolean value.
+        BooleanCondition: AnalyticsBooleanFilterCondition
+        -- A condition on a metric value.
+        MetricCondition: AnalyticsMetricFilterCondition
+        -- A condition on resource tags.
+        TagCondition: AnalyticsTagFilterCondition
+    end
+
+    -- The search criteria to be used to return analytics widgets.
+    record AnalyticsWidgetSearchCriteria
+        -- A list of conditions which would be applied together with an OR condition.
+        OrConditions: {AnalyticsWidgetSearchCriteria}
+        -- A list of conditions which would be applied together with an AND condition.
+        AndConditions: {AnalyticsWidgetSearchCriteria}
+        -- A leaf node condition which can be used to specify a string condition.
+        -- The currently supported values for FieldName are name, description, status, type, createdUser, and lastModifiedUser.
+        StringCondition: StringCondition
+        -- A leaf node condition which can be used to specify a date and time condition.
+        DateTimeCondition: DateTimeCondition
+    end
+
     -- The search criteria to be used to return flow modules.
     record ContactFlowModuleSearchCriteria
         -- A list of conditions which would be applied together with an OR condition.
@@ -18446,6 +18913,24 @@ local record M
         AutomationRule: SingleSelectQuestionAutomationRule
     end
 
+    -- A data segment. A data segment has a time range or filters, which the metrics in a widget read from.
+    record AnalyticsDataSegment
+        -- The identifier of the data segment. Valid values: Initial | Benchmark.
+        Id: string
+        -- The time range of the data segment.
+        TimeRange: AnalyticsTimeRangeSegment
+        -- The filters of the data segment.
+        Filters: AnalyticsFilterSearchCriteria
+    end
+
+    -- Overrides for the metric configuration of a linked saved widget.
+    record AnalyticsMetricConfigurationOverrides
+        -- The sort order to use instead of the sort order of the saved widget.
+        SortOrder: AnalyticsWidgetSortOrder
+        -- The filters to use instead of the filters of the saved widget.
+        Filters: AnalyticsFilterSearchCriteria
+    end
+
     -- Step defines the list of agents to be routed or route based on the agent requirements such as ProficiencyLevel,
     -- Name, or Value.
     record RoutingCriteriaInputStep
@@ -18468,6 +18953,34 @@ local record M
         SearchFilter: AgentStatusSearchFilter
         -- The search criteria to be used to return agent statuses.
         SearchCriteria: AgentStatusSearchCriteria
+    end
+
+    record SearchAnalyticsDashboardsInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- Filters to be applied to search results.
+        SearchFilter: AnalyticsDashboardSearchFilter
+        -- The search criteria to be used to return dashboards.
+        SearchCriteria: AnalyticsDashboardSearchCriteria
+    end
+
+    record SearchAnalyticsWidgetsInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- Filters to be applied to search results.
+        SearchFilter: AnalyticsWidgetSearchFilter
+        -- The search criteria to be used to return widgets.
+        SearchCriteria: AnalyticsWidgetSearchCriteria
     end
 
     record SearchContactEvaluationsInput
@@ -18950,7 +19463,7 @@ local record M
         -- to configure for them, see Enable
         -- persistent chat.
         PersistentChat: PersistentChat
-        -- The unique identifier for an Connect Customer contact. This identifier is related to the chat starting.
+        -- The unique identifier for a Connect Customer contact. This identifier is related to the chat starting.
         -- You cannot provide data for both RelatedContactId and PersistentChat.
         RelatedContactId: string
         -- A set of system defined key-value pairs stored on individual contact segments using an attribute map. The
@@ -19068,7 +19581,7 @@ local record M
         ParticipantDetails: ParticipantDetails
         InitialSystemMessage: ChatMessage
         InitialTemplatedSystemMessage: TemplatedMessageConfig
-        -- The unique identifier for an Connect Customer contact. This identifier is related to the contact
+        -- The unique identifier for a Connect Customer contact. This identifier is related to the contact
         -- starting.
         RelatedContactId: string
         -- The supported chat message content types. Supported types are:
@@ -19175,7 +19688,7 @@ local record M
         -- Information about the video sharing capabilities of the participants (customer, agent).
         AllowedCapabilities: AllowedCapabilities
         ParticipantDetails: ParticipantDetails
-        -- The unique identifier for an Connect Customer contact. This identifier is related to the contact
+        -- The unique identifier for a Connect Customer contact. This identifier is related to the contact
         -- starting.
         RelatedContactId: string
         -- A formatted URL that is shown to an agent in the Contact Control Panel (CCP). Tasks can have the following
@@ -19314,6 +19827,94 @@ local record M
         MetricConfiguration: EvaluationFormMetricConfiguration
     end
 
+    -- The metric configuration of a widget.
+    record AnalyticsWidgetMetricConfiguration
+        -- The metrics shown in the widget.
+        Metrics: {AnalyticsWidgetMetric}
+        -- The data segments of the widget.
+        DataSegments: {AnalyticsDataSegment}
+        -- The groupings of the widget data.
+        Groupings: {AnalyticsWidgetGrouping}
+        -- The sort order of the widget data.
+        SortOrder: AnalyticsWidgetSortOrder
+        -- The filters applied to the widget data.
+        Filters: AnalyticsFilterSearchCriteria
+        -- The default resource type of the widget.
+        DefaultResourceType: string
+    end
+
+    -- Contains the full definition of an analytics widget.
+    record AnalyticsWidgetDefinition
+        -- The Amazon Resource Name (ARN) of the widget.
+        Arn: string
+        -- The identifier of the widget.
+        Id: string
+        -- The name of the widget.
+        Name: string
+        -- The description of the widget.
+        Description: string
+        -- The status of the widget. Valid values: PUBLISHED | SAVED.
+        Status: string
+        -- The type of the widget. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        Type: string
+        -- The category of the widget.
+        Category: string
+        -- The presentation of the widget, as a JSON string.
+        -- Type: The presentation type for the widget. Valid
+        -- values are: SUMMARY_ROW | TABLE | CHART.
+        -- Required: Yes
+        -- ColSpan: The column span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 6.
+        -- Required: Yes
+        -- RowSpan: The row span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 100.
+        -- Required: Yes
+        -- PageSize: The page size of the widget, for a TABLE or CHART type.
+        -- Valid Range: Minimum value of 1. Maximum value of 200.
+        -- Required: No
+        -- Layout: The layout for the widget. It applies to type CHART. Valid
+        -- values are: VERTICAL | HORIZONTAL. It defaults to VERTICAL.
+        -- Required: No
+        -- StackingProperties: The stacking properties for the widget, which enables series stacking. It applies to type CHART. It includes the following:
+        -- Id: The identifier of the second grouping set to enable stacking on.
+        -- Required: No
+        -- Mark: The mark applied to all data for the widget. It applies to type CHART. Valid
+        -- values are: BAR | LINE.
+        -- Required: No
+        -- ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid
+        -- values are: true | false. It defaults to false.
+        -- Required: No
+        -- Annotations: The annotations for the widget. It applies to type CHART. It includes the following:
+        -- Mark: The mark for the annotation. Valid values are: LINE.
+        -- Required: Yes
+        -- AnnotationType: The type for the annotation. Valid values are:
+        -- LAST_UPDATE: The most recent metric update. Useful for intraday timeseries charts.
+        -- Required: Yes
+        -- Points: The points for the annotation. It includes the following:
+        -- X: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        -- Required: Yes
+        -- Required: No
+        Presentation: string
+        -- The metric configuration of the widget.
+        MetricConfiguration: AnalyticsWidgetMetricConfiguration
+        -- The timestamp of when the widget was created.
+        CreatedTime: number
+        -- The user or identity that created the widget.
+        CreatedUser: CreatedByInfo
+        -- The Region where the widget was last modified.
+        LastModifiedRegion: string
+        -- The timestamp of when the widget was last modified.
+        LastModifiedTime: number
+        -- The user or identity that last modified the widget.
+        LastModifiedUser: CreatedByInfo
+        -- The template type that the widget was created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateType: string
+        -- The template version that the widget was created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateVersion: number
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+    end
+
     -- Contains information about a contact.
     record Contact
         -- The Amazon Resource Name (ARN) for the contact.
@@ -19337,7 +19938,8 @@ local record M
         Channel: string
         -- If this contact was queued, this contains information about the queue.
         QueueInfo: QueueInfo
-        -- Information about the agent who accepted the contact.
+        -- This field contains information about the agent who connected to the contact or, for outbound campaign
+        -- contacts in preview dialing mode, the agent who accepted the contact.
         AgentInfo: AgentInfo
         -- The date and time this contact was initiated, in UTC time. For INBOUND, this is when the contact
         -- arrived. For OUTBOUND, this is when the agent began dialing. For CALLBACK, this is when the
@@ -19446,6 +20048,47 @@ local record M
         VoicemailInfo: VoicemailInfo
     end
 
+    record CreateAnalyticsWidgetInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The name of the widget.
+        Name: string
+        -- The description of the widget.
+        Description: string
+        -- The status of the widget. Valid values: PUBLISHED | SAVED. Set to PUBLISHED to make the widget available for use in dashboards, or SAVED to keep it in draft state.
+        Status: string
+        -- The presentation of the widget, as a JSON string.
+        Presentation: string
+        -- The metric configuration of the widget, including its metrics, groupings, data segments, sort order, and filters.
+        MetricConfiguration: AnalyticsWidgetMetricConfiguration
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+        -- The template type that the widget is created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateType: string
+        -- The template version that the widget is created from. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateVersion: number
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
+        -- request. If not provided, the Amazon Web Services
+        -- SDK populates this field. For more information about idempotency, see
+        -- Making retries safe with idempotent APIs.
+        ClientToken: string
+    end
+
+    record UpdateAnalyticsWidgetContentInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the widget to update.
+        WidgetId: string
+        -- The updated presentation of the widget, as a JSON string.
+        Presentation: string
+        -- The updated metric configuration of the widget.
+        MetricConfiguration: AnalyticsWidgetMetricConfiguration
+        -- The updated template type of the widget. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateType: string
+        -- The updated template version of the widget. This is mostly relevant for Amazon Web Services managed widget templates.
+        TemplateVersion: number
+    end
+
     -- Information of returned contact.
     record ContactSearchSummary
         -- The Amazon Resource Name (ARN) of the contact.
@@ -19488,6 +20131,29 @@ local record M
         AiAgentInfo: {ContactSearchSummaryAiAgentInfo}
     end
 
+    -- The metric configuration of a dashboard widget. An inline widget sets Metrics and the other fields. A linked saved widget sets only Overrides.
+    record AnalyticsDashboardMetricConfiguration
+        -- The data segments of the widget.
+        DataSegments: {AnalyticsDataSegment}
+        -- The groupings of the widget data.
+        Groupings: {AnalyticsWidgetGrouping}
+        -- The metrics shown in the widget.
+        Metrics: {AnalyticsWidgetMetric}
+        -- The sort order of the widget data.
+        SortOrder: AnalyticsWidgetSortOrder
+        -- The filters applied to the widget data.
+        Filters: AnalyticsFilterSearchCriteria
+        -- The default resource type of the widget.
+        DefaultResourceType: string
+        -- Overrides for the metric configuration of a linked saved widget.
+        Overrides: AnalyticsMetricConfigurationOverrides
+    end
+
+    record DescribeAnalyticsWidgetOutput
+        -- The definition of the widget.
+        Widget: AnalyticsWidgetDefinition
+    end
+
     record DescribeContactOutput
         -- Information about the contact.
         Contact: Contact
@@ -19499,6 +20165,15 @@ local record M
         Section: EvaluationFormSection
         -- The information of the question.
         Question: EvaluationFormQuestion
+    end
+
+    record SearchAnalyticsWidgetsOutput
+        -- The widgets that matched the search criteria.
+        Widgets: {AnalyticsWidgetDefinition}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+        -- The approximate total number of widgets that matched your search criteria.
+        ApproximateTotalCount: number
     end
 
     -- Information about a section from an evaluation form. A section can contain sections and/or questions. Evaluation
@@ -19521,6 +20196,73 @@ local record M
         -- The conditional enablement configuration of the section. Sections use the same enablement model as
         -- questions.
         Enablement: EvaluationFormItemEnablementConfiguration
+    end
+
+    -- A widget on a dashboard. A widget is either a link to a saved analytics widget or an inline widget. To link a saved widget, set Id, and optionally RefId, Overrides, and MetricConfiguration.Overrides. To define an inline widget, leave out Id and set Name, Presentation, and MetricConfiguration. The inline widget can also optionally include Description, FilterOptions, RefId, TemplateType, and TemplateVersion.
+    record AnalyticsDashboardWidget
+        -- The identifier of the saved widget to link.
+        Id: string
+        -- The name of an inline widget.
+        Name: string
+        -- The description of an inline widget.
+        Description: string
+        -- The presentation of an inline widget, as a JSON string. Some presentation properties are required as indicated below.
+        -- Type: The presentation type for the widget. Valid
+        -- values are: SUMMARY_ROW | TABLE | CHART.
+        -- Required: Yes
+        -- ColSpan: The column span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 6.
+        -- Required: Yes
+        -- RowSpan: The row span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 100.
+        -- Required: Yes
+        -- PageSize: The page size of the widget, for a TABLE or CHART type.
+        -- Valid Range: Minimum value of 1. Maximum value of 200.
+        -- Required: No
+        -- Layout: The layout for the widget. It applies to type CHART. Valid
+        -- values are: VERTICAL | HORIZONTAL. It defaults to VERTICAL.
+        -- Required: No
+        -- StackingProperties: The stacking properties for the widget, which enables series stacking. It applies to type CHART. It includes the following:
+        -- Id: The identifier of the second grouping set to enable stacking on.
+        -- Required: No
+        -- Mark: The mark applied to all data for the widget. It applies to type CHART. Valid
+        -- values are: BAR | LINE.
+        -- Required: No
+        -- ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid
+        -- values are: true | false. It defaults to false.
+        -- Required: No
+        -- Annotations: The annotations for the widget. It applies to type CHART. It includes the following:
+        -- Mark: The mark for the annotation. Valid values are: LINE.
+        -- Required: Yes
+        -- AnnotationType: The type for the annotation. Valid values are:
+        -- LAST_UPDATE: The most recent metric update. Useful for intraday timeseries charts.
+        -- Required: Yes
+        -- Points: The points for the annotation. It includes the following:
+        -- X: The point on the x-axis. Can be set to {now} for when LAST_UPDATE is set for the type.
+        -- Required: Yes
+        -- Required: No
+        Presentation: string
+        -- The filters that users viewing an inline widget can change.
+        FilterOptions: {AnalyticsFilterOption}
+        -- The metric configuration of the widget. For an inline widget, this defines the metrics. For a linked widget, set only Overrides.
+        MetricConfiguration: AnalyticsDashboardMetricConfiguration
+        -- The template type of an inline widget. This is only relevant for Amazon Web Services managed widget templates.
+        TemplateType: string
+        -- The template version of an inline widget. This is only relevant for Amazon Web Services managed widget templates.
+        TemplateVersion: number
+        -- The reference ID of the widget on this dashboard. If you leave it out, Connect Customer generates a new one on every create and update, so set it when the reference ID must stay stable.
+        RefId: string
+        -- Overrides for a linked saved widget, as a JSON string.
+        -- Name: The name for the widget.
+        -- ColSpan: The column span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 6.
+        -- RowSpan: The row span of the widget.
+        -- Valid Range: Minimum value of 1. Maximum value of 100.
+        -- PageSize: The page size of the widget, for a TABLE or CHART type.
+        -- Valid Range: Minimum value of 1. Maximum value of 200.
+        -- ExpandAll: The display setting for rows to be all expanded, for a TABLE type. Valid
+        -- values are: true | false. It defaults to false.
+        Overrides: string
     end
 
     record SearchContactsOutput
@@ -19685,6 +20427,115 @@ local record M
     record DescribeEvaluationFormOutput
         -- Information about the evaluation form.
         EvaluationForm: EvaluationForm
+    end
+
+    -- The full definition of an analytics dashboard.
+    record AnalyticsDashboardDefinition
+        -- The Amazon Resource Name (ARN) of the dashboard.
+        Arn: string
+        -- The identifier of the dashboard.
+        Id: string
+        -- The name of the dashboard.
+        Name: string
+        -- The description of the dashboard.
+        Description: string
+        -- The status of the dashboard. Valid values: PUBLISHED | SAVED.
+        Status: string
+        -- The identifier of the owner of the dashboard.
+        OwnerId: string
+        -- The type of the dashboard. Valid values: CUSTOMER_MANAGED | AWS_MANAGED.
+        Type: string
+        -- The template type that the dashboard was created from.
+        TemplateType: string
+        -- The template version that the dashboard was created from.
+        TemplateVersion: number
+        -- The data segments of the dashboard.
+        DataSegments: {AnalyticsDataSegment}
+        -- The filters that users viewing the dashboard can change.
+        FilterOptions: {AnalyticsFilterOption}
+        -- The filters applied to all widgets on the dashboard.
+        Filters: AnalyticsFilterSearchCriteria
+        -- The widgets on the dashboard.
+        Widgets: {AnalyticsDashboardWidget}
+        -- The timestamp of when the dashboard was created.
+        CreatedTime: number
+        -- The user or identity that created the dashboard.
+        CreatedUser: CreatedByInfo
+        -- The Region where the dashboard was last modified.
+        LastModifiedRegion: string
+        -- The timestamp of when the dashboard was last modified.
+        LastModifiedTime: number
+        -- The user or identity that last modified the dashboard.
+        LastModifiedUser: CreatedByInfo
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+    end
+
+    record CreateAnalyticsDashboardInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The name of the dashboard.
+        Name: string
+        -- The description of the dashboard.
+        Description: string
+        -- The status of the dashboard. Valid values: PUBLISHED | SAVED. Set to PUBLISHED to make the dashboard available to users, or SAVED to keep it in draft state.
+        Status: string
+        -- The identifier of the owner of the dashboard. This would correspond to a Connect Customer user id.
+        OwnerId: string
+        -- The data segments of the dashboard, which narrows the set of data to retrieve to a specified time range or filters. A dashboard has one or two data segments, and one of them must have the Id
+        -- Initial with a time range set.
+        DataSegments: {AnalyticsDataSegment}
+        -- The filters applied to all widgets on the dashboard.
+        Filters: AnalyticsFilterSearchCriteria
+        -- The filters that users viewing the dashboard can change.
+        FilterOptions: {AnalyticsFilterOption}
+        -- The template type that the dashboard is created from.
+        TemplateType: string
+        -- The template version that the dashboard is created from.
+        TemplateVersion: number
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
+        -- The widgets on the dashboard. A dashboard can have 1 to 11 widgets.
+        Widgets: {AnalyticsDashboardWidget}
+        -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
+        -- request. If not provided, the Amazon Web Services
+        -- SDK populates this field. For more information about idempotency, see
+        -- Making retries safe with idempotent APIs.
+        ClientToken: string
+    end
+
+    record UpdateAnalyticsDashboardContentInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The identifier of the dashboard to update.
+        DashboardId: string
+        -- The updated data segments of the dashboard. One of them must have the Id
+        -- Initial.
+        DataSegments: {AnalyticsDataSegment}
+        -- The updated filters applied to all widgets on the dashboard.
+        Filters: AnalyticsFilterSearchCriteria
+        -- The updated filters that users viewing the dashboard can change.
+        FilterOptions: {AnalyticsFilterOption}
+        -- The updated template type of the dashboard.
+        TemplateType: string
+        -- The updated template version of the dashboard.
+        TemplateVersion: number
+        -- The updated widgets on the dashboard. A dashboard can have 1 to 11 widgets.
+        Widgets: {AnalyticsDashboardWidget}
+    end
+
+    record DescribeAnalyticsDashboardOutput
+        -- The definition of the dashboard.
+        Dashboard: AnalyticsDashboardDefinition
+    end
+
+    record SearchAnalyticsDashboardsOutput
+        -- The dashboards that matched the search criteria.
+        Dashboards: {AnalyticsDashboardDefinition}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+        -- The approximate total number of dashboards that matched your search criteria.
+        ApproximateTotalCount: number
     end
 
 end

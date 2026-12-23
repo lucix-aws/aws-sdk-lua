@@ -6672,7 +6672,7 @@ local record M
 
     -- Configuration for access token refresh.
     record TokenRefreshConfigType
-        -- The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity will attempt to obtain a new access token. Valid values are 0 to 3600.
+        -- The number of seconds before the access token expires at which AgentCore Identity attempts to obtain a new access token. When the remaining lifetime of a stored access token is at or below this value, AgentCore Identity no longer returns the stored access token from the token vault. Instead, AgentCore Identity attempts to obtain a new access token. Valid values are 0 to 3600.
         refreshBeforeExpirySeconds: number
     end
 
@@ -6690,7 +6690,7 @@ local record M
         clientSecretSource: string
         -- The configuration for on-behalf-of token exchange. This enables authentication flows that use RFC 8693 token exchange or RFC 7523 JWT authorization grants.
         onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType
-        -- The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        -- The configuration for access token refresh. This controls how long before an access token expires, AgentCore Identity attempts to obtain a new access token.
         tokenRefreshConfig: TokenRefreshConfigType
         -- The client authentication method to use when authenticating with the token endpoint.
         clientAuthenticationMethod: string
@@ -6844,7 +6844,7 @@ local record M
         clientId: string
         -- The configuration for on-behalf-of token exchange.
         onBehalfOfTokenExchangeConfig: OnBehalfOfTokenExchangeConfigType
-        -- The configuration for access token refresh. This controls how long before an access token expires AgentCore Identity will attempt to obtain a new access token.
+        -- The configuration for access token refresh. This controls how long before an access token expires, AgentCore Identity attempts to obtain a new access token.
         tokenRefreshConfig: TokenRefreshConfigType
         -- The client authentication method used when authenticating with the token endpoint.
         clientAuthenticationMethod: string

@@ -20,7 +20,13 @@ M.ClusterList = schema.new({ type = "list", list_member = M.ClusterSummary })
 
 M.MetricGroupRequestList = schema.new({ type = "list", list_member = M.MetricGroupRequest })
 
+M.EarlyAccessFeatureList = schema.new({ type = "list", list_member = prelude.String })
+
+M.VersionList = schema.new({ type = "list", list_member = M.CreateClusterVersionEntry })
+
 M.MetricGroupResponseList = schema.new({ type = "list", list_member = M.MetricGroupResponse })
+
+M.VersionEntryResponseList = schema.new({ type = "list", list_member = M.VersionEntryResponse })
 
 M.StreamList = schema.new({ type = "list", list_member = M.StreamSummary })
 
@@ -203,6 +209,22 @@ M.ClusterSource = schema.new({
     },
 })
 
+M.CreateClusterVersionEntry = schema.new({
+    id = id.from(_N, "CreateClusterVersionEntry"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "CreateClusterVersionEntry", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.CreateClusterInput = schema.new({
     id = id.from(_N, "CreateClusterInput"),
     type = "structure",
@@ -281,6 +303,26 @@ M.CreateClusterInput = schema.new({
                 [traits.DEFAULT] = { value = false },
             },
         }),
+        ephemeral = schema.new({
+            id = id.from(_N, "CreateClusterInput", "ephemeral"),
+            type = "string",
+            name = "ephemeral",
+            target_id = prelude.String.id,
+        }),
+        earlyAccess = schema.new({
+            id = id.from(_N, "CreateClusterInput", "earlyAccess"),
+            type = "list",
+            name = "earlyAccess",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        versions = schema.new({
+            id = id.from(_N, "CreateClusterInput", "versions"),
+            type = "list",
+            name = "versions",
+            target_id = prelude.Document.id,
+            list_member = M.CreateClusterVersionEntry,
+        }),
     },
 })
 
@@ -308,6 +350,22 @@ M.EncryptionDetails = schema.new({
             type = "string",
             name = "encryptionStatus",
             target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.EphemeralDetails = schema.new({
+    id = id.from(_N, "EphemeralDetails"),
+    type = "structure",
+    members = {
+        clusterWillBeDeletedAt = schema.new({
+            id = id.from(_N, "EphemeralDetails", "clusterWillBeDeletedAt"),
+            type = "timestamp",
+            name = "clusterWillBeDeletedAt",
+            target_id = prelude.Timestamp.id,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -385,6 +443,46 @@ M.ClusterSourceDetails = schema.new({
             name = "pointInTime",
             target_id = id.from(_N, "PointInTimeSourceDetails"),
             target = M.PointInTimeSourceDetails,
+        }),
+    },
+})
+
+M.VersionEntryResponse = schema.new({
+    id = id.from(_N, "VersionEntryResponse"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "VersionEntryResponse", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        action = schema.new({
+            id = id.from(_N, "VersionEntryResponse", "action"),
+            type = "string",
+            name = "action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        status = schema.new({
+            id = id.from(_N, "VersionEntryResponse", "status"),
+            type = "string",
+            name = "status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        statusReason = schema.new({
+            id = id.from(_N, "VersionEntryResponse", "statusReason"),
+            type = "string",
+            name = "statusReason",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -478,6 +576,27 @@ M.CreateClusterOutput = schema.new({
             name = "metricGroups",
             target_id = prelude.Document.id,
             list_member = M.MetricGroupResponse,
+        }),
+        versions = schema.new({
+            id = id.from(_N, "CreateClusterOutput", "versions"),
+            type = "list",
+            name = "versions",
+            target_id = prelude.Document.id,
+            list_member = M.VersionEntryResponse,
+        }),
+        ephemeral = schema.new({
+            id = id.from(_N, "CreateClusterOutput", "ephemeral"),
+            type = "structure",
+            name = "ephemeral",
+            target_id = id.from(_N, "EphemeralDetails"),
+            target = M.EphemeralDetails,
+        }),
+        earlyAccess = schema.new({
+            id = id.from(_N, "CreateClusterOutput", "earlyAccess"),
+            type = "list",
+            name = "earlyAccess",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })
@@ -982,6 +1101,27 @@ M.GetClusterOutput = schema.new({
             name = "metricGroups",
             target_id = prelude.Document.id,
             list_member = M.MetricGroupResponse,
+        }),
+        versions = schema.new({
+            id = id.from(_N, "GetClusterOutput", "versions"),
+            type = "list",
+            name = "versions",
+            target_id = prelude.Document.id,
+            list_member = M.VersionEntryResponse,
+        }),
+        ephemeral = schema.new({
+            id = id.from(_N, "GetClusterOutput", "ephemeral"),
+            type = "structure",
+            name = "ephemeral",
+            target_id = id.from(_N, "EphemeralDetails"),
+            target = M.EphemeralDetails,
+        }),
+        earlyAccess = schema.new({
+            id = id.from(_N, "GetClusterOutput", "earlyAccess"),
+            type = "list",
+            name = "earlyAccess",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
         }),
     },
 })

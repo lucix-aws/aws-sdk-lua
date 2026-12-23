@@ -28,6 +28,8 @@ M.PoliciesReferences = schema.new({ type = "list", list_member = M.PolicyReferen
 
 M.GetApprovalTeamResponseApprovers = schema.new({ type = "list", list_member = M.GetApprovalTeamResponseApprover })
 
+M.DeletionFailureDetailsList = schema.new({ type = "list", list_member = M.DeletionFailureDetail })
+
 M.UpdateActions = schema.new({ type = "list", list_member = prelude.String })
 
 M.StartApprovalTeamBaselineApproverIds = schema.new({ type = "list", list_member = prelude.String })
@@ -512,6 +514,19 @@ M.GetApprovalTeamResponseApprover = schema.new({
     },
 })
 
+M.DeletionFailureDetail = schema.new({
+    id = id.from(_N, "DeletionFailureDetail"),
+    type = "structure",
+    members = {
+        ServiceName = schema.new({
+            id = id.from(_N, "DeletionFailureDetail", "ServiceName"),
+            type = "string",
+            name = "ServiceName",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.PendingUpdate = schema.new({
     id = id.from(_N, "PendingUpdate"),
     type = "structure",
@@ -681,6 +696,13 @@ M.GetApprovalTeamOutput = schema.new({
             name = "PendingUpdate",
             target_id = id.from(_N, "PendingUpdate"),
             target = M.PendingUpdate,
+        }),
+        DeletionFailureDetails = schema.new({
+            id = id.from(_N, "GetApprovalTeamOutput", "DeletionFailureDetails"),
+            type = "list",
+            name = "DeletionFailureDetails",
+            target_id = prelude.Document.id,
+            list_member = M.DeletionFailureDetail,
         }),
     },
 })

@@ -19460,7 +19460,7 @@ local record M
         ReplayWindowSize: number
         -- The number of seconds after which a DPD timeout occurs.
         -- Constraints: A value greater than or equal to 30.
-        -- Default: 30
+        -- Default: 40
         DPDTimeoutSeconds: number
         -- The action to take after DPD timeout occurs. Specify restart to restart
         -- the IKE initiation. Specify clear to end the IKE session.
@@ -33880,6 +33880,7 @@ local record M
         -- association.state - The state of the association (associating | associated |
         -- disassociating).
         -- association.transit-gateway-route-table-id - The ID of the route table for the transit gateway.
+        -- association.transit-gateway-policy-table-id - The ID of the policy table for the transit gateway.
         -- resource-id - The ID of the resource.
         -- resource-owner-id - The ID of the Amazon Web Services account that owns the resource.
         -- resource-type - The resource type. Valid values are vpc
@@ -39752,6 +39753,7 @@ local record M
         "rnat"
         "lambda-network-connector"
         "igw-firewall"
+        "nlb"
     end
 
     record GetIpamPolicyAllocationRulesInput
@@ -39769,6 +39771,7 @@ local record M
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
         -- Application Load Balancers
+        -- Network Load Balancers
         -- Amazon RDS
         -- NAT gateways in regional availability mode
         -- Lambda Network Connector
@@ -39798,6 +39801,7 @@ local record M
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
         -- Application Load Balancers
+        -- Network Load Balancers
         -- Amazon RDS
         -- NAT gateways in regional availability mode
         -- Lambda Network Connector
@@ -43242,6 +43246,7 @@ local record M
         -- The Amazon Web Services service or resource type that can use IP addresses through IPAM policies. Supported services and resource types include:
         -- Elastic IP addresses
         -- Application Load Balancers
+        -- Network Load Balancers
         -- Amazon RDS
         -- NAT gateways in regional availability mode
         -- Lambda Network Connector
@@ -47251,6 +47256,9 @@ local record M
         BlockDeviceMappings: {BlockDeviceMapping}
         -- The ID of the AMI. An AMI ID is required to launch an instance and must be specified
         -- here or in a launch template.
+        -- You can no longer use an Amazon S3-backed AMI to launch an instance, whether
+        -- specified directly here or through a launch template. Use an Amazon EBS-backed AMI
+        -- instead.
         ImageId: string
         -- The instance type. For more information, see Amazon EC2 Instance
         -- Types Guide.
@@ -47333,6 +47341,7 @@ local record M
         -- Volumes
         -- Spot Instance requests
         -- Network interfaces
+        -- Secondary interfaces
         -- To tag a resource after it has been created, see CreateTags.
         TagSpecifications: {TagSpecification}
         -- The launch template. Any additional parameters that you specify for the new instance

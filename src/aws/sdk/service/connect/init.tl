@@ -51,6 +51,8 @@ local record Client
     claimPhoneNumber: function(Client, types.ClaimPhoneNumberInput, ? base_client.InvokeOptions): async.Operation<types.ClaimPhoneNumberOutput>
     completeAttachedFileUpload: function(Client, types.CompleteAttachedFileUploadInput, ? base_client.InvokeOptions): async.Operation<types.CompleteAttachedFileUploadOutput>
     createAgentStatus: function(Client, types.CreateAgentStatusInput, ? base_client.InvokeOptions): async.Operation<types.CreateAgentStatusOutput>
+    createAnalyticsDashboard: function(Client, types.CreateAnalyticsDashboardInput, ? base_client.InvokeOptions): async.Operation<types.CreateAnalyticsDashboardOutput>
+    createAnalyticsWidget: function(Client, types.CreateAnalyticsWidgetInput, ? base_client.InvokeOptions): async.Operation<types.CreateAnalyticsWidgetOutput>
     createAttachedFile: function(Client, types.CreateAttachedFileInput, ? base_client.InvokeOptions): async.Operation<types.CreateAttachedFileOutput>
     createAuthCode: function(Client, types.CreateAuthCodeInput, ? base_client.InvokeOptions): async.Operation<types.CreateAuthCodeOutput>
     createContact: function(Client, types.CreateContactInput, ? base_client.InvokeOptions): async.Operation<types.CreateContactOutput>
@@ -94,6 +96,8 @@ local record Client
     createWorkspacePage: function(Client, types.CreateWorkspacePageInput, ? base_client.InvokeOptions): async.Operation<types.CreateWorkspacePageOutput>
     deactivateEvaluationForm: function(Client, types.DeactivateEvaluationFormInput, ? base_client.InvokeOptions): async.Operation<types.DeactivateEvaluationFormOutput>
     deleteAllEntitySessions: function(Client, types.DeleteAllEntitySessionsInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAllEntitySessionsOutput>
+    deleteAnalyticsDashboard: function(Client, types.DeleteAnalyticsDashboardInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAnalyticsDashboardOutput>
+    deleteAnalyticsWidget: function(Client, types.DeleteAnalyticsWidgetInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAnalyticsWidgetOutput>
     deleteAttachedFile: function(Client, types.DeleteAttachedFileInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAttachedFileOutput>
     deleteContactData: function(Client, types.DeleteContactDataInput, ? base_client.InvokeOptions): async.Operation<types.DeleteContactDataOutput>
     deleteContactEvaluation: function(Client, types.DeleteContactEvaluationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteContactEvaluationOutput>
@@ -136,6 +140,8 @@ local record Client
     deleteWorkspaceMedia: function(Client, types.DeleteWorkspaceMediaInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkspaceMediaOutput>
     deleteWorkspacePage: function(Client, types.DeleteWorkspacePageInput, ? base_client.InvokeOptions): async.Operation<types.DeleteWorkspacePageOutput>
     describeAgentStatus: function(Client, types.DescribeAgentStatusInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAgentStatusOutput>
+    describeAnalyticsDashboard: function(Client, types.DescribeAnalyticsDashboardInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAnalyticsDashboardOutput>
+    describeAnalyticsWidget: function(Client, types.DescribeAnalyticsWidgetInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAnalyticsWidgetOutput>
     describeAttachedFilesConfiguration: function(Client, types.DescribeAttachedFilesConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAttachedFilesConfigurationOutput>
     describeAuthenticationProfile: function(Client, types.DescribeAuthenticationProfileInput, ? base_client.InvokeOptions): async.Operation<types.DescribeAuthenticationProfileOutput>
     describeContact: function(Client, types.DescribeContactInput, ? base_client.InvokeOptions): async.Operation<types.DescribeContactOutput>
@@ -211,8 +217,10 @@ local record Client
     importPhoneNumber: function(Client, types.ImportPhoneNumberInput, ? base_client.InvokeOptions): async.Operation<types.ImportPhoneNumberOutput>
     importWorkspaceMedia: function(Client, types.ImportWorkspaceMediaInput, ? base_client.InvokeOptions): async.Operation<types.ImportWorkspaceMediaOutput>
     listAgentStatuses: function(Client, types.ListAgentStatusesInput, ? base_client.InvokeOptions): async.Operation<types.ListAgentStatusesOutput>
+    listAnalyticsDashboards: function(Client, types.ListAnalyticsDashboardsInput, ? base_client.InvokeOptions): async.Operation<types.ListAnalyticsDashboardsOutput>
     listAnalyticsDataAssociations: function(Client, types.ListAnalyticsDataAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAnalyticsDataAssociationsOutput>
     listAnalyticsDataLakeDataSets: function(Client, types.ListAnalyticsDataLakeDataSetsInput, ? base_client.InvokeOptions): async.Operation<types.ListAnalyticsDataLakeDataSetsOutput>
+    listAnalyticsWidgets: function(Client, types.ListAnalyticsWidgetsInput, ? base_client.InvokeOptions): async.Operation<types.ListAnalyticsWidgetsOutput>
     listApprovedOrigins: function(Client, types.ListApprovedOriginsInput, ? base_client.InvokeOptions): async.Operation<types.ListApprovedOriginsOutput>
     listAssociatedContacts: function(Client, types.ListAssociatedContactsInput, ? base_client.InvokeOptions): async.Operation<types.ListAssociatedContactsOutput>
     listAttachedFilesConfigurations: function(Client, types.ListAttachedFilesConfigurationsInput, ? base_client.InvokeOptions): async.Operation<types.ListAttachedFilesConfigurationsOutput>
@@ -293,6 +301,8 @@ local record Client
     resumeContact: function(Client, types.ResumeContactInput, ? base_client.InvokeOptions): async.Operation<types.ResumeContactOutput>
     resumeContactRecording: function(Client, types.ResumeContactRecordingInput, ? base_client.InvokeOptions): async.Operation<types.ResumeContactRecordingOutput>
     searchAgentStatuses: function(Client, types.SearchAgentStatusesInput, ? base_client.InvokeOptions): async.Operation<types.SearchAgentStatusesOutput>
+    searchAnalyticsDashboards: function(Client, types.SearchAnalyticsDashboardsInput, ? base_client.InvokeOptions): async.Operation<types.SearchAnalyticsDashboardsOutput>
+    searchAnalyticsWidgets: function(Client, types.SearchAnalyticsWidgetsInput, ? base_client.InvokeOptions): async.Operation<types.SearchAnalyticsWidgetsOutput>
     searchAvailablePhoneNumbers: function(Client, types.SearchAvailablePhoneNumbersInput, ? base_client.InvokeOptions): async.Operation<types.SearchAvailablePhoneNumbersOutput>
     searchContactEvaluations: function(Client, types.SearchContactEvaluationsInput, ? base_client.InvokeOptions): async.Operation<types.SearchContactEvaluationsOutput>
     searchContactFlowModules: function(Client, types.SearchContactFlowModulesInput, ? base_client.InvokeOptions): async.Operation<types.SearchContactFlowModulesOutput>
@@ -353,6 +363,10 @@ local record Client
     untagContact: function(Client, types.UntagContactInput, ? base_client.InvokeOptions): async.Operation<types.UntagContactOutput>
     untagResource: function(Client, types.UntagResourceInput, ? base_client.InvokeOptions): async.Operation<types.UntagResourceOutput>
     updateAgentStatus: function(Client, types.UpdateAgentStatusInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAgentStatusOutput>
+    updateAnalyticsDashboardContent: function(Client, types.UpdateAnalyticsDashboardContentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsDashboardContentOutput>
+    updateAnalyticsDashboardMetadata: function(Client, types.UpdateAnalyticsDashboardMetadataInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsDashboardMetadataOutput>
+    updateAnalyticsWidgetContent: function(Client, types.UpdateAnalyticsWidgetContentInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsWidgetContentOutput>
+    updateAnalyticsWidgetMetadata: function(Client, types.UpdateAnalyticsWidgetMetadataInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsWidgetMetadataOutput>
     updateAttachedFilesConfiguration: function(Client, types.UpdateAttachedFilesConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAttachedFilesConfigurationOutput>
     updateAuthenticationProfile: function(Client, types.UpdateAuthenticationProfileInput, ? base_client.InvokeOptions): async.Operation<types.UpdateAuthenticationProfileOutput>
     updateContact: function(Client, types.UpdateContactInput, ? base_client.InvokeOptions): async.Operation<types.UpdateContactOutput>
@@ -599,6 +613,14 @@ function C:createAgentStatus(input: types.CreateAgentStatusInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAgentStatus as schema.OperationSchema, input, options) as async.Operation<types.CreateAgentStatusOutput>
 end
 
+function C:createAnalyticsDashboard(input: types.CreateAnalyticsDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAnalyticsDashboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAnalyticsDashboard as schema.OperationSchema, input, options) as async.Operation<types.CreateAnalyticsDashboardOutput>
+end
+
+function C:createAnalyticsWidget(input: types.CreateAnalyticsWidgetInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAnalyticsWidgetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAnalyticsWidget as schema.OperationSchema, input, options) as async.Operation<types.CreateAnalyticsWidgetOutput>
+end
+
 function C:createAttachedFile(input: types.CreateAttachedFileInput, options?: base_client.InvokeOptions): async.Operation<types.CreateAttachedFileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.CreateAttachedFile as schema.OperationSchema, input, options) as async.Operation<types.CreateAttachedFileOutput>
 end
@@ -771,6 +793,14 @@ function C:deleteAllEntitySessions(input: types.DeleteAllEntitySessionsInput, op
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAllEntitySessions as schema.OperationSchema, input, options) as async.Operation<types.DeleteAllEntitySessionsOutput>
 end
 
+function C:deleteAnalyticsDashboard(input: types.DeleteAnalyticsDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAnalyticsDashboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAnalyticsDashboard as schema.OperationSchema, input, options) as async.Operation<types.DeleteAnalyticsDashboardOutput>
+end
+
+function C:deleteAnalyticsWidget(input: types.DeleteAnalyticsWidgetInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAnalyticsWidgetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAnalyticsWidget as schema.OperationSchema, input, options) as async.Operation<types.DeleteAnalyticsWidgetOutput>
+end
+
 function C:deleteAttachedFile(input: types.DeleteAttachedFileInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteAttachedFileOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAttachedFile as schema.OperationSchema, input, options) as async.Operation<types.DeleteAttachedFileOutput>
 end
@@ -937,6 +967,14 @@ end
 
 function C:describeAgentStatus(input: types.DescribeAgentStatusInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAgentStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAgentStatus as schema.OperationSchema, input, options) as async.Operation<types.DescribeAgentStatusOutput>
+end
+
+function C:describeAnalyticsDashboard(input: types.DescribeAnalyticsDashboardInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAnalyticsDashboardOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAnalyticsDashboard as schema.OperationSchema, input, options) as async.Operation<types.DescribeAnalyticsDashboardOutput>
+end
+
+function C:describeAnalyticsWidget(input: types.DescribeAnalyticsWidgetInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAnalyticsWidgetOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeAnalyticsWidget as schema.OperationSchema, input, options) as async.Operation<types.DescribeAnalyticsWidgetOutput>
 end
 
 function C:describeAttachedFilesConfiguration(input: types.DescribeAttachedFilesConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DescribeAttachedFilesConfigurationOutput>
@@ -1239,12 +1277,20 @@ function C:listAgentStatuses(input: types.ListAgentStatusesInput, options?: base
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAgentStatuses as schema.OperationSchema, input, options) as async.Operation<types.ListAgentStatusesOutput>
 end
 
+function C:listAnalyticsDashboards(input: types.ListAnalyticsDashboardsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAnalyticsDashboardsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAnalyticsDashboards as schema.OperationSchema, input, options) as async.Operation<types.ListAnalyticsDashboardsOutput>
+end
+
 function C:listAnalyticsDataAssociations(input: types.ListAnalyticsDataAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAnalyticsDataAssociationsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAnalyticsDataAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListAnalyticsDataAssociationsOutput>
 end
 
 function C:listAnalyticsDataLakeDataSets(input: types.ListAnalyticsDataLakeDataSetsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAnalyticsDataLakeDataSetsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAnalyticsDataLakeDataSets as schema.OperationSchema, input, options) as async.Operation<types.ListAnalyticsDataLakeDataSetsOutput>
+end
+
+function C:listAnalyticsWidgets(input: types.ListAnalyticsWidgetsInput, options?: base_client.InvokeOptions): async.Operation<types.ListAnalyticsWidgetsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListAnalyticsWidgets as schema.OperationSchema, input, options) as async.Operation<types.ListAnalyticsWidgetsOutput>
 end
 
 function C:listApprovedOrigins(input: types.ListApprovedOriginsInput, options?: base_client.InvokeOptions): async.Operation<types.ListApprovedOriginsOutput>
@@ -1567,6 +1613,14 @@ function C:searchAgentStatuses(input: types.SearchAgentStatusesInput, options?: 
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchAgentStatuses as schema.OperationSchema, input, options) as async.Operation<types.SearchAgentStatusesOutput>
 end
 
+function C:searchAnalyticsDashboards(input: types.SearchAnalyticsDashboardsInput, options?: base_client.InvokeOptions): async.Operation<types.SearchAnalyticsDashboardsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchAnalyticsDashboards as schema.OperationSchema, input, options) as async.Operation<types.SearchAnalyticsDashboardsOutput>
+end
+
+function C:searchAnalyticsWidgets(input: types.SearchAnalyticsWidgetsInput, options?: base_client.InvokeOptions): async.Operation<types.SearchAnalyticsWidgetsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchAnalyticsWidgets as schema.OperationSchema, input, options) as async.Operation<types.SearchAnalyticsWidgetsOutput>
+end
+
 function C:searchAvailablePhoneNumbers(input: types.SearchAvailablePhoneNumbersInput, options?: base_client.InvokeOptions): async.Operation<types.SearchAvailablePhoneNumbersOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchAvailablePhoneNumbers as schema.OperationSchema, input, options) as async.Operation<types.SearchAvailablePhoneNumbersOutput>
 end
@@ -1805,6 +1859,22 @@ end
 
 function C:updateAgentStatus(input: types.UpdateAgentStatusInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAgentStatusOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAgentStatus as schema.OperationSchema, input, options) as async.Operation<types.UpdateAgentStatusOutput>
+end
+
+function C:updateAnalyticsDashboardContent(input: types.UpdateAnalyticsDashboardContentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsDashboardContentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAnalyticsDashboardContent as schema.OperationSchema, input, options) as async.Operation<types.UpdateAnalyticsDashboardContentOutput>
+end
+
+function C:updateAnalyticsDashboardMetadata(input: types.UpdateAnalyticsDashboardMetadataInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsDashboardMetadataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAnalyticsDashboardMetadata as schema.OperationSchema, input, options) as async.Operation<types.UpdateAnalyticsDashboardMetadataOutput>
+end
+
+function C:updateAnalyticsWidgetContent(input: types.UpdateAnalyticsWidgetContentInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsWidgetContentOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAnalyticsWidgetContent as schema.OperationSchema, input, options) as async.Operation<types.UpdateAnalyticsWidgetContentOutput>
+end
+
+function C:updateAnalyticsWidgetMetadata(input: types.UpdateAnalyticsWidgetMetadataInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAnalyticsWidgetMetadataOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.UpdateAnalyticsWidgetMetadata as schema.OperationSchema, input, options) as async.Operation<types.UpdateAnalyticsWidgetMetadataOutput>
 end
 
 function C:updateAttachedFilesConfiguration(input: types.UpdateAttachedFilesConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.UpdateAttachedFilesConfigurationOutput>

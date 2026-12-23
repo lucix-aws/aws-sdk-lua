@@ -20,12 +20,14 @@ local record Client
     invokeOperation: function(Client, schema.ServiceSchema, schema.OperationSchema, {string:any}, base_client.InvokeOptions): async.Operation<any>
     acceptPrimaryEmailUpdate: function(Client, types.AcceptPrimaryEmailUpdateInput, ? base_client.InvokeOptions): async.Operation<types.AcceptPrimaryEmailUpdateOutput>
     deleteAlternateContact: function(Client, types.DeleteAlternateContactInput, ? base_client.InvokeOptions): async.Operation<types.DeleteAlternateContactOutput>
+    deleteMpaConfiguration: function(Client, types.DeleteMpaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.DeleteMpaConfigurationOutput>
     disableRegion: function(Client, types.DisableRegionInput, ? base_client.InvokeOptions): async.Operation<types.DisableRegionOutput>
     enableRegion: function(Client, types.EnableRegionInput, ? base_client.InvokeOptions): async.Operation<types.EnableRegionOutput>
     getAccountInformation: function(Client, types.GetAccountInformationInput, ? base_client.InvokeOptions): async.Operation<types.GetAccountInformationOutput>
     getAlternateContact: function(Client, types.GetAlternateContactInput, ? base_client.InvokeOptions): async.Operation<types.GetAlternateContactOutput>
     getContactInformation: function(Client, types.GetContactInformationInput, ? base_client.InvokeOptions): async.Operation<types.GetContactInformationOutput>
     getGovCloudAccountInformation: function(Client, types.GetGovCloudAccountInformationInput, ? base_client.InvokeOptions): async.Operation<types.GetGovCloudAccountInformationOutput>
+    getMpaConfiguration: function(Client, types.GetMpaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.GetMpaConfigurationOutput>
     getPrimaryEmail: function(Client, types.GetPrimaryEmailInput, ? base_client.InvokeOptions): async.Operation<types.GetPrimaryEmailOutput>
     getPrimaryEmailUpdateStatus: function(Client, types.GetPrimaryEmailUpdateStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetPrimaryEmailUpdateStatusOutput>
     getRegionOptStatus: function(Client, types.GetRegionOptStatusInput, ? base_client.InvokeOptions): async.Operation<types.GetRegionOptStatusOutput>
@@ -33,6 +35,7 @@ local record Client
     putAccountName: function(Client, types.PutAccountNameInput, ? base_client.InvokeOptions): async.Operation<types.PutAccountNameOutput>
     putAlternateContact: function(Client, types.PutAlternateContactInput, ? base_client.InvokeOptions): async.Operation<types.PutAlternateContactOutput>
     putContactInformation: function(Client, types.PutContactInformationInput, ? base_client.InvokeOptions): async.Operation<types.PutContactInformationOutput>
+    putMpaConfiguration: function(Client, types.PutMpaConfigurationInput, ? base_client.InvokeOptions): async.Operation<types.PutMpaConfigurationOutput>
     sendPhoneNumberVerification: function(Client, types.SendPhoneNumberVerificationInput, ? base_client.InvokeOptions): async.Operation<types.SendPhoneNumberVerificationOutput>
     startPrimaryEmailUpdate: function(Client, types.StartPrimaryEmailUpdateInput, ? base_client.InvokeOptions): async.Operation<types.StartPrimaryEmailUpdateOutput>
     verifyPhoneNumber: function(Client, types.VerifyPhoneNumberInput, ? base_client.InvokeOptions): async.Operation<types.VerifyPhoneNumberOutput>
@@ -88,6 +91,10 @@ function C:deleteAlternateContact(input: types.DeleteAlternateContactInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteAlternateContact as schema.OperationSchema, input, options) as async.Operation<types.DeleteAlternateContactOutput>
 end
 
+function C:deleteMpaConfiguration(input: types.DeleteMpaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.DeleteMpaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DeleteMpaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.DeleteMpaConfigurationOutput>
+end
+
 function C:disableRegion(input: types.DisableRegionInput, options?: base_client.InvokeOptions): async.Operation<types.DisableRegionOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisableRegion as schema.OperationSchema, input, options) as async.Operation<types.DisableRegionOutput>
 end
@@ -110,6 +117,10 @@ end
 
 function C:getGovCloudAccountInformation(input: types.GetGovCloudAccountInformationInput, options?: base_client.InvokeOptions): async.Operation<types.GetGovCloudAccountInformationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetGovCloudAccountInformation as schema.OperationSchema, input, options) as async.Operation<types.GetGovCloudAccountInformationOutput>
+end
+
+function C:getMpaConfiguration(input: types.GetMpaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.GetMpaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.GetMpaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.GetMpaConfigurationOutput>
 end
 
 function C:getPrimaryEmail(input: types.GetPrimaryEmailInput, options?: base_client.InvokeOptions): async.Operation<types.GetPrimaryEmailOutput>
@@ -138,6 +149,10 @@ end
 
 function C:putContactInformation(input: types.PutContactInformationInput, options?: base_client.InvokeOptions): async.Operation<types.PutContactInformationOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutContactInformation as schema.OperationSchema, input, options) as async.Operation<types.PutContactInformationOutput>
+end
+
+function C:putMpaConfiguration(input: types.PutMpaConfigurationInput, options?: base_client.InvokeOptions): async.Operation<types.PutMpaConfigurationOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.PutMpaConfiguration as schema.OperationSchema, input, options) as async.Operation<types.PutMpaConfigurationOutput>
 end
 
 function C:sendPhoneNumberVerification(input: types.SendPhoneNumberVerificationInput, options?: base_client.InvokeOptions): async.Operation<types.SendPhoneNumberVerificationOutput>

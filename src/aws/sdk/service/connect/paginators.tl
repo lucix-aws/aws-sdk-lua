@@ -62,6 +62,42 @@ function M.items_list_agent_statuses(client, input)
     })
 end
 
+--- Returns a page iterator for listAnalyticsDashboards.
+function M.pages_list_analytics_dashboards(client, input)
+    return paginator.pages(client, "listAnalyticsDashboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "DashboardSummaryList",
+    })
+end
+
+--- Returns an item iterator for listAnalyticsDashboards.
+function M.items_list_analytics_dashboards(client, input)
+    return paginator.items(client, "listAnalyticsDashboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "DashboardSummaryList",
+    })
+end
+
+--- Returns a page iterator for listAnalyticsWidgets.
+function M.pages_list_analytics_widgets(client, input)
+    return paginator.pages(client, "listAnalyticsWidgets", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "WidgetSummaryList",
+    })
+end
+
+--- Returns an item iterator for listAnalyticsWidgets.
+function M.items_list_analytics_widgets(client, input)
+    return paginator.items(client, "listAnalyticsWidgets", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "WidgetSummaryList",
+    })
+end
+
 --- Returns a page iterator for listApprovedOrigins.
 function M.pages_list_approved_origins(client, input)
     return paginator.pages(client, "listApprovedOrigins", input, {
@@ -1219,6 +1255,42 @@ function M.items_search_agent_statuses(client, input)
         input_token = "NextToken",
         output_token = "NextToken",
         items = "AgentStatuses",
+    })
+end
+
+--- Returns a page iterator for searchAnalyticsDashboards.
+function M.pages_search_analytics_dashboards(client, input)
+    return paginator.pages(client, "searchAnalyticsDashboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Dashboards",
+    })
+end
+
+--- Returns an item iterator for searchAnalyticsDashboards.
+function M.items_search_analytics_dashboards(client, input)
+    return paginator.items(client, "searchAnalyticsDashboards", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Dashboards",
+    })
+end
+
+--- Returns a page iterator for searchAnalyticsWidgets.
+function M.pages_search_analytics_widgets(client, input)
+    return paginator.pages(client, "searchAnalyticsWidgets", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Widgets",
+    })
+end
+
+--- Returns an item iterator for searchAnalyticsWidgets.
+function M.items_search_analytics_widgets(client, input)
+    return paginator.items(client, "searchAnalyticsWidgets", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "Widgets",
     })
 end
 

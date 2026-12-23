@@ -76,6 +76,12 @@ M.BatchUpdateDataTableValueFailureResultList = schema.new({ type = "list", list_
 
 M.TagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.AnalyticsDataSegmentList = schema.new({ type = "list", list_member = M.AnalyticsDataSegment })
+
+M.AnalyticsFilterOptionList = schema.new({ type = "list", list_member = M.AnalyticsFilterOption })
+
+M.AnalyticsDashboardWidgetList = schema.new({ type = "list", list_member = M.AnalyticsDashboardWidget })
+
 M.Attributes = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.ContactReferences = schema.new({ type = "map", map_key = prelude.String, map_value = M.Reference })
@@ -184,7 +190,11 @@ M.AgentStatusTypes = schema.new({ type = "list", list_member = prelude.String })
 
 M.AgentStatusSummaryList = schema.new({ type = "list", list_member = M.AgentStatusSummary })
 
+M.AnalyticsDashboardSummaryList = schema.new({ type = "list", list_member = M.AnalyticsDashboardSummary })
+
 M.AnalyticsDataSetsResults = schema.new({ type = "list", list_member = M.AnalyticsDataSetsResult })
+
+M.AnalyticsWidgetSummaryList = schema.new({ type = "list", list_member = M.AnalyticsWidgetSummary })
 
 M.OriginsList = schema.new({ type = "list", list_member = prelude.String })
 
@@ -342,6 +352,10 @@ M.AllowedMonitorCapabilities = schema.new({ type = "list", list_member = prelude
 
 M.AgentStatusList = schema.new({ type = "list", list_member = M.AgentStatus })
 
+M.AnalyticsDashboardDefinitionList = schema.new({ type = "list", list_member = M.AnalyticsDashboardDefinition })
+
+M.AnalyticsWidgetDefinitionList = schema.new({ type = "list", list_member = M.AnalyticsWidgetDefinition })
+
 M.AvailableNumbersList = schema.new({ type = "list", list_member = M.AvailableNumberSummary })
 
 M.EvaluationSearchSummaryList = schema.new({ type = "list", list_member = M.EvaluationSearchSummary })
@@ -422,6 +436,12 @@ M.IpCidrList = schema.new({ type = "list", list_member = prelude.String })
 
 M.PrimaryValuesSet = schema.new({ type = "list", list_member = M.PrimaryValue })
 
+M.AnalyticsFilterSearchCriteriaList = schema.new({ type = "list", list_member = M.AnalyticsFilterSearchCriteria })
+
+M.AnalyticsWidgetMetricList = schema.new({ type = "list", list_member = M.AnalyticsWidgetMetric })
+
+M.AnalyticsWidgetGroupingList = schema.new({ type = "list", list_member = M.AnalyticsWidgetGrouping })
+
 M.EvaluationFormScoreThresholdList = schema.new({ type = "list", list_member = M.EvaluationFormScoreThreshold })
 
 M.EvaluationReviewNotificationRecipientList = schema.new({ type = "list", list_member = M.EvaluationReviewNotificationRecipient })
@@ -498,6 +518,10 @@ M.ChannelsDistributionList = schema.new({ type = "list", list_member = M.Channel
 
 M.AgentStatusSearchConditionList = schema.new({ type = "list", list_member = M.AgentStatusSearchCriteria })
 
+M.AnalyticsDashboardSearchCriteriaList = schema.new({ type = "list", list_member = M.AnalyticsDashboardSearchCriteria })
+
+M.AnalyticsWidgetSearchCriteriaList = schema.new({ type = "list", list_member = M.AnalyticsWidgetSearchCriteria })
+
 M.EvaluationSearchConditionList = schema.new({ type = "list", list_member = M.EvaluationSearchCriteria })
 
 M.ContactFlowModuleSearchConditionList = schema.new({ type = "list", list_member = M.ContactFlowModuleSearchCriteria })
@@ -566,6 +590,12 @@ M.RoutingCriteriaInputSteps = schema.new({ type = "list", list_member = M.Routin
 
 M.PrimaryValuesResponseSet = schema.new({ type = "list", list_member = M.PrimaryValueResponse })
 
+M.AnalyticsWidgetDoubleList = schema.new({ type = "list", list_member = prelude.Double })
+
+M.AnalyticsWidgetStringList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AnalyticsTagFilterValueList = schema.new({ type = "list", list_member = M.AnalyticsTagFilterValue })
+
 M.SegmentAttributeValueMap = schema.new({ type = "map", map_key = prelude.String, map_value = M.SegmentAttributeValue })
 
 M.SegmentAttributeValueList = schema.new({ type = "list", list_member = M.SegmentAttributeValue })
@@ -632,11 +662,11 @@ M.ActionSummaries = schema.new({ type = "list", list_member = M.ActionSummary })
 
 M.CommonAttributeOrConditionList = schema.new({ type = "list", list_member = M.CommonAttributeAndCondition })
 
-M.ContactEvaluationAttributeOrConditionList = schema.new({ type = "list", list_member = M.ContactEvaluationAttributeAndCondition })
-
 M.TagOrConditionList = schema.new({ type = "list", list_member = M.TagAndConditionList })
 
 M.TagAndConditionList = schema.new({ type = "list", list_member = M.TagCondition })
+
+M.ContactEvaluationAttributeOrConditionList = schema.new({ type = "list", list_member = M.ContactEvaluationAttributeAndCondition })
 
 M.ContactFlowAttributeOrConditionList = schema.new({ type = "list", list_member = M.ContactFlowAttributeAndCondition })
 
@@ -701,6 +731,10 @@ M.TranscriptCriteriaList = schema.new({ type = "list", list_member = M.Transcrip
 M.RecommenderContext = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.EvaluationAnswerDataStringValueList = schema.new({ type = "list", list_member = prelude.String })
+
+M.AnalyticsMetricExpressionComponentsList = schema.new({ type = "list", list_member = M.AnalyticsMetricExpressionComponent })
+
+M.MetricThresholdList = schema.new({ type = "list", list_member = M.MetricThreshold })
 
 M.UserTagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -5027,6 +5061,534 @@ M.CreateAgentStatusOutput = schema.new({
             type = "string",
             name = "AgentStatusId",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsBooleanFilterCondition = schema.new({
+    id = id.from(_N, "AnalyticsBooleanFilterCondition"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "AnalyticsBooleanFilterCondition", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Comparison = schema.new({
+            id = id.from(_N, "AnalyticsBooleanFilterCondition", "Comparison"),
+            type = "string",
+            name = "Comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AnalyticsMetricFilterCondition = schema.new({
+    id = id.from(_N, "AnalyticsMetricFilterCondition"),
+    type = "structure",
+    members = {
+        MetricAlias = schema.new({
+            id = id.from(_N, "AnalyticsMetricFilterCondition", "MetricAlias"),
+            type = "string",
+            name = "MetricAlias",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Comparison = schema.new({
+            id = id.from(_N, "AnalyticsMetricFilterCondition", "Comparison"),
+            type = "string",
+            name = "Comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "AnalyticsMetricFilterCondition", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.Double,
+        }),
+    },
+})
+
+M.AnalyticsNumberFilterCondition = schema.new({
+    id = id.from(_N, "AnalyticsNumberFilterCondition"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "AnalyticsNumberFilterCondition", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Comparison = schema.new({
+            id = id.from(_N, "AnalyticsNumberFilterCondition", "Comparison"),
+            type = "string",
+            name = "Comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "AnalyticsNumberFilterCondition", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.Double,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FilterKeyType = schema.new({
+            id = id.from(_N, "AnalyticsNumberFilterCondition", "FilterKeyType"),
+            type = "string",
+            name = "FilterKeyType",
+            target_id = prelude.String.id,
+        }),
+        Unit = schema.new({
+            id = id.from(_N, "AnalyticsNumberFilterCondition", "Unit"),
+            type = "string",
+            name = "Unit",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsStringFilterCondition = schema.new({
+    id = id.from(_N, "AnalyticsStringFilterCondition"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "AnalyticsStringFilterCondition", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Comparison = schema.new({
+            id = id.from(_N, "AnalyticsStringFilterCondition", "Comparison"),
+            type = "string",
+            name = "Comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "AnalyticsStringFilterCondition", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        FilterKeyType = schema.new({
+            id = id.from(_N, "AnalyticsStringFilterCondition", "FilterKeyType"),
+            type = "string",
+            name = "FilterKeyType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsTagFilterValue = schema.new({
+    id = id.from(_N, "AnalyticsTagFilterValue"),
+    type = "structure",
+    members = {
+        Key = schema.new({
+            id = id.from(_N, "AnalyticsTagFilterValue", "Key"),
+            type = "string",
+            name = "Key",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Value = schema.new({
+            id = id.from(_N, "AnalyticsTagFilterValue", "Value"),
+            type = "string",
+            name = "Value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AnalyticsTagFilterCondition = schema.new({
+    id = id.from(_N, "AnalyticsTagFilterCondition"),
+    type = "structure",
+    members = {
+        ResourceType = schema.new({
+            id = id.from(_N, "AnalyticsTagFilterCondition", "ResourceType"),
+            type = "string",
+            name = "ResourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Values = schema.new({
+            id = id.from(_N, "AnalyticsTagFilterCondition", "Values"),
+            type = "list",
+            name = "Values",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsTagFilterValue,
+        }),
+    },
+})
+
+M.AnalyticsTimeRangeSegment = schema.new({
+    id = id.from(_N, "AnalyticsTimeRangeSegment"),
+    type = "structure",
+    members = {
+        Start = schema.new({
+            id = id.from(_N, "AnalyticsTimeRangeSegment", "Start"),
+            type = "string",
+            name = "Start",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        End = schema.new({
+            id = id.from(_N, "AnalyticsTimeRangeSegment", "End"),
+            type = "string",
+            name = "End",
+            target_id = prelude.String.id,
+        }),
+        Timezone = schema.new({
+            id = id.from(_N, "AnalyticsTimeRangeSegment", "Timezone"),
+            type = "string",
+            name = "Timezone",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsFilterOption = schema.new({
+    id = id.from(_N, "AnalyticsFilterOption"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsFilterOption", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsWidgetGrouping = schema.new({
+    id = id.from(_N, "AnalyticsWidgetGrouping"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsWidgetGrouping", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        DisplayProperties = schema.new({
+            id = id.from(_N, "AnalyticsWidgetGrouping", "DisplayProperties"),
+            type = "string",
+            name = "DisplayProperties",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.MetricFilterV2 = schema.new({
+    id = id.from(_N, "MetricFilterV2"),
+    type = "structure",
+    members = {
+        MetricFilterKey = schema.new({
+            id = id.from(_N, "MetricFilterV2", "MetricFilterKey"),
+            type = "string",
+            name = "MetricFilterKey",
+            target_id = prelude.String.id,
+        }),
+        MetricFilterValues = schema.new({
+            id = id.from(_N, "MetricFilterV2", "MetricFilterValues"),
+            type = "list",
+            name = "MetricFilterValues",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+        Negate = schema.new({
+            id = id.from(_N, "MetricFilterV2", "Negate"),
+            type = "boolean",
+            name = "Negate",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+    },
+})
+
+M.MetricThreshold = schema.new({
+    id = id.from(_N, "MetricThreshold"),
+    type = "structure",
+    members = {
+        Comparison = schema.new({
+            id = id.from(_N, "MetricThreshold", "Comparison"),
+            type = "string",
+            name = "Comparison",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ThresholdValue = schema.new({
+            id = id.from(_N, "MetricThreshold", "ThresholdValue"),
+            type = "double",
+            name = "ThresholdValue",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Unit = schema.new({
+            id = id.from(_N, "MetricThreshold", "Unit"),
+            type = "string",
+            name = "Unit",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsMetricExpressionComponent = schema.new({
+    id = id.from(_N, "AnalyticsMetricExpressionComponent"),
+    type = "structure",
+    members = {
+        MetricId = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "MetricId"),
+            type = "string",
+            name = "MetricId",
+            target_id = prelude.String.id,
+        }),
+        SegmentId = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "SegmentId"),
+            type = "string",
+            name = "SegmentId",
+            target_id = prelude.String.id,
+        }),
+        Alias = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "Alias"),
+            type = "string",
+            name = "Alias",
+            target_id = prelude.String.id,
+        }),
+        Thresholds = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "Thresholds"),
+            type = "list",
+            name = "Thresholds",
+            target_id = prelude.Document.id,
+            list_member = M.MetricThreshold,
+        }),
+        MetricFilters = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "MetricFilters"),
+            type = "list",
+            name = "MetricFilters",
+            target_id = prelude.Document.id,
+            list_member = M.MetricFilterV2,
+        }),
+        DropLastGrouping = schema.new({
+            id = id.from(_N, "AnalyticsMetricExpressionComponent", "DropLastGrouping"),
+            type = "boolean",
+            name = "DropLastGrouping",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = nil },
+            },
+        }),
+    },
+})
+
+M.AnalyticsMetricDefinition = schema.new({
+    id = id.from(_N, "AnalyticsMetricDefinition"),
+    type = "structure",
+    members = {
+        MetricId = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "MetricId"),
+            type = "string",
+            name = "MetricId",
+            target_id = prelude.String.id,
+        }),
+        MetricExpression = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "MetricExpression"),
+            type = "string",
+            name = "MetricExpression",
+            target_id = prelude.String.id,
+        }),
+        MetricExpressionComponents = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "MetricExpressionComponents"),
+            type = "list",
+            name = "MetricExpressionComponents",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsMetricExpressionComponent,
+        }),
+        SegmentId = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "SegmentId"),
+            type = "string",
+            name = "SegmentId",
+            target_id = prelude.String.id,
+        }),
+        Alias = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "Alias"),
+            type = "string",
+            name = "Alias",
+            target_id = prelude.String.id,
+        }),
+        MetricFilters = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "MetricFilters"),
+            type = "list",
+            name = "MetricFilters",
+            target_id = prelude.Document.id,
+            list_member = M.MetricFilterV2,
+        }),
+        Thresholds = schema.new({
+            id = id.from(_N, "AnalyticsMetricDefinition", "Thresholds"),
+            type = "list",
+            name = "Thresholds",
+            target_id = prelude.Document.id,
+            list_member = M.MetricThreshold,
+        }),
+    },
+})
+
+M.AnalyticsWidgetMetricOverrides = schema.new({
+    id = id.from(_N, "AnalyticsWidgetMetricOverrides"),
+    type = "structure",
+    members = {
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricOverrides", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsWidgetMetric = schema.new({
+    id = id.from(_N, "AnalyticsWidgetMetric"),
+    type = "structure",
+    members = {
+        MetricDefinition = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetric", "MetricDefinition"),
+            type = "structure",
+            name = "MetricDefinition",
+            target_id = id.from(_N, "AnalyticsMetricDefinition"),
+            target = M.AnalyticsMetricDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DisplayProperties = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetric", "DisplayProperties"),
+            type = "string",
+            name = "DisplayProperties",
+            target_id = prelude.String.id,
+        }),
+        Overrides = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetric", "Overrides"),
+            type = "structure",
+            name = "Overrides",
+            target_id = id.from(_N, "AnalyticsWidgetMetricOverrides"),
+            target = M.AnalyticsWidgetMetricOverrides,
+        }),
+        Visibility = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetric", "Visibility"),
+            type = "string",
+            name = "Visibility",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsWidgetSortOrder = schema.new({
+    id = id.from(_N, "AnalyticsWidgetSortOrder"),
+    type = "structure",
+    members = {
+        MetricAlias = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSortOrder", "MetricAlias"),
+            type = "string",
+            name = "MetricAlias",
+            target_id = prelude.String.id,
+        }),
+        Direction = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSortOrder", "Direction"),
+            type = "string",
+            name = "Direction",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.CreateAnalyticsDashboardOutput = schema.new({
+    id = id.from(_N, "CreateAnalyticsDashboardResponse"),
+    type = "structure",
+    members = {
+        DashboardArn = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardOutput", "DashboardArn"),
+            type = "string",
+            name = "DashboardArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DashboardId = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardOutput", "DashboardId"),
+            type = "string",
+            name = "DashboardId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.CreateAnalyticsWidgetOutput = schema.new({
+    id = id.from(_N, "CreateAnalyticsWidgetResponse"),
+    type = "structure",
+    members = {
+        WidgetArn = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetOutput", "WidgetArn"),
+            type = "string",
+            name = "WidgetArn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WidgetId = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetOutput", "WidgetId"),
+            type = "string",
+            name = "WidgetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -12324,6 +12886,70 @@ M.DeleteAllEntitySessionsOutput = schema.new({
     type = "structure",
 })
 
+M.DeleteAnalyticsDashboardInput = schema.new({
+    id = id.from(_N, "DeleteAnalyticsDashboardRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "DeleteAnalyticsDashboardInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DashboardId = schema.new({
+            id = id.from(_N, "DeleteAnalyticsDashboardInput", "DashboardId"),
+            type = "string",
+            name = "DashboardId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAnalyticsDashboardOutput = schema.new({
+    id = id.from(_N, "DeleteAnalyticsDashboardResponse"),
+    type = "structure",
+})
+
+M.DeleteAnalyticsWidgetInput = schema.new({
+    id = id.from(_N, "DeleteAnalyticsWidgetRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "DeleteAnalyticsWidgetInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        WidgetId = schema.new({
+            id = id.from(_N, "DeleteAnalyticsWidgetInput", "WidgetId"),
+            type = "string",
+            name = "WidgetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DeleteAnalyticsWidgetOutput = schema.new({
+    id = id.from(_N, "DeleteAnalyticsWidgetResponse"),
+    type = "structure",
+})
+
 M.DeleteAttachedFileInput = schema.new({
     id = id.from(_N, "DeleteAttachedFileRequest"),
     type = "structure",
@@ -13813,6 +14439,60 @@ M.DescribeAgentStatusOutput = schema.new({
             name = "AgentStatus",
             target_id = id.from(_N, "AgentStatus"),
             target = M.AgentStatus,
+        }),
+    },
+})
+
+M.DescribeAnalyticsDashboardInput = schema.new({
+    id = id.from(_N, "DescribeAnalyticsDashboardRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "DescribeAnalyticsDashboardInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DashboardId = schema.new({
+            id = id.from(_N, "DescribeAnalyticsDashboardInput", "DashboardId"),
+            type = "string",
+            name = "DashboardId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+    },
+})
+
+M.DescribeAnalyticsWidgetInput = schema.new({
+    id = id.from(_N, "DescribeAnalyticsWidgetRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "DescribeAnalyticsWidgetInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        WidgetId = schema.new({
+            id = id.from(_N, "DescribeAnalyticsWidgetInput", "WidgetId"),
+            type = "string",
+            name = "WidgetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
         }),
     },
 })
@@ -22369,35 +23049,6 @@ M.IntervalDetails = schema.new({
     },
 })
 
-M.MetricFilterV2 = schema.new({
-    id = id.from(_N, "MetricFilterV2"),
-    type = "structure",
-    members = {
-        MetricFilterKey = schema.new({
-            id = id.from(_N, "MetricFilterV2", "MetricFilterKey"),
-            type = "string",
-            name = "MetricFilterKey",
-            target_id = prelude.String.id,
-        }),
-        MetricFilterValues = schema.new({
-            id = id.from(_N, "MetricFilterV2", "MetricFilterValues"),
-            type = "list",
-            name = "MetricFilterValues",
-            target_id = prelude.Document.id,
-            list_member = prelude.String,
-        }),
-        Negate = schema.new({
-            id = id.from(_N, "MetricFilterV2", "Negate"),
-            type = "boolean",
-            name = "Negate",
-            target_id = prelude.Boolean.id,
-            traits = {
-                [traits.DEFAULT] = { value = false },
-            },
-        }),
-    },
-})
-
 M.ThresholdV2 = schema.new({
     id = id.from(_N, "ThresholdV2"),
     type = "structure",
@@ -23273,6 +23924,137 @@ M.ListAgentStatusesOutput = schema.new({
     },
 })
 
+M.ListAnalyticsDashboardsInput = schema.new({
+    id = id.from(_N, "ListAnalyticsDashboardsRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "type" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.AnalyticsDashboardSummary = schema.new({
+    id = id.from(_N, "AnalyticsDashboardSummary"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedRegion = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "LastModifiedRegion"),
+            type = "string",
+            name = "LastModifiedRegion",
+            target_id = prelude.String.id,
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSummary", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListAnalyticsDashboardsOutput = schema.new({
+    id = id.from(_N, "ListAnalyticsDashboardsResponse"),
+    type = "structure",
+    members = {
+        DashboardSummaryList = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsOutput", "DashboardSummaryList"),
+            type = "list",
+            name = "DashboardSummaryList",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAnalyticsDashboardsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListAnalyticsDataAssociationsInput = schema.new({
     id = id.from(_N, "ListAnalyticsDataAssociationsRequest"),
     type = "structure",
@@ -23404,6 +24186,137 @@ M.ListAnalyticsDataLakeDataSetsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListAnalyticsDataLakeDataSetsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListAnalyticsWidgetsInput = schema.new({
+    id = id.from(_N, "ListAnalyticsWidgetsRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsInput", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "type" },
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "maxResults" },
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.HTTP_QUERY] = { name = "nextToken" },
+            },
+        }),
+    },
+})
+
+M.AnalyticsWidgetSummary = schema.new({
+    id = id.from(_N, "AnalyticsWidgetSummary"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        LastModifiedRegion = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "LastModifiedRegion"),
+            type = "string",
+            name = "LastModifiedRegion",
+            target_id = prelude.String.id,
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSummary", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListAnalyticsWidgetsOutput = schema.new({
+    id = id.from(_N, "ListAnalyticsWidgetsResponse"),
+    type = "structure",
+    members = {
+        WidgetSummaryList = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsOutput", "WidgetSummaryList"),
+            type = "list",
+            name = "WidgetSummaryList",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListAnalyticsWidgetsOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -32049,6 +32962,93 @@ M.SearchAgentStatusesOutput = schema.new({
     },
 })
 
+M.DateTimeCondition = schema.new({
+    id = id.from(_N, "DateTimeCondition"),
+    type = "structure",
+    members = {
+        FieldName = schema.new({
+            id = id.from(_N, "DateTimeCondition", "FieldName"),
+            type = "string",
+            name = "FieldName",
+            target_id = prelude.String.id,
+        }),
+        MinValue = schema.new({
+            id = id.from(_N, "DateTimeCondition", "MinValue"),
+            type = "string",
+            name = "MinValue",
+            target_id = prelude.String.id,
+        }),
+        MaxValue = schema.new({
+            id = id.from(_N, "DateTimeCondition", "MaxValue"),
+            type = "string",
+            name = "MaxValue",
+            target_id = prelude.String.id,
+        }),
+        ComparisonType = schema.new({
+            id = id.from(_N, "DateTimeCondition", "ComparisonType"),
+            type = "string",
+            name = "ComparisonType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ControlPlaneTagFilter = schema.new({
+    id = id.from(_N, "ControlPlaneTagFilter"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "ControlPlaneTagFilter", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = schema.new({ type = "list", list_member = M.TagCondition }),
+        }),
+        AndConditions = schema.new({
+            id = id.from(_N, "ControlPlaneTagFilter", "AndConditions"),
+            type = "list",
+            name = "AndConditions",
+            target_id = prelude.Document.id,
+            list_member = M.TagCondition,
+        }),
+        TagCondition = schema.new({
+            id = id.from(_N, "ControlPlaneTagFilter", "TagCondition"),
+            type = "structure",
+            name = "TagCondition",
+            target_id = id.from(_N, "TagCondition"),
+            target = M.TagCondition,
+        }),
+    },
+})
+
+M.AnalyticsDashboardSearchFilter = schema.new({
+    id = id.from(_N, "AnalyticsDashboardSearchFilter"),
+    type = "structure",
+    members = {
+        TagFilter = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSearchFilter", "TagFilter"),
+            type = "structure",
+            name = "TagFilter",
+            target_id = id.from(_N, "ControlPlaneTagFilter"),
+            target = M.ControlPlaneTagFilter,
+        }),
+    },
+})
+
+M.AnalyticsWidgetSearchFilter = schema.new({
+    id = id.from(_N, "AnalyticsWidgetSearchFilter"),
+    type = "structure",
+    members = {
+        TagFilter = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSearchFilter", "TagFilter"),
+            type = "structure",
+            name = "TagFilter",
+            target_id = id.from(_N, "ControlPlaneTagFilter"),
+            target = M.ControlPlaneTagFilter,
+        }),
+    },
+})
+
 M.SearchAvailablePhoneNumbersInput = schema.new({
     id = id.from(_N, "SearchAvailablePhoneNumbersRequest"),
     type = "structure",
@@ -32161,37 +33161,6 @@ M.BooleanCondition = schema.new({
         }),
         ComparisonType = schema.new({
             id = id.from(_N, "BooleanCondition", "ComparisonType"),
-            type = "string",
-            name = "ComparisonType",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
-M.DateTimeCondition = schema.new({
-    id = id.from(_N, "DateTimeCondition"),
-    type = "structure",
-    members = {
-        FieldName = schema.new({
-            id = id.from(_N, "DateTimeCondition", "FieldName"),
-            type = "string",
-            name = "FieldName",
-            target_id = prelude.String.id,
-        }),
-        MinValue = schema.new({
-            id = id.from(_N, "DateTimeCondition", "MinValue"),
-            type = "string",
-            name = "MinValue",
-            target_id = prelude.String.id,
-        }),
-        MaxValue = schema.new({
-            id = id.from(_N, "DateTimeCondition", "MaxValue"),
-            type = "string",
-            name = "MaxValue",
-            target_id = prelude.String.id,
-        }),
-        ComparisonType = schema.new({
-            id = id.from(_N, "DateTimeCondition", "ComparisonType"),
             type = "string",
             name = "ComparisonType",
             target_id = prelude.String.id,
@@ -32642,34 +33611,6 @@ M.SearchContactEvaluationsOutput = schema.new({
             type = "long",
             name = "ApproximateTotalCount",
             target_id = prelude.Long.id,
-        }),
-    },
-})
-
-M.ControlPlaneTagFilter = schema.new({
-    id = id.from(_N, "ControlPlaneTagFilter"),
-    type = "structure",
-    members = {
-        OrConditions = schema.new({
-            id = id.from(_N, "ControlPlaneTagFilter", "OrConditions"),
-            type = "list",
-            name = "OrConditions",
-            target_id = prelude.Document.id,
-            list_member = schema.new({ type = "list", list_member = M.TagCondition }),
-        }),
-        AndConditions = schema.new({
-            id = id.from(_N, "ControlPlaneTagFilter", "AndConditions"),
-            type = "list",
-            name = "AndConditions",
-            target_id = prelude.Document.id,
-            list_member = M.TagCondition,
-        }),
-        TagCondition = schema.new({
-            id = id.from(_N, "ControlPlaneTagFilter", "TagCondition"),
-            type = "structure",
-            name = "TagCondition",
-            target_id = id.from(_N, "TagCondition"),
-            target = M.TagCondition,
         }),
     },
 })
@@ -38313,6 +39254,122 @@ M.UpdateAgentStatusInput = schema.new({
 
 M.UpdateAgentStatusOutput = prelude.Unit
 
+M.UpdateAnalyticsDashboardContentOutput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsDashboardContentResponse"),
+    type = "structure",
+})
+
+M.UpdateAnalyticsDashboardMetadataInput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsDashboardMetadataRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DashboardId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "DashboardId"),
+            type = "string",
+            name = "DashboardId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardMetadataInput", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateAnalyticsDashboardMetadataOutput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsDashboardMetadataResponse"),
+    type = "structure",
+})
+
+M.UpdateAnalyticsWidgetContentOutput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsWidgetContentResponse"),
+    type = "structure",
+})
+
+M.UpdateAnalyticsWidgetMetadataInput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsWidgetMetadataRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetMetadataInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        WidgetId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetMetadataInput", "WidgetId"),
+            type = "string",
+            name = "WidgetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetMetadataInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetMetadataInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetMetadataInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.UpdateAnalyticsWidgetMetadataOutput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsWidgetMetadataResponse"),
+    type = "structure",
+})
+
 M.UpdateAttachedFilesConfigurationInput = schema.new({
     id = id.from(_N, "UpdateAttachedFilesConfigurationRequest"),
     type = "structure",
@@ -42244,6 +43301,132 @@ M.AgentStatusSearchCriteria = schema.new({
     },
 })
 
+M.AnalyticsDashboardSearchCriteria = schema.new({
+    id = id.from(_N, "AnalyticsDashboardSearchCriteria"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSearchCriteria", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardSearchCriteria,
+        }),
+        AndConditions = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSearchCriteria", "AndConditions"),
+            type = "list",
+            name = "AndConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardSearchCriteria,
+        }),
+        StringCondition = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSearchCriteria", "StringCondition"),
+            type = "structure",
+            name = "StringCondition",
+            target_id = id.from(_N, "StringCondition"),
+            target = M.StringCondition,
+        }),
+        DateTimeCondition = schema.new({
+            id = id.from(_N, "AnalyticsDashboardSearchCriteria", "DateTimeCondition"),
+            type = "structure",
+            name = "DateTimeCondition",
+            target_id = id.from(_N, "DateTimeCondition"),
+            target = M.DateTimeCondition,
+        }),
+    },
+})
+
+M.AnalyticsFilterSearchCriteria = schema.new({
+    id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterSearchCriteria,
+        }),
+        AndConditions = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "AndConditions"),
+            type = "list",
+            name = "AndConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterSearchCriteria,
+        }),
+        NumberCondition = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "NumberCondition"),
+            type = "structure",
+            name = "NumberCondition",
+            target_id = id.from(_N, "AnalyticsNumberFilterCondition"),
+            target = M.AnalyticsNumberFilterCondition,
+        }),
+        StringCondition = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "StringCondition"),
+            type = "structure",
+            name = "StringCondition",
+            target_id = id.from(_N, "AnalyticsStringFilterCondition"),
+            target = M.AnalyticsStringFilterCondition,
+        }),
+        BooleanCondition = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "BooleanCondition"),
+            type = "structure",
+            name = "BooleanCondition",
+            target_id = id.from(_N, "AnalyticsBooleanFilterCondition"),
+            target = M.AnalyticsBooleanFilterCondition,
+        }),
+        MetricCondition = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "MetricCondition"),
+            type = "structure",
+            name = "MetricCondition",
+            target_id = id.from(_N, "AnalyticsMetricFilterCondition"),
+            target = M.AnalyticsMetricFilterCondition,
+        }),
+        TagCondition = schema.new({
+            id = id.from(_N, "AnalyticsFilterSearchCriteria", "TagCondition"),
+            type = "structure",
+            name = "TagCondition",
+            target_id = id.from(_N, "AnalyticsTagFilterCondition"),
+            target = M.AnalyticsTagFilterCondition,
+        }),
+    },
+})
+
+M.AnalyticsWidgetSearchCriteria = schema.new({
+    id = id.from(_N, "AnalyticsWidgetSearchCriteria"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSearchCriteria", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetSearchCriteria,
+        }),
+        AndConditions = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSearchCriteria", "AndConditions"),
+            type = "list",
+            name = "AndConditions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetSearchCriteria,
+        }),
+        StringCondition = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSearchCriteria", "StringCondition"),
+            type = "structure",
+            name = "StringCondition",
+            target_id = id.from(_N, "StringCondition"),
+            target = M.StringCondition,
+        }),
+        DateTimeCondition = schema.new({
+            id = id.from(_N, "AnalyticsWidgetSearchCriteria", "DateTimeCondition"),
+            type = "structure",
+            name = "DateTimeCondition",
+            target_id = id.from(_N, "DateTimeCondition"),
+            target = M.DateTimeCondition,
+        }),
+    },
+})
+
 M.ContactFlowModuleSearchCriteria = schema.new({
     id = id.from(_N, "ContactFlowModuleSearchCriteria"),
     type = "structure",
@@ -43173,6 +44356,54 @@ M.EvaluationFormSingleSelectQuestionAutomationOption = schema.new({
     },
 })
 
+M.AnalyticsDataSegment = schema.new({
+    id = id.from(_N, "AnalyticsDataSegment"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsDataSegment", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        TimeRange = schema.new({
+            id = id.from(_N, "AnalyticsDataSegment", "TimeRange"),
+            type = "structure",
+            name = "TimeRange",
+            target_id = id.from(_N, "AnalyticsTimeRangeSegment"),
+            target = M.AnalyticsTimeRangeSegment,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AnalyticsDataSegment", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+    },
+})
+
+M.AnalyticsMetricConfigurationOverrides = schema.new({
+    id = id.from(_N, "AnalyticsMetricConfigurationOverrides"),
+    type = "structure",
+    members = {
+        SortOrder = schema.new({
+            id = id.from(_N, "AnalyticsMetricConfigurationOverrides", "SortOrder"),
+            type = "structure",
+            name = "SortOrder",
+            target_id = id.from(_N, "AnalyticsWidgetSortOrder"),
+            target = M.AnalyticsWidgetSortOrder,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AnalyticsMetricConfigurationOverrides", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+    },
+})
+
 M.RoutingCriteriaInputStep = schema.new({
     id = id.from(_N, "RoutingCriteriaInputStep"),
     type = "structure",
@@ -43232,6 +44463,90 @@ M.SearchAgentStatusesInput = schema.new({
             name = "SearchCriteria",
             target_id = id.from(_N, "AgentStatusSearchCriteria"),
             target = M.AgentStatusSearchCriteria,
+        }),
+    },
+})
+
+M.SearchAnalyticsDashboardsInput = schema.new({
+    id = id.from(_N, "SearchAnalyticsDashboardsRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        SearchFilter = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsInput", "SearchFilter"),
+            type = "structure",
+            name = "SearchFilter",
+            target_id = id.from(_N, "AnalyticsDashboardSearchFilter"),
+            target = M.AnalyticsDashboardSearchFilter,
+        }),
+        SearchCriteria = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsInput", "SearchCriteria"),
+            type = "structure",
+            name = "SearchCriteria",
+            target_id = id.from(_N, "AnalyticsDashboardSearchCriteria"),
+            target = M.AnalyticsDashboardSearchCriteria,
+        }),
+    },
+})
+
+M.SearchAnalyticsWidgetsInput = schema.new({
+    id = id.from(_N, "SearchAnalyticsWidgetsRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        SearchFilter = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsInput", "SearchFilter"),
+            type = "structure",
+            name = "SearchFilter",
+            target_id = id.from(_N, "AnalyticsWidgetSearchFilter"),
+            target = M.AnalyticsWidgetSearchFilter,
+        }),
+        SearchCriteria = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsInput", "SearchCriteria"),
+            type = "structure",
+            name = "SearchCriteria",
+            target_id = id.from(_N, "AnalyticsWidgetSearchCriteria"),
+            target = M.AnalyticsWidgetSearchCriteria,
         }),
     },
 })
@@ -45260,6 +46575,192 @@ M.EvaluationFormQuestion = schema.new({
     },
 })
 
+M.AnalyticsWidgetMetricConfiguration = schema.new({
+    id = id.from(_N, "AnalyticsWidgetMetricConfiguration"),
+    type = "structure",
+    members = {
+        Metrics = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "Metrics"),
+            type = "list",
+            name = "Metrics",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetMetric,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        DataSegments = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "DataSegments"),
+            type = "list",
+            name = "DataSegments",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDataSegment,
+        }),
+        Groupings = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "Groupings"),
+            type = "list",
+            name = "Groupings",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetGrouping,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "SortOrder"),
+            type = "structure",
+            name = "SortOrder",
+            target_id = id.from(_N, "AnalyticsWidgetSortOrder"),
+            target = M.AnalyticsWidgetSortOrder,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+        DefaultResourceType = schema.new({
+            id = id.from(_N, "AnalyticsWidgetMetricConfiguration", "DefaultResourceType"),
+            type = "string",
+            name = "DefaultResourceType",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AnalyticsWidgetDefinition = schema.new({
+    id = id.from(_N, "AnalyticsWidgetDefinition"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Category = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Category"),
+            type = "string",
+            name = "Category",
+            target_id = prelude.String.id,
+        }),
+        Presentation = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Presentation"),
+            type = "string",
+            name = "Presentation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MetricConfiguration = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "MetricConfiguration"),
+            type = "structure",
+            name = "MetricConfiguration",
+            target_id = id.from(_N, "AnalyticsWidgetMetricConfiguration"),
+            target = M.AnalyticsWidgetMetricConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        CreatedUser = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "CreatedUser"),
+            type = "union",
+            name = "CreatedUser",
+            target_id = id.from(_N, "CreatedByInfo"),
+            target = M.CreatedByInfo,
+        }),
+        LastModifiedRegion = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "LastModifiedRegion"),
+            type = "string",
+            name = "LastModifiedRegion",
+            target_id = prelude.String.id,
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastModifiedUser = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "LastModifiedUser"),
+            type = "union",
+            name = "LastModifiedUser",
+            target_id = id.from(_N, "CreatedByInfo"),
+            target = M.CreatedByInfo,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "AnalyticsWidgetDefinition", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
 M.Contact = schema.new({
     id = id.from(_N, "Contact"),
     type = "structure",
@@ -45603,6 +47104,147 @@ M.Contact = schema.new({
     },
 })
 
+M.CreateAnalyticsWidgetInput = schema.new({
+    id = id.from(_N, "CreateAnalyticsWidgetRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Presentation = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "Presentation"),
+            type = "string",
+            name = "Presentation",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MetricConfiguration = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "MetricConfiguration"),
+            type = "structure",
+            name = "MetricConfiguration",
+            target_id = id.from(_N, "AnalyticsWidgetMetricConfiguration"),
+            target = M.AnalyticsWidgetMetricConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateAnalyticsWidgetInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAnalyticsWidgetContentInput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsWidgetContentRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        WidgetId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "WidgetId"),
+            type = "string",
+            name = "WidgetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Presentation = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "Presentation"),
+            type = "string",
+            name = "Presentation",
+            target_id = prelude.String.id,
+        }),
+        MetricConfiguration = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "MetricConfiguration"),
+            type = "structure",
+            name = "MetricConfiguration",
+            target_id = id.from(_N, "AnalyticsWidgetMetricConfiguration"),
+            target = M.AnalyticsWidgetMetricConfiguration,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "UpdateAnalyticsWidgetContentInput", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+    },
+})
+
 M.ContactSearchSummary = schema.new({
     id = id.from(_N, "ContactSearchSummary"),
     type = "structure",
@@ -45721,6 +47363,78 @@ M.ContactSearchSummary = schema.new({
     },
 })
 
+M.AnalyticsDashboardMetricConfiguration = schema.new({
+    id = id.from(_N, "AnalyticsDashboardMetricConfiguration"),
+    type = "structure",
+    members = {
+        DataSegments = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "DataSegments"),
+            type = "list",
+            name = "DataSegments",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDataSegment,
+        }),
+        Groupings = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "Groupings"),
+            type = "list",
+            name = "Groupings",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetGrouping,
+        }),
+        Metrics = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "Metrics"),
+            type = "list",
+            name = "Metrics",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetMetric,
+        }),
+        SortOrder = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "SortOrder"),
+            type = "structure",
+            name = "SortOrder",
+            target_id = id.from(_N, "AnalyticsWidgetSortOrder"),
+            target = M.AnalyticsWidgetSortOrder,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+        DefaultResourceType = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "DefaultResourceType"),
+            type = "string",
+            name = "DefaultResourceType",
+            target_id = prelude.String.id,
+        }),
+        Overrides = schema.new({
+            id = id.from(_N, "AnalyticsDashboardMetricConfiguration", "Overrides"),
+            type = "structure",
+            name = "Overrides",
+            target_id = id.from(_N, "AnalyticsMetricConfigurationOverrides"),
+            target = M.AnalyticsMetricConfigurationOverrides,
+        }),
+    },
+})
+
+M.DescribeAnalyticsWidgetOutput = schema.new({
+    id = id.from(_N, "DescribeAnalyticsWidgetResponse"),
+    type = "structure",
+    members = {
+        Widget = schema.new({
+            id = id.from(_N, "DescribeAnalyticsWidgetOutput", "Widget"),
+            type = "structure",
+            name = "Widget",
+            target_id = id.from(_N, "AnalyticsWidgetDefinition"),
+            target = M.AnalyticsWidgetDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.DescribeContactOutput = schema.new({
     id = id.from(_N, "DescribeContactResponse"),
     type = "structure",
@@ -45752,6 +47466,35 @@ M.EvaluationFormItem = schema.new({
             name = "Question",
             target_id = id.from(_N, "EvaluationFormQuestion"),
             target = M.EvaluationFormQuestion,
+        }),
+    },
+})
+
+M.SearchAnalyticsWidgetsOutput = schema.new({
+    id = id.from(_N, "SearchAnalyticsWidgetsResponse"),
+    type = "structure",
+    members = {
+        Widgets = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsOutput", "Widgets"),
+            type = "list",
+            name = "Widgets",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsWidgetDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        ApproximateTotalCount = schema.new({
+            id = id.from(_N, "SearchAnalyticsWidgetsOutput", "ApproximateTotalCount"),
+            type = "long",
+            name = "ApproximateTotalCount",
+            target_id = prelude.Long.id,
         }),
     },
 })
@@ -45825,6 +47568,75 @@ M.EvaluationFormSection = schema.new({
             name = "Enablement",
             target_id = id.from(_N, "EvaluationFormItemEnablementConfiguration"),
             target = M.EvaluationFormItemEnablementConfiguration,
+        }),
+    },
+})
+
+M.AnalyticsDashboardWidget = schema.new({
+    id = id.from(_N, "AnalyticsDashboardWidget"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Presentation = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "Presentation"),
+            type = "string",
+            name = "Presentation",
+            target_id = prelude.String.id,
+        }),
+        FilterOptions = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "FilterOptions"),
+            type = "list",
+            name = "FilterOptions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterOption,
+        }),
+        MetricConfiguration = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "MetricConfiguration"),
+            type = "structure",
+            name = "MetricConfiguration",
+            target_id = id.from(_N, "AnalyticsDashboardMetricConfiguration"),
+            target = M.AnalyticsDashboardMetricConfiguration,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        RefId = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "RefId"),
+            type = "string",
+            name = "RefId",
+            target_id = prelude.String.id,
+        }),
+        Overrides = schema.new({
+            id = id.from(_N, "AnalyticsDashboardWidget", "Overrides"),
+            type = "string",
+            name = "Overrides",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -46418,6 +48230,373 @@ M.DescribeEvaluationFormOutput = schema.new({
     },
 })
 
+M.AnalyticsDashboardDefinition = schema.new({
+    id = id.from(_N, "AnalyticsDashboardDefinition"),
+    type = "structure",
+    members = {
+        Arn = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Id = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+        }),
+        Type = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Type"),
+            type = "string",
+            name = "Type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        DataSegments = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "DataSegments"),
+            type = "list",
+            name = "DataSegments",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDataSegment,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        FilterOptions = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "FilterOptions"),
+            type = "list",
+            name = "FilterOptions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterOption,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+        Widgets = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Widgets"),
+            type = "list",
+            name = "Widgets",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardWidget,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        CreatedUser = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "CreatedUser"),
+            type = "union",
+            name = "CreatedUser",
+            target_id = id.from(_N, "CreatedByInfo"),
+            target = M.CreatedByInfo,
+        }),
+        LastModifiedRegion = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "LastModifiedRegion"),
+            type = "string",
+            name = "LastModifiedRegion",
+            target_id = prelude.String.id,
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastModifiedUser = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "LastModifiedUser"),
+            type = "union",
+            name = "LastModifiedUser",
+            target_id = id.from(_N, "CreatedByInfo"),
+            target = M.CreatedByInfo,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "AnalyticsDashboardDefinition", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+    },
+})
+
+M.CreateAnalyticsDashboardInput = schema.new({
+    id = id.from(_N, "CreateAnalyticsDashboardRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        OwnerId = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "OwnerId"),
+            type = "string",
+            name = "OwnerId",
+            target_id = prelude.String.id,
+        }),
+        DataSegments = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "DataSegments"),
+            type = "list",
+            name = "DataSegments",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDataSegment,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+        FilterOptions = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "FilterOptions"),
+            type = "list",
+            name = "FilterOptions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterOption,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        Widgets = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "Widgets"),
+            type = "list",
+            name = "Widgets",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardWidget,
+        }),
+        ClientToken = schema.new({
+            id = id.from(_N, "CreateAnalyticsDashboardInput", "ClientToken"),
+            type = "string",
+            name = "ClientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.IDEMPOTENCY_TOKEN] = {},
+            },
+        }),
+    },
+})
+
+M.UpdateAnalyticsDashboardContentInput = schema.new({
+    id = id.from(_N, "UpdateAnalyticsDashboardContentRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DashboardId = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "DashboardId"),
+            type = "string",
+            name = "DashboardId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        DataSegments = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "DataSegments"),
+            type = "list",
+            name = "DataSegments",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDataSegment,
+        }),
+        Filters = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "Filters"),
+            type = "structure",
+            name = "Filters",
+            target_id = id.from(_N, "AnalyticsFilterSearchCriteria"),
+            target = M.AnalyticsFilterSearchCriteria,
+        }),
+        FilterOptions = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "FilterOptions"),
+            type = "list",
+            name = "FilterOptions",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsFilterOption,
+        }),
+        TemplateType = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "TemplateType"),
+            type = "string",
+            name = "TemplateType",
+            target_id = prelude.String.id,
+        }),
+        TemplateVersion = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "TemplateVersion"),
+            type = "integer",
+            name = "TemplateVersion",
+            target_id = prelude.Integer.id,
+        }),
+        Widgets = schema.new({
+            id = id.from(_N, "UpdateAnalyticsDashboardContentInput", "Widgets"),
+            type = "list",
+            name = "Widgets",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardWidget,
+        }),
+    },
+})
+
+M.DescribeAnalyticsDashboardOutput = schema.new({
+    id = id.from(_N, "DescribeAnalyticsDashboardResponse"),
+    type = "structure",
+    members = {
+        Dashboard = schema.new({
+            id = id.from(_N, "DescribeAnalyticsDashboardOutput", "Dashboard"),
+            type = "structure",
+            name = "Dashboard",
+            target_id = id.from(_N, "AnalyticsDashboardDefinition"),
+            target = M.AnalyticsDashboardDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SearchAnalyticsDashboardsOutput = schema.new({
+    id = id.from(_N, "SearchAnalyticsDashboardsResponse"),
+    type = "structure",
+    members = {
+        Dashboards = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsOutput", "Dashboards"),
+            type = "list",
+            name = "Dashboards",
+            target_id = prelude.Document.id,
+            list_member = M.AnalyticsDashboardDefinition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        ApproximateTotalCount = schema.new({
+            id = id.from(_N, "SearchAnalyticsDashboardsOutput", "ApproximateTotalCount"),
+            type = "long",
+            name = "ApproximateTotalCount",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do
     local s = _s as {string:any}
@@ -46833,6 +49012,30 @@ M.CreateAgentStatus = schema.operation({
     output = M.CreateAgentStatusOutput,
     traits = {
         [traits.HTTP] = { method = "PUT", path = "/agent-status/{InstanceId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAnalyticsDashboard = schema.operation({
+    id = id.from("com.amazonaws.connect", "CreateAnalyticsDashboard"),
+    input = M.CreateAnalyticsDashboardInput,
+    output = M.CreateAnalyticsDashboardOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/analytics-dashboards/{InstanceId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.CreateAnalyticsWidget = schema.operation({
+    id = id.from("com.amazonaws.connect", "CreateAnalyticsWidget"),
+    input = M.CreateAnalyticsWidgetInput,
+    output = M.CreateAnalyticsWidgetOutput,
+    traits = {
+        [traits.HTTP] = { method = "PUT", path = "/analytics-widgets/{InstanceId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -47355,6 +49558,30 @@ M.DeleteAllEntitySessions = schema.operation({
     },
 })
 
+M.DeleteAnalyticsDashboard = schema.operation({
+    id = id.from("com.amazonaws.connect", "DeleteAnalyticsDashboard"),
+    input = M.DeleteAnalyticsDashboardInput,
+    output = M.DeleteAnalyticsDashboardOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/analytics-dashboards/{InstanceId}/{DashboardId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DeleteAnalyticsWidget = schema.operation({
+    id = id.from("com.amazonaws.connect", "DeleteAnalyticsWidget"),
+    input = M.DeleteAnalyticsWidgetInput,
+    output = M.DeleteAnalyticsWidgetOutput,
+    traits = {
+        [traits.HTTP] = { method = "DELETE", path = "/analytics-widgets/{InstanceId}/{WidgetId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.DeleteAttachedFile = schema.operation({
     id = id.from("com.amazonaws.connect", "DeleteAttachedFile"),
     input = M.DeleteAttachedFileInput,
@@ -47853,6 +50080,30 @@ M.DescribeAgentStatus = schema.operation({
     output = M.DescribeAgentStatusOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/agent-status/{InstanceId}/{AgentStatusId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeAnalyticsDashboard = schema.operation({
+    id = id.from("com.amazonaws.connect", "DescribeAnalyticsDashboard"),
+    input = M.DescribeAnalyticsDashboardInput,
+    output = M.DescribeAnalyticsDashboardOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/analytics-dashboards/{InstanceId}/{DashboardId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DescribeAnalyticsWidget = schema.operation({
+    id = id.from("com.amazonaws.connect", "DescribeAnalyticsWidget"),
+    input = M.DescribeAnalyticsWidgetInput,
+    output = M.DescribeAnalyticsWidgetOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/analytics-widgets/{InstanceId}/{WidgetId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -48759,6 +51010,18 @@ M.ListAgentStatuses = schema.operation({
     },
 })
 
+M.ListAnalyticsDashboards = schema.operation({
+    id = id.from("com.amazonaws.connect", "ListAnalyticsDashboards"),
+    input = M.ListAnalyticsDashboardsInput,
+    output = M.ListAnalyticsDashboardsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/analytics-dashboards/{InstanceId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListAnalyticsDataAssociations = schema.operation({
     id = id.from("com.amazonaws.connect", "ListAnalyticsDataAssociations"),
     input = M.ListAnalyticsDataAssociationsInput,
@@ -48777,6 +51040,18 @@ M.ListAnalyticsDataLakeDataSets = schema.operation({
     output = M.ListAnalyticsDataLakeDataSetsOutput,
     traits = {
         [traits.HTTP] = { method = "GET", path = "/analytics-data/instance/{InstanceId}/datasets" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListAnalyticsWidgets = schema.operation({
+    id = id.from("com.amazonaws.connect", "ListAnalyticsWidgets"),
+    input = M.ListAnalyticsWidgetsInput,
+    output = M.ListAnalyticsWidgetsOutput,
+    traits = {
+        [traits.HTTP] = { method = "GET", path = "/analytics-widgets/{InstanceId}" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },
@@ -49743,6 +52018,30 @@ M.SearchAgentStatuses = schema.operation({
     },
 })
 
+M.SearchAnalyticsDashboards = schema.operation({
+    id = id.from("com.amazonaws.connect", "SearchAnalyticsDashboards"),
+    input = M.SearchAnalyticsDashboardsInput,
+    output = M.SearchAnalyticsDashboardsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/search-analytics-dashboards" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SearchAnalyticsWidgets = schema.operation({
+    id = id.from("com.amazonaws.connect", "SearchAnalyticsWidgets"),
+    input = M.SearchAnalyticsWidgetsInput,
+    output = M.SearchAnalyticsWidgetsOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/search-analytics-widgets" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.SearchAvailablePhoneNumbers = schema.operation({
     id = id.from("com.amazonaws.connect", "SearchAvailablePhoneNumbers"),
     input = M.SearchAvailablePhoneNumbersInput,
@@ -50457,6 +52756,54 @@ M.UpdateAgentStatus = schema.operation({
     output = M.UpdateAgentStatusOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/agent-status/{InstanceId}/{AgentStatusId}" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAnalyticsDashboardContent = schema.operation({
+    id = id.from("com.amazonaws.connect", "UpdateAnalyticsDashboardContent"),
+    input = M.UpdateAnalyticsDashboardContentInput,
+    output = M.UpdateAnalyticsDashboardContentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/analytics-dashboards/{InstanceId}/{DashboardId}/content" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAnalyticsDashboardMetadata = schema.operation({
+    id = id.from("com.amazonaws.connect", "UpdateAnalyticsDashboardMetadata"),
+    input = M.UpdateAnalyticsDashboardMetadataInput,
+    output = M.UpdateAnalyticsDashboardMetadataOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/analytics-dashboards/{InstanceId}/{DashboardId}/metadata" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAnalyticsWidgetContent = schema.operation({
+    id = id.from("com.amazonaws.connect", "UpdateAnalyticsWidgetContent"),
+    input = M.UpdateAnalyticsWidgetContentInput,
+    output = M.UpdateAnalyticsWidgetContentOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/analytics-widgets/{InstanceId}/{WidgetId}/content" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.UpdateAnalyticsWidgetMetadata = schema.operation({
+    id = id.from("com.amazonaws.connect", "UpdateAnalyticsWidgetMetadata"),
+    input = M.UpdateAnalyticsWidgetMetadataInput,
+    output = M.UpdateAnalyticsWidgetMetadataOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/analytics-widgets/{InstanceId}/{WidgetId}/metadata" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

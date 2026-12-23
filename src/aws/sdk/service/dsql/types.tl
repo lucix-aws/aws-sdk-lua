@@ -39,7 +39,7 @@ local record M
         metricGroup: string
     end
 
-    -- Defines the structure for multi-Region cluster configurations, including the set of linked clusters and, for a cluster that has a witness Region, the witness Region.
+    -- Defines the structure for multi-Region cluster configurations, including the peer clusters and, for a cluster that has a witness Region, the witness Region.
     record MultiRegionProperties
         -- The Amazon Web Services Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum. This property applies only to a multi-Region cluster that has two peer Regions and a witness Region. A multi-Region cluster that has three peer Regions has no witness Region and doesn't include this property.
         witnessRegion: string
@@ -79,6 +79,12 @@ local record M
         pointInTime: PointInTimeSource
     end
 
+    -- A major version to create a cluster on.
+    record CreateClusterVersionEntry
+        -- The major version, such as MVR.2026.1.
+        version: string
+    end
+
     record CreateClusterInput
         -- If enabled, you can't delete your cluster. You must first disable this property before you can delete your cluster.
         deletionProtectionEnabled: boolean
@@ -88,18 +94,24 @@ local record M
         tags: {string : string}
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, the subsequent retries with the same client token return the result from the original successful request and they have no additional effect. If you don't specify a client token, the Amazon Web Services SDK automatically generates one.
         clientToken: string
-        -- Specifies the multi-Region cluster configuration for the new cluster, such as the multiRegionEnabled setting, a witness Region, or a set of linked clusters. The members you provide depend on the cluster's topology.
+        -- Specifies the multi-Region cluster configuration for the new cluster, such as the multiRegionEnabled setting, a witness Region, or a set of peer clusters. The members you provide depend on the cluster's topology.
         multiRegionProperties: MultiRegionProperties
         -- An optional resource-based policy document in JSON format that defines access permissions for the cluster.
         policy: string
-        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period.
+        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period, unless the new cluster is ephemeral. You can't recover an ephemeral cluster to an earlier point in time. If you specify ephemeral, the recovery period is 0, even if you create the cluster from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
         recoveryPeriodInDays: number
-        -- The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
+        -- The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create an ephemeral copy of the source cluster, also specify ephemeral and earlyAccess. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
         source: ClusterSource
         -- The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed database metrics and logs to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
         metricGroups: {MetricGroupRequest}
         -- An optional field that controls whether to bypass the lockout prevention check. When set to true, this parameter allows you to apply a policy that might lock you out of the cluster. Use with caution.
         bypassPolicyLockoutSafetyCheck: boolean
+        -- The amount of time that the cluster exists before Aurora DSQL deletes it automatically, as an ISO 8601 duration such as PT12H or P3D. The maximum is 7 days (P7D). If you omit this parameter, the cluster isn't ephemeral. If you specify ephemeral, you must also specify at least one feature in earlyAccess. You can't create an ephemeral multi-Region cluster, and you can't change how long an ephemeral cluster exists after you create it. You can't recover an ephemeral cluster to an earlier point in time. Its recovery period is 0, even if you create it from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
+        ephemeral: string
+        -- The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, use the Aurora DSQL console. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral: To create an ephemeral cluster on a preview version, specify ephemeral, preview-versions in earlyAccess, and one preview version in versions. To create an ephemeral cluster from a source, specify ephemeral and version-upgrades in earlyAccess, and omit versions. You can't specify preview-versions together with source. You can't add or remove early-access features after you create the cluster.
+        earlyAccess: {string}
+        -- The major version to create the cluster on. Specify one version. If you omit this parameter, Aurora DSQL chooses the version. To create a cluster on a preview version, such as MVR.2026.1, also specify preview-versions in earlyAccess and a duration in ephemeral. You can't specify versions together with source. A cluster that you create from a source uses the source cluster's version.
+        versions: {CreateClusterVersionEntry}
     end
 
     enum EncryptionStatus
@@ -122,6 +134,12 @@ local record M
         kmsKeyArn: string
         -- The status of encryption for the cluster.
         encryptionStatus: string
+    end
+
+    -- Contains the details of an ephemeral cluster. An ephemeral cluster is a cluster that Aurora DSQL deletes automatically after a set time.
+    record EphemeralDetails
+        -- The time when Aurora DSQL deletes the cluster automatically.
+        clusterWillBeDeletedAt: number
     end
 
     -- A metric group that you enabled for advanced monitoring on a cluster.
@@ -152,6 +170,33 @@ local record M
         pointInTime: PointInTimeSourceDetails
     end
 
+    enum VersionAction
+        "DEFAULT"
+        "ALLOW"
+        "DRAIN"
+        "CANCEL"
+        "DECOMMISSION"
+    end
+
+    enum VersionStatus
+        "IN_PROGRESS"
+        "PENDING_MULTI_REGION_SYNC"
+        "COMPLETE"
+        "FAILED"
+    end
+
+    -- A major version of a cluster, with the most recent action for that version and the status of the action.
+    record VersionEntryResponse
+        -- The major version, such as MVR.2026.1.
+        version: string
+        -- The most recent action for the version. The following actions are available: DEFAULT The version accepts connections and is the default for new connections. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. CANCEL Aurora DSQL removes the version because the upgrade to it was canceled. DECOMMISSION Aurora DSQL retires the version permanently.
+        action: string
+        -- The status of the action. The following statuses are available: IN_PROGRESS The action is in progress. PENDING_MULTI_REGION_SYNC In a multi-Region cluster, the action is waiting for the peer clusters. COMPLETE The action is complete. FAILED The action failed.
+        status: string
+        -- More information about the status, such as why the action failed.
+        statusReason: string
+    end
+
     -- The output of a created cluster.
     record CreateClusterOutput
         -- The ID of the created cluster.
@@ -176,6 +221,12 @@ local record M
         source: ClusterSourceDetails
         -- The metric groups that you enabled for advanced monitoring on the created cluster.
         metricGroups: {MetricGroupResponse}
+        -- The major versions of the created cluster, with the action and status of each.
+        versions: {VersionEntryResponse}
+        -- When Aurora DSQL deletes the created cluster automatically. Absent if the cluster isn't ephemeral.
+        ephemeral: EphemeralDetails
+        -- The early-access features that you requested for the created cluster.
+        earlyAccess: {string}
     end
 
     -- The request processing has failed because of an unknown error, exception or failure.
@@ -316,7 +367,7 @@ local record M
         deletionProtectionEnabled: boolean
         -- The last point in time that Aurora DSQL keeps data for the cluster. It's close to the time when you deleted the cluster. Present only when the status is DELETING or DELETED.
         deletionTime: number
-        -- The current multi-Region cluster configuration, which includes the linked clusters and, for a cluster that has a witness Region, the witness Region.
+        -- The current multi-Region cluster configuration, which includes the peer clusters and, for a cluster that has a witness Region, the witness Region.
         multiRegionProperties: MultiRegionProperties
         tags: {string : string}
         -- The current encryption configuration details for the cluster.
@@ -333,6 +384,12 @@ local record M
         statusReason: ClusterStatusReason
         -- The metric groups that you enabled for advanced monitoring on the cluster. If you haven't enabled any metric groups, the list is empty.
         metricGroups: {MetricGroupResponse}
+        -- The major versions of the cluster. Each entry shows the version, the most recent action for it, and the status of that action.
+        versions: {VersionEntryResponse}
+        -- When Aurora DSQL deletes the cluster automatically. Present only on ephemeral clusters.
+        ephemeral: EphemeralDetails
+        -- The early-access features that are in effect on the cluster.
+        earlyAccess: {string}
     end
 
     record GetClusterPolicyInput
@@ -410,7 +467,7 @@ local record M
         clientToken: string
         -- The new multi-Region cluster configuration settings to be applied during an update operation.
         multiRegionProperties: MultiRegionProperties
-        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change.
+        -- The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change. You can't specify a value greater than 0 for an ephemeral cluster.
         recoveryPeriodInDays: number
         -- The complete set of metric groups to enable for advanced monitoring on the cluster. This list replaces the current set, so any metric group that you don't include is disabled. To disable all metric groups, specify an empty list ([]). If you omit this parameter, the current setting doesn't change. To view the metric groups enabled on a cluster, use GetCluster.
         metricGroups: {MetricGroupRequest}

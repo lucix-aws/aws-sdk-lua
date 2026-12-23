@@ -179,6 +179,12 @@ local record M
         MfaMethods: {MfaMethod}
     end
 
+    -- Contains details about a service that prevented an approval team from being deleted.
+    record DeletionFailureDetail
+        -- The name of the service that prevented the team from being deleted.
+        ServiceName: string
+    end
+
     enum ApprovalTeamStatus
         "ACTIVE"
         "INACTIVE"
@@ -196,6 +202,7 @@ local record M
         "UPDATE_FAILED_APPROVAL"
         "UPDATE_FAILED_ACTIVATION"
         "UPDATE_FAILED_VALIDATION"
+        "DELETE_PENDING_LOCKING"
         "DELETE_PENDING_APPROVAL"
         "DELETE_FAILED_APPROVAL"
         "DELETE_FAILED_VALIDATION"
@@ -254,6 +261,8 @@ local record M
         LastUpdateTime: number
         -- A PendingUpdate object. Contains details for the pending updates for the team, if applicable.
         PendingUpdate: PendingUpdate
+        -- An array of DeletionFailureDetail objects. Contains details about the services that prevented the team from being deleted. Returned only when the team's status code is DELETE_FAILED_VALIDATION.
+        DeletionFailureDetails: {DeletionFailureDetail}
     end
 
     record ListApprovalTeamsInput
