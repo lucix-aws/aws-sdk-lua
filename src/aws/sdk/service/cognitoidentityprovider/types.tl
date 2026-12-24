@@ -1896,6 +1896,11 @@ local record M
     record AdminRemoveUserFromGroupOutput
     end
 
+    enum AdminResetUserPasswordMessageActionType
+        "SEND"
+        "SUPPRESS"
+    end
+
     -- Represents the request to reset a user's password as an administrator.
     record AdminResetUserPasswordInput
         -- The ID of the user pool where you want to reset the user's password.
@@ -1926,6 +1931,10 @@ local record M
         -- Encrypt the ClientMetadata value. Don't send sensitive
         -- information in this parameter.
         ClientMetadata: {string : string}
+        -- Set to SUPPRESS to suppress sending the password-reset message. Set to
+        -- SEND, or omit this parameter, to send the user a message with a
+        -- password-reset code. You can specify only one value.
+        MessageAction: string
     end
 
     -- Represents the response from the server to reset a user password as an
@@ -2637,6 +2646,44 @@ local record M
         ResourceId: string
     end
 
+    record AssociateManagedLoginBrandingInput
+        -- The ID of the user pool that contains the branding style and the app client.
+        UserPoolId: string
+        -- The ID of the branding style that you want the app client to display.
+        ManagedLoginBrandingId: string
+        -- The ID of the app client that you want to display the requested branding style. Must
+        -- be an app client in the requested user pool.
+        ClientId: string
+    end
+
+    -- The assignment between a managed login branding style and a user pool app client. The
+    -- app client displays the style that it's assigned.
+    record ManagedLoginBrandingAssociationType
+        -- The ID of the user pool that contains the branding style and the app client.
+        UserPoolId: string
+        -- The ID of the branding style that the app client displays.
+        ManagedLoginBrandingId: string
+        -- The ID of the app client that displays the branding style.
+        ClientId: string
+        -- The date and time when the app client was assigned the branding style. When you move
+        -- an app client from one style to another, this is the date and time of the move. Amazon Cognito
+        -- returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601.
+        CreationDate: number
+    end
+
+    record AssociateManagedLoginBrandingOutput
+        -- The details of the assignment between the branding style and the app client.
+        ManagedLoginBrandingAssociation: ManagedLoginBrandingAssociationType
+    end
+
+    -- This exception is thrown if two or more modifications are happening
+    -- concurrently.
+    record ConcurrentModificationException
+        -- The message provided when the concurrent exception is thrown.
+        message: string
+    end
+
     record AssociateSoftwareTokenInput
         -- A valid access token that Amazon Cognito issued to the currently signed-in user. Must include a scope claim for
         -- aws.cognito.signin.user.admin.
@@ -2658,19 +2705,45 @@ local record M
         Session: string
     end
 
-    -- This exception is thrown if two or more modifications are happening
-    -- concurrently.
-    record ConcurrentModificationException
-        -- The message provided when the concurrent exception is thrown.
-        message: string
-    end
-
     -- This exception is thrown when WAF doesn't allow your request based on a web
     -- ACL that's associated with your user pool.
     record ForbiddenException
         -- The message returned when WAF doesn't allow your request based on a web ACL
         -- that's associated with your user pool.
         message: string
+    end
+
+    record AssociateTermsInput
+        -- The ID of the user pool that contains the terms documents and the app client.
+        UserPoolId: string
+        -- The ID of the terms documents that you want the app client to display.
+        TermsId: string
+        -- The ID of the app client that you want to display the requested terms documents. Must
+        -- be an app client in the requested user pool.
+        ClientId: string
+    end
+
+    -- The assignment between a set of terms documents and a user pool app client. The
+    -- sign-up page of managed login for the app client displays links to the documents that
+    -- it's assigned. For more information, see Terms documents.
+    record TermsAssociationType
+        -- The ID of the user pool that contains the terms documents and the app client.
+        UserPoolId: string
+        -- The ID of the terms documents that the app client displays.
+        TermsId: string
+        -- The ID of the app client that displays the terms documents.
+        ClientId: string
+        -- The date and time when the app client was assigned the terms documents. When you move
+        -- an app client from one set of terms documents to another with the same
+        -- TermsName, this is the date and time of the move. Amazon Cognito returns this
+        -- timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601.
+        CreationDate: number
+    end
+
+    record AssociateTermsOutput
+        -- The details of the assignment between the terms documents and the app client.
+        TermsAssociation: TermsAssociationType
     end
 
     enum VerifiedAttributeType
@@ -3041,16 +3114,22 @@ local record M
         -- A friendly name for the CIMD policy.
         PolicyName: string
         -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
-        -- that it retrieved from a URL that matches the policy. The value must be between 86,400
-        -- seconds (one day) and 31,556,952 seconds (one year).
+        -- when the document's Cache-Control header doesn't set a
+        -- max-age between one day and one year. When the header sets a
+        -- max-age in that range, Amazon Cognito uses the header value instead. The value must
+        -- be between 86,400 seconds (one day) and 31,556,952 seconds (one year). If you don't
+        -- set a value, the default is 86,400 seconds.
         CacheDuration: number
         -- One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document
-        -- URL only when it matches one of these patterns. Patterns can contain the *
-        -- wildcard character.
+        -- URL only when it matches one of these patterns. Each pattern can contain at most one
+        -- * wildcard, which must replace a whole domain label or path segment. For
+        -- example, https://*.example.com/client.json or
+        -- https://client.example.com/cimd/*.
         URLPatterns: {string}
     end
 
-    -- The configuration of a Client ID Metadata Document (CIMD) policy.
+    -- The configuration of a Client ID Metadata Document (CIMD) policy, including its app
+    -- client, name, cache duration, and URL patterns.
     record CIMDPolicyType
         -- The ID of the user pool that contains the CIMD policy.
         UserPoolId: string
@@ -3062,13 +3141,18 @@ local record M
         -- The friendly name of the CIMD policy.
         PolicyName: string
         -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
-        -- that it retrieved from a URL that matches the policy.
+        -- when the document's Cache-Control header doesn't set a
+        -- max-age between one day and one year. When the header sets a
+        -- max-age in that range, Amazon Cognito uses the header value instead.
         CacheDuration: number
-        -- The HTTPS URL patterns that a client ID metadata document URL must match.
+        -- The HTTPS URL patterns that a client ID metadata document URL must match. Each
+        -- pattern contains at most one * wildcard.
         URLPatterns: {string}
-        -- The date and time when the CIMD policy was created.
+        -- The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         CreationDate: number
-        -- The date and time when the CIMD policy was last modified.
+        -- The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         LastModifiedDate: number
     end
 
@@ -3393,9 +3477,14 @@ local record M
     record CreateManagedLoginBrandingInput
         -- The ID of the user pool where you want to create a new branding style.
         UserPoolId: string
-        -- The app client that you want to create the branding style for. Each style is linked to
-        -- an app client until you delete it.
+        -- The app client that you want to display the new branding style. Must be an app client
+        -- in the requested user pool.
+        -- When you omit this parameter, Amazon Cognito creates the style without an app client. Assign it
+        -- to app clients later with .
         ClientId: string
+        -- A friendly name that identifies the new branding style in responses and in the branding editor. When
+        -- you reuse a style across app clients, a name tells you what the style is for.
+        ManagedLoginBrandingName: string
         -- When true, applies the default branding style options. These default options are
         -- managed by Amazon Cognito. You can modify them later in the branding editor.
         -- When you specify true for this option, you must also omit values for
@@ -3416,10 +3505,14 @@ local record M
         Assets: {AssetType}
     end
 
-    -- A managed login branding style that's assigned to a user pool app client.
+    -- A managed login branding style in a user pool. You can assign a style to multiple app
+    -- clients, and a style can have no app clients.
     record ManagedLoginBrandingType
         -- The ID of the managed login branding style.
         ManagedLoginBrandingId: string
+        -- The friendly name of the branding style. Amazon Cognito returns this name in responses and displays it in the branding
+        -- editor.
+        ManagedLoginBrandingName: string
         -- The user pool where the branding style is assigned.
         UserPoolId: string
         -- When true, applies the default branding style options. This option reverts to default
@@ -3534,8 +3627,10 @@ local record M
     record CreateTermsInput
         -- The ID of the user pool where you want to create terms documents.
         UserPoolId: string
-        -- The ID of the app client where you want to create terms documents. Must be an app
-        -- client in the requested user pool.
+        -- The ID of the app client that you want to display the new terms documents. Must be an
+        -- app client in the requested user pool.
+        -- When you omit this parameter, Amazon Cognito creates the terms documents without an app client.
+        -- Assign them to app clients later with .
         ClientId: string
         -- A friendly name for the document that you want to create in the current request. Must
         -- begin with terms-of-use or privacy-policy as identification of
@@ -3560,7 +3655,8 @@ local record M
         TermsId: string
         -- The ID of the user pool that contains the terms documents.
         UserPoolId: string
-        -- The ID of the app client that the terms documents are assigned to.
+        -- The ID of the app client that displays the terms documents. When the terms documents
+        -- have no app client, Amazon Cognito returns an empty string.
         ClientId: string
         -- The type and friendly name of the terms documents.
         TermsName: string
@@ -4752,11 +4848,17 @@ local record M
         -- After your user authenticates in your app, their access token authorizes them to set or
         -- modify their own attribute value for any attribute in this list.
         -- When you don't specify the WriteAttributes for your app client, your
-        -- app can write the values of the Standard attributes of your user pool. When your user
-        -- pool has write access to these default attributes, WriteAttributes
+        -- app can write the values of all standard and custom attributes of your user pool. When
+        -- your user pool has write access to these default attributes, WriteAttributes
         -- doesn't return any information. Amazon Cognito only populates
         -- WriteAttributes in the API response if you have specified your own
         -- custom set of write attributes.
+        -- User attributes are shared by all app clients in a user pool. A value that a user
+        -- writes through one app client appears in the tokens that every app client issues for
+        -- that user. If you use an attribute for authorization decisions, for example as a
+        -- principal tag in an identity pool, remove that attribute from the
+        -- WriteAttributes of every app client in your user pool. For more information,
+        -- see Using attributes for access control.
         -- If your app client allows users to sign in through an IdP, this array must include all
         -- attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when
         -- users sign in to your application through an IdP. If your app client does not have write
@@ -4951,7 +5053,18 @@ local record M
         ClientName: string
         -- The ID of the app client.
         ClientId: string
-        -- The app client secret.
+        -- The app client secret. Amazon Cognito returns this value only for the secret that it generated
+        -- when you created the app client, and only until you delete that secret. Amazon Cognito
+        -- doesn't return this value in the following cases:
+        -- You provided a custom ClientSecret when you created the app
+        -- client.
+        -- You deleted the app client's original secret with
+        -- DeleteUserPoolClientSecret.
+        -- Amazon Cognito manages the app client's secret in Amazon Web Services Secrets Manager. Amazon Cognito
+        -- returns ClientSecretArn instead.
+        -- Amazon Cognito never returns a secret that you added with
+        -- AddUserPoolClientSecret in this field. When an app client has two
+        -- active secrets, this field contains the original secret.
         ClientSecret: string
         -- The Amazon Resource Name (ARN) of the Amazon Web Services Secrets
         -- Manager secret that stores this app client's secret, when Amazon Cognito manages
@@ -5026,11 +5139,17 @@ local record M
         -- After your user authenticates in your app, their access token authorizes them to set or
         -- modify their own attribute value for any attribute in this list.
         -- When you don't specify the WriteAttributes for your app client, your
-        -- app can write the values of the Standard attributes of your user pool. When your user
-        -- pool has write access to these default attributes, WriteAttributes
+        -- app can write the values of all standard and custom attributes of your user pool. When
+        -- your user pool has write access to these default attributes, WriteAttributes
         -- doesn't return any information. Amazon Cognito only populates
         -- WriteAttributes in the API response if you have specified your own
         -- custom set of write attributes.
+        -- User attributes are shared by all app clients in a user pool. A value that a user
+        -- writes through one app client appears in the tokens that every app client issues for
+        -- that user. If you use an attribute for authorization decisions, for example as a
+        -- principal tag in an identity pool, remove that attribute from the
+        -- WriteAttributes of every app client in your user pool. For more information,
+        -- see Using attributes for access control.
         -- If your app client allows users to sign in through an IdP, this array must include all
         -- attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when
         -- users sign in to your application through an IdP. If your app client does not have write
@@ -5838,6 +5957,32 @@ local record M
         DomainDescription: DomainDescriptionType
     end
 
+    record DisassociateManagedLoginBrandingInput
+        -- The ID of the user pool that contains the branding style and the app client.
+        UserPoolId: string
+        -- The ID of the branding style that you want the app client to stop displaying.
+        ManagedLoginBrandingId: string
+        -- The ID of the app client that you want to stop displaying the requested branding
+        -- style.
+        ClientId: string
+    end
+
+    record DisassociateManagedLoginBrandingOutput
+    end
+
+    record DisassociateTermsInput
+        -- The ID of the user pool that contains the terms documents and the app client.
+        UserPoolId: string
+        -- The ID of the terms documents that you want the app client to stop displaying.
+        TermsId: string
+        -- The ID of the app client that you want to stop displaying the requested terms
+        -- documents.
+        ClientId: string
+    end
+
+    record DisassociateTermsOutput
+    end
+
     -- Represents the request to forget the device.
     record ForgetDeviceInput
         -- A valid access token that Amazon Cognito issued to the currently signed-in user. Must include a scope claim for
@@ -6002,7 +6147,8 @@ local record M
         ClientSecret: string
         -- The token that you want to exchange for a new token. This is the credential that
         -- represents the identity of the party on behalf of whom the request is being
-        -- made.
+        -- made. If you use a Amazon Cognito token, use one that belongs to the user pool of the app
+        -- client that you use to make the request.
         SubjectToken: string
         -- The type of the SubjectToken that you want to exchange. Valid
         -- values:
@@ -6020,7 +6166,8 @@ local record M
         -- behalf of the user. When you provide an ActorToken, the token that
         -- Amazon Cognito issues carries an act claim that identifies the intermediary,
         -- so that downstream services can distinguish a user acting directly from an
-        -- intermediary acting on the user's behalf.
+        -- intermediary acting on the user's behalf. This token is subject to the same user
+        -- pool restriction as SubjectToken.
         ActorToken: string
         -- The type of the ActorToken that you provide. Required when you
         -- provide an ActorToken. Valid values:
@@ -6220,8 +6367,8 @@ local record M
         -- API_CATEGORY.
         LimitClass: string
         -- The attributes that identify the specific limit. For API rate limits, specify the
-        -- Category key with a value like UserAuthentication or
-        -- UserCreation.
+        -- Category key with a value like UserAuthentication,
+        -- UserFederation, or UserCreation.
         Attributes: {string : string}
     end
 
@@ -6879,11 +7026,11 @@ local record M
     record ListCIMDPoliciesInput
         -- The ID of the user pool whose CIMD policies you want to list.
         UserPoolId: string
-        -- This API operation returns a limited number of results. The pagination token is an
-        -- identifier that you can present in an additional API request with the same parameters.
-        -- When you include the pagination token, Amazon Cognito returns the next set of
-        -- items after the current list. Subsequent requests return a new pagination token. By
-        -- use of this token, you can paginate through the full list of items.
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
         NextToken: string
         -- The maximum number of CIMD policies that you want Amazon Cognito to return in the
         -- response.
@@ -6900,19 +7047,22 @@ local record M
         -- The friendly name of the CIMD policy.
         PolicyName: string
         -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
-        -- that it retrieved from a URL that matches the policy.
+        -- when the document's Cache-Control header doesn't set a
+        -- max-age between one day and one year. When the header sets a
+        -- max-age in that range, Amazon Cognito uses the header value instead.
         CacheDuration: number
-        -- The date and time when the CIMD policy was created.
+        -- The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         CreationDate: number
-        -- The date and time when the CIMD policy was last modified.
+        -- The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         LastModifiedDate: number
     end
 
     record ListCIMDPoliciesOutput
-        -- The identifier that Amazon Cognito returned with the previous request to this
-        -- operation. When you include a pagination token in your request, Amazon Cognito returns
-        -- the next set of items in the list. By use of this token, you can paginate through the
-        -- full list of items.
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
         NextToken: string
         -- A summary of each CIMD policy in the user pool.
         CIMDPolicies: {CIMDPolicySummaryType}
@@ -6924,11 +7074,11 @@ local record M
         -- The ID of the CIMD policy whose client metadata document URLs you want to
         -- list.
         CIMDPolicyId: string
-        -- This API operation returns a limited number of results. The pagination token is an
-        -- identifier that you can present in an additional API request with the same parameters.
-        -- When you include the pagination token, Amazon Cognito returns the next set of
-        -- items after the current list. Subsequent requests return a new pagination token. By
-        -- use of this token, you can paginate through the full list of items.
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
         NextToken: string
         -- The maximum number of URLs that you want Amazon Cognito to return in the
         -- response.
@@ -6941,17 +7091,18 @@ local record M
         -- The client metadata document URL.
         URL: string
         -- The date and time when Amazon Cognito cached the client metadata document from this
-        -- URL.
+        -- URL. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         CachedDate: number
-        -- The date and time when the cached client metadata document expires.
+        -- The date and time when the cached client metadata document expires. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
         ExpirationDate: number
     end
 
     record ListClientMetadataURLsOutput
-        -- The identifier that Amazon Cognito returned with the previous request to this
-        -- operation. When you include a pagination token in your request, Amazon Cognito returns
-        -- the next set of items in the list. By use of this token, you can paginate through the
-        -- full list of items.
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
         NextToken: string
         -- The client metadata document URLs for the CIMD policy, with the cache state of each
         -- URL.
@@ -7040,6 +7191,76 @@ local record M
         -- An array of the IdPs in your user pool. For each, the response includes identifiers,
         -- the IdP name and type, and trust-relationship details like the issuer URL.
         Providers: {ProviderDescription}
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
+        NextToken: string
+    end
+
+    record ListManagedLoginBrandingAssociationsInput
+        -- The ID of the user pool that contains the branding style.
+        UserPoolId: string
+        -- The ID of the branding style whose app clients you want to list.
+        ManagedLoginBrandingId: string
+        -- The maximum number of app clients that you want Amazon Cognito to return in the response. When
+        -- you don't provide a value, Amazon Cognito returns up to 60 app clients.
+        MaxResults: number
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
+        NextToken: string
+    end
+
+    record ListManagedLoginBrandingAssociationsOutput
+        -- The assignments between the requested branding style and the app clients that display
+        -- it.
+        ManagedLoginBrandingAssociations: {ManagedLoginBrandingAssociationType}
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
+        NextToken: string
+    end
+
+    record ListManagedLoginBrandingsInput
+        -- The ID of the user pool where you want to list branding styles.
+        UserPoolId: string
+        -- The maximum number of branding styles that you want Amazon Cognito to return in the response.
+        -- When you don't provide a value, Amazon Cognito returns up to 60 branding styles.
+        MaxResults: number
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
+        NextToken: string
+    end
+
+    -- A summary of a managed login branding style. Doesn't include the style's settings and
+    -- assets.
+    record ManagedLoginBrandingsDescriptionType
+        -- The ID of the branding style.
+        ManagedLoginBrandingId: string
+        -- The friendly name of the branding style.
+        ManagedLoginBrandingName: string
+        -- The ID of the user pool that contains the branding style.
+        UserPoolId: string
+        -- Specifies whether the style applies the default branding style options that are
+        -- managed by Amazon Cognito.
+        UseCognitoProvidedValues: boolean
+        -- The date and time when the item was created. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
+        CreationDate: number
+        -- The date and time when the item was modified. Amazon Cognito returns this timestamp in UNIX epoch time format. Your SDK might render the output in a
+        -- human-readable format like ISO 8601 or a Java Date object.
+        LastModifiedDate: number
+    end
+
+    record ListManagedLoginBrandingsOutput
+        -- A summary of each branding style in the requested user pool. Includes the unique
+        -- identifier for later changes to a style.
+        ManagedLoginBrandings: {ManagedLoginBrandingsDescriptionType}
         -- The identifier that Amazon Cognito returned with the previous request to this operation. When
         -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
         -- the list. By use of this token, you can paginate through the full list of items.
@@ -7154,6 +7375,32 @@ local record M
         -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
         -- Subsequent requests return a new pagination token. By use of this token, you can paginate
         -- through the full list of items.
+        NextToken: string
+    end
+
+    record ListTermsAssociationsInput
+        -- The ID of the user pool that contains the terms documents.
+        UserPoolId: string
+        -- The ID of the terms documents whose app clients you want to list.
+        TermsId: string
+        -- The maximum number of app clients that you want Amazon Cognito to return in the response. When
+        -- you don't provide a value, Amazon Cognito returns up to 60 app clients.
+        MaxResults: number
+        -- This API operation returns a limited number of results. The pagination token is
+        -- an identifier that you can present in an additional API request with the same parameters. When
+        -- you include the pagination token, Amazon Cognito returns the next set of items after the current list.
+        -- Subsequent requests return a new pagination token. By use of this token, you can paginate
+        -- through the full list of items.
+        NextToken: string
+    end
+
+    record ListTermsAssociationsOutput
+        -- The assignments between the requested terms documents and the app clients that display
+        -- them.
+        TermsAssociations: {TermsAssociationType}
+        -- The identifier that Amazon Cognito returned with the previous request to this operation. When
+        -- you include a pagination token in your request, Amazon Cognito returns the next set of items in
+        -- the list. By use of this token, you can paginate through the full list of items.
         NextToken: string
     end
 
@@ -8300,15 +8547,20 @@ local record M
         CIMDPolicyId: string
         -- The ID of the app client that you want to associate with the CIMD policy.
         ClientId: string
-        -- A friendly name for the CIMD policy.
+        -- A friendly name for the CIMD policy. If you don't set a value, Amazon Cognito keeps the current name.
         PolicyName: string
         -- The length of time, in seconds, that Amazon Cognito caches a client metadata document
-        -- that it retrieved from a URL that matches the policy. The value must be between 86,400
-        -- seconds (one day) and 31,556,952 seconds (one year).
+        -- when the document's Cache-Control header doesn't set a
+        -- max-age between one day and one year. When the header sets a
+        -- max-age in that range, Amazon Cognito uses the header value instead. The value must
+        -- be between 86,400 seconds (one day) and 31,556,952 seconds (one year). If you don't set a value, Amazon Cognito keeps the
+        -- current cache duration.
         CacheDuration: number
         -- One to five HTTPS URL patterns. Amazon Cognito accepts a client ID metadata document
-        -- URL only when it matches one of these patterns. Patterns can contain the *
-        -- wildcard character.
+        -- URL only when it matches one of these patterns. Each pattern can contain at most one
+        -- * wildcard, which must replace a whole domain label or path segment. For
+        -- example, https://*.example.com/client.json or
+        -- https://client.example.com/cimd/*.
         URLPatterns: {string}
     end
 
@@ -8335,9 +8587,10 @@ local record M
         CIMDPolicyId: string
         -- The client metadata document URL whose cache state you want to change.
         URL: string
-        -- The action to take on the cached client metadata document. REFRESH
-        -- retrieves the document from the URL again. INVALIDATE removes the cached
-        -- document.
+        -- The action to take on the cached client metadata document. Valid values are as
+        -- follows:
+        -- REFRESH: Retrieve the document from the URL again.
+        -- INVALIDATE: Remove the cached document.
         Action: string
     end
 
@@ -8525,6 +8778,10 @@ local record M
         UserPoolId: string
         -- The ID of the managed login branding style that you want to update.
         ManagedLoginBrandingId: string
+        -- The new friendly name that you want to apply to the requested branding style. Amazon Cognito
+        -- returns this name in responses and
+        -- displays it in the branding editor.
+        ManagedLoginBrandingName: string
         -- When true, applies the default branding style options. This option
         -- reverts to default style options that are managed by Amazon Cognito. You can modify them later in
         -- the branding editor.
@@ -8597,7 +8854,8 @@ local record M
         TermsId: string
         -- The ID of the user pool that contains the terms that you want to update.
         UserPoolId: string
-        -- The new name that you want to apply to the requested terms documents.
+        -- The new name that you want to apply to the requested terms documents. You can't
+        -- rename terms documents that more than one app client displays.
         TermsName: string
         -- This parameter is reserved for future use and currently accepts only one value.
         TermsSource: string
@@ -8863,11 +9121,17 @@ local record M
         -- After your user authenticates in your app, their access token authorizes them to set or
         -- modify their own attribute value for any attribute in this list.
         -- When you don't specify the WriteAttributes for your app client, your
-        -- app can write the values of the Standard attributes of your user pool. When your user
-        -- pool has write access to these default attributes, WriteAttributes
+        -- app can write the values of all standard and custom attributes of your user pool. When
+        -- your user pool has write access to these default attributes, WriteAttributes
         -- doesn't return any information. Amazon Cognito only populates
         -- WriteAttributes in the API response if you have specified your own
         -- custom set of write attributes.
+        -- User attributes are shared by all app clients in a user pool. A value that a user
+        -- writes through one app client appears in the tokens that every app client issues for
+        -- that user. If you use an attribute for authorization decisions, for example as a
+        -- principal tag in an identity pool, remove that attribute from the
+        -- WriteAttributes of every app client in your user pool. For more information,
+        -- see Using attributes for access control.
         -- If your app client allows users to sign in through an IdP, this array must include all
         -- attributes that you have mapped to IdP attributes. Amazon Cognito updates mapped attributes when
         -- users sign in to your application through an IdP. If your app client does not have write

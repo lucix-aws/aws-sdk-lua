@@ -96,11 +96,17 @@ M.ClientMetadataURLListType = schema.new({ type = "list", list_member = M.Client
 
 M.ProvidersListType = schema.new({ type = "list", list_member = M.ProviderDescription })
 
+M.ManagedLoginBrandingAssociationListType = schema.new({ type = "list", list_member = M.ManagedLoginBrandingAssociationType })
+
+M.ManagedLoginBrandingsDescriptionListType = schema.new({ type = "list", list_member = M.ManagedLoginBrandingsDescriptionType })
+
 M.RestorationListType = schema.new({ type = "list", list_member = M.RestorationDescriptionType })
 
 M.ResourceServersListType = schema.new({ type = "list", list_member = M.ResourceServerType })
 
 M.TermsDescriptionListType = schema.new({ type = "list", list_member = M.TermsDescriptionType })
+
+M.TermsAssociationListType = schema.new({ type = "list", list_member = M.TermsAssociationType })
 
 M.UserImportJobsListType = schema.new({ type = "list", list_member = M.UserImportJobType })
 
@@ -2763,6 +2769,12 @@ M.AdminResetUserPasswordInput = schema.new({
             map_key = prelude.String,
             map_value = prelude.String,
         }),
+        MessageAction = schema.new({
+            id = id.from(_N, "AdminResetUserPasswordInput", "MessageAction"),
+            type = "string",
+            name = "MessageAction",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -3498,6 +3510,116 @@ M.AssetType = schema.new({
     },
 })
 
+M.AssociateManagedLoginBrandingInput = schema.new({
+    id = id.from(_N, "AssociateManagedLoginBrandingRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "AssociateManagedLoginBrandingInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ManagedLoginBrandingId = schema.new({
+            id = id.from(_N, "AssociateManagedLoginBrandingInput", "ManagedLoginBrandingId"),
+            type = "string",
+            name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "AssociateManagedLoginBrandingInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ManagedLoginBrandingAssociationType = schema.new({
+    id = id.from(_N, "ManagedLoginBrandingAssociationType"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingAssociationType", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ManagedLoginBrandingId = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingAssociationType", "ManagedLoginBrandingId"),
+            type = "string",
+            name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingAssociationType", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingAssociationType", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateManagedLoginBrandingOutput = schema.new({
+    id = id.from(_N, "AssociateManagedLoginBrandingResponse"),
+    type = "structure",
+    members = {
+        ManagedLoginBrandingAssociation = schema.new({
+            id = id.from(_N, "AssociateManagedLoginBrandingOutput", "ManagedLoginBrandingAssociation"),
+            type = "structure",
+            name = "ManagedLoginBrandingAssociation",
+            target_id = id.from(_N, "ManagedLoginBrandingAssociationType"),
+            target = M.ManagedLoginBrandingAssociationType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.ConcurrentModificationException = schema.new({
+    id = id.from(_N, "ConcurrentModificationException"),
+    type = "structure",
+    traits = {
+        [traits.ERROR] = { value = "client" },
+    },
+    members = {
+        message = schema.new({
+            id = id.from(_N, "ConcurrentModificationException", "message"),
+            type = "string",
+            name = "message",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.AssociateSoftwareTokenInput = schema.new({
     id = id.from(_N, "AssociateSoftwareTokenRequest"),
     type = "structure",
@@ -3536,22 +3658,6 @@ M.AssociateSoftwareTokenOutput = schema.new({
     },
 })
 
-M.ConcurrentModificationException = schema.new({
-    id = id.from(_N, "ConcurrentModificationException"),
-    type = "structure",
-    traits = {
-        [traits.ERROR] = { value = "client" },
-    },
-    members = {
-        message = schema.new({
-            id = id.from(_N, "ConcurrentModificationException", "message"),
-            type = "string",
-            name = "message",
-            target_id = prelude.String.id,
-        }),
-    },
-})
-
 M.ForbiddenException = schema.new({
     id = id.from(_N, "ForbiddenException"),
     type = "structure",
@@ -3564,6 +3670,100 @@ M.ForbiddenException = schema.new({
             type = "string",
             name = "message",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.AssociateTermsInput = schema.new({
+    id = id.from(_N, "AssociateTermsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "AssociateTermsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TermsId = schema.new({
+            id = id.from(_N, "AssociateTermsInput", "TermsId"),
+            type = "string",
+            name = "TermsId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "AssociateTermsInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TermsAssociationType = schema.new({
+    id = id.from(_N, "TermsAssociationType"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "TermsAssociationType", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TermsId = schema.new({
+            id = id.from(_N, "TermsAssociationType", "TermsId"),
+            type = "string",
+            name = "TermsId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "TermsAssociationType", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "TermsAssociationType", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AssociateTermsOutput = schema.new({
+    id = id.from(_N, "AssociateTermsResponse"),
+    type = "structure",
+    members = {
+        TermsAssociation = schema.new({
+            id = id.from(_N, "AssociateTermsOutput", "TermsAssociation"),
+            type = "structure",
+            name = "TermsAssociation",
+            target_id = id.from(_N, "TermsAssociationType"),
+            target = M.TermsAssociationType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -4514,8 +4714,14 @@ M.CreateManagedLoginBrandingInput = schema.new({
             name = "ClientId",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
+        }),
+        ManagedLoginBrandingName = schema.new({
+            id = id.from(_N, "CreateManagedLoginBrandingInput", "ManagedLoginBrandingName"),
+            type = "string",
+            name = "ManagedLoginBrandingName",
+            target_id = prelude.String.id,
         }),
         UseCognitoProvidedValues = schema.new({
             id = id.from(_N, "CreateManagedLoginBrandingInput", "UseCognitoProvidedValues"),
@@ -4550,6 +4756,12 @@ M.ManagedLoginBrandingType = schema.new({
             id = id.from(_N, "ManagedLoginBrandingType", "ManagedLoginBrandingId"),
             type = "string",
             name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+        }),
+        ManagedLoginBrandingName = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingType", "ManagedLoginBrandingName"),
+            type = "string",
+            name = "ManagedLoginBrandingName",
             target_id = prelude.String.id,
         }),
         UserPoolId = schema.new({
@@ -4765,7 +4977,7 @@ M.CreateTermsInput = schema.new({
             name = "ClientId",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
         }),
         TermsName = schema.new({
@@ -4834,7 +5046,7 @@ M.TermsType = schema.new({
             name = "ClientId",
             target_id = prelude.String.id,
             traits = {
-                [traits.REQUIRED] = {},
+                [traits.DEFAULT] = { value = "" },
             },
         }),
         TermsName = schema.new({
@@ -7998,6 +8210,84 @@ M.DescribeUserPoolDomainOutput = schema.new({
     },
 })
 
+M.DisassociateManagedLoginBrandingInput = schema.new({
+    id = id.from(_N, "DisassociateManagedLoginBrandingRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "DisassociateManagedLoginBrandingInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ManagedLoginBrandingId = schema.new({
+            id = id.from(_N, "DisassociateManagedLoginBrandingInput", "ManagedLoginBrandingId"),
+            type = "string",
+            name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "DisassociateManagedLoginBrandingInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateManagedLoginBrandingOutput = schema.new({
+    id = id.from(_N, "DisassociateManagedLoginBrandingResponse"),
+    type = "structure",
+})
+
+M.DisassociateTermsInput = schema.new({
+    id = id.from(_N, "DisassociateTermsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "DisassociateTermsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TermsId = schema.new({
+            id = id.from(_N, "DisassociateTermsInput", "TermsId"),
+            type = "string",
+            name = "TermsId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ClientId = schema.new({
+            id = id.from(_N, "DisassociateTermsInput", "ClientId"),
+            type = "string",
+            name = "ClientId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.DisassociateTermsOutput = schema.new({
+    id = id.from(_N, "DisassociateTermsResponse"),
+    type = "structure",
+})
+
 M.ForgetDeviceInput = schema.new({
     id = id.from(_N, "ForgetDeviceRequest"),
     type = "structure",
@@ -9875,6 +10165,163 @@ M.ListIdentityProvidersOutput = schema.new({
     },
 })
 
+M.ListManagedLoginBrandingAssociationsInput = schema.new({
+    id = id.from(_N, "ListManagedLoginBrandingAssociationsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ManagedLoginBrandingId = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsInput", "ManagedLoginBrandingId"),
+            type = "string",
+            name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListManagedLoginBrandingAssociationsOutput = schema.new({
+    id = id.from(_N, "ListManagedLoginBrandingAssociationsResponse"),
+    type = "structure",
+    members = {
+        ManagedLoginBrandingAssociations = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsOutput", "ManagedLoginBrandingAssociations"),
+            type = "list",
+            name = "ManagedLoginBrandingAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.ManagedLoginBrandingAssociationType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingAssociationsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListManagedLoginBrandingsInput = schema.new({
+    id = id.from(_N, "ListManagedLoginBrandingsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ManagedLoginBrandingsDescriptionType = schema.new({
+    id = id.from(_N, "ManagedLoginBrandingsDescriptionType"),
+    type = "structure",
+    members = {
+        ManagedLoginBrandingId = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "ManagedLoginBrandingId"),
+            type = "string",
+            name = "ManagedLoginBrandingId",
+            target_id = prelude.String.id,
+        }),
+        ManagedLoginBrandingName = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "ManagedLoginBrandingName"),
+            type = "string",
+            name = "ManagedLoginBrandingName",
+            target_id = prelude.String.id,
+        }),
+        UserPoolId = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+        }),
+        UseCognitoProvidedValues = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "UseCognitoProvidedValues"),
+            type = "boolean",
+            name = "UseCognitoProvidedValues",
+            target_id = prelude.Boolean.id,
+            traits = {
+                [traits.DEFAULT] = { value = false },
+            },
+        }),
+        CreationDate = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "CreationDate"),
+            type = "timestamp",
+            name = "CreationDate",
+            target_id = prelude.Timestamp.id,
+        }),
+        LastModifiedDate = schema.new({
+            id = id.from(_N, "ManagedLoginBrandingsDescriptionType", "LastModifiedDate"),
+            type = "timestamp",
+            name = "LastModifiedDate",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.ListManagedLoginBrandingsOutput = schema.new({
+    id = id.from(_N, "ListManagedLoginBrandingsResponse"),
+    type = "structure",
+    members = {
+        ManagedLoginBrandings = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingsOutput", "ManagedLoginBrandings"),
+            type = "list",
+            name = "ManagedLoginBrandings",
+            target_id = prelude.Document.id,
+            list_member = M.ManagedLoginBrandingsDescriptionType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListManagedLoginBrandingsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ListPointInTimeRecoveriesInput = schema.new({
     id = id.from(_N, "ListPointInTimeRecoveriesRequest"),
     type = "structure",
@@ -10126,6 +10573,66 @@ M.ListTermsOutput = schema.new({
         }),
         NextToken = schema.new({
             id = id.from(_N, "ListTermsOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTermsAssociationsInput = schema.new({
+    id = id.from(_N, "ListTermsAssociationsRequest"),
+    type = "structure",
+    members = {
+        UserPoolId = schema.new({
+            id = id.from(_N, "ListTermsAssociationsInput", "UserPoolId"),
+            type = "string",
+            name = "UserPoolId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        TermsId = schema.new({
+            id = id.from(_N, "ListTermsAssociationsInput", "TermsId"),
+            type = "string",
+            name = "TermsId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "ListTermsAssociationsInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListTermsAssociationsInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ListTermsAssociationsOutput = schema.new({
+    id = id.from(_N, "ListTermsAssociationsResponse"),
+    type = "structure",
+    members = {
+        TermsAssociations = schema.new({
+            id = id.from(_N, "ListTermsAssociationsOutput", "TermsAssociations"),
+            type = "list",
+            name = "TermsAssociations",
+            target_id = prelude.Document.id,
+            list_member = M.TermsAssociationType,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "ListTermsAssociationsOutput", "NextToken"),
             type = "string",
             name = "NextToken",
             target_id = prelude.String.id,
@@ -12158,6 +12665,12 @@ M.UpdateManagedLoginBrandingInput = schema.new({
             name = "ManagedLoginBrandingId",
             target_id = prelude.String.id,
         }),
+        ManagedLoginBrandingName = schema.new({
+            id = id.from(_N, "UpdateManagedLoginBrandingInput", "ManagedLoginBrandingName"),
+            type = "string",
+            name = "ManagedLoginBrandingName",
+            target_id = prelude.String.id,
+        }),
         UseCognitoProvidedValues = schema.new({
             id = id.from(_N, "UpdateManagedLoginBrandingInput", "UseCognitoProvidedValues"),
             type = "boolean",
@@ -13403,6 +13916,17 @@ M.AdminUserGlobalSignOut = schema.operation({
     },
 })
 
+M.AssociateManagedLoginBranding = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "AssociateManagedLoginBranding"),
+    input = M.AssociateManagedLoginBrandingInput,
+    output = M.AssociateManagedLoginBrandingOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.AssociateSoftwareToken = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "AssociateSoftwareToken"),
     input = M.AssociateSoftwareTokenInput,
@@ -13410,6 +13934,17 @@ M.AssociateSoftwareToken = schema.operation({
     traits = {
         [traits.AUTH] = {
             { scheme_id = "smithy.api#noAuth" },
+        },
+    },
+})
+
+M.AssociateTerms = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "AssociateTerms"),
+    input = M.AssociateTermsInput,
+    output = M.AssociateTermsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
         },
     },
 })
@@ -13898,6 +14433,28 @@ M.DescribeUserPoolDomain = schema.operation({
     },
 })
 
+M.DisassociateManagedLoginBranding = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "DisassociateManagedLoginBranding"),
+    input = M.DisassociateManagedLoginBrandingInput,
+    output = M.DisassociateManagedLoginBrandingOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.DisassociateTerms = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "DisassociateTerms"),
+    input = M.DisassociateTermsInput,
+    output = M.DisassociateTermsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ForgetDevice = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ForgetDevice"),
     input = M.ForgetDeviceInput,
@@ -14195,6 +14752,28 @@ M.ListIdentityProviders = schema.operation({
     },
 })
 
+M.ListManagedLoginBrandingAssociations = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListManagedLoginBrandingAssociations"),
+    input = M.ListManagedLoginBrandingAssociationsInput,
+    output = M.ListManagedLoginBrandingAssociationsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListManagedLoginBrandings = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListManagedLoginBrandings"),
+    input = M.ListManagedLoginBrandingsInput,
+    output = M.ListManagedLoginBrandingsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
 M.ListPointInTimeRecoveries = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ListPointInTimeRecoveries"),
     input = M.ListPointInTimeRecoveriesInput,
@@ -14232,6 +14811,17 @@ M.ListTerms = schema.operation({
     id = id.from("com.amazonaws.cognitoidentityprovider", "ListTerms"),
     input = M.ListTermsInput,
     output = M.ListTermsOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ListTermsAssociations = schema.operation({
+    id = id.from("com.amazonaws.cognitoidentityprovider", "ListTermsAssociations"),
+    input = M.ListTermsAssociationsInput,
+    output = M.ListTermsAssociationsOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

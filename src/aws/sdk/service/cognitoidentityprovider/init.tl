@@ -50,7 +50,9 @@ local record Client
     adminUpdateDeviceStatus: function(Client, types.AdminUpdateDeviceStatusInput, ? base_client.InvokeOptions): async.Operation<types.AdminUpdateDeviceStatusOutput>
     adminUpdateUserAttributes: function(Client, types.AdminUpdateUserAttributesInput, ? base_client.InvokeOptions): async.Operation<types.AdminUpdateUserAttributesOutput>
     adminUserGlobalSignOut: function(Client, types.AdminUserGlobalSignOutInput, ? base_client.InvokeOptions): async.Operation<types.AdminUserGlobalSignOutOutput>
+    associateManagedLoginBranding: function(Client, types.AssociateManagedLoginBrandingInput, ? base_client.InvokeOptions): async.Operation<types.AssociateManagedLoginBrandingOutput>
     associateSoftwareToken: function(Client, types.AssociateSoftwareTokenInput, ? base_client.InvokeOptions): async.Operation<types.AssociateSoftwareTokenOutput>
+    associateTerms: function(Client, types.AssociateTermsInput, ? base_client.InvokeOptions): async.Operation<types.AssociateTermsOutput>
     cancelPointInTimeRecovery: function(Client, types.CancelPointInTimeRecoveryInput, ? base_client.InvokeOptions): async.Operation<types.CancelPointInTimeRecoveryOutput>
     changePassword: function(Client, types.ChangePasswordInput, ? base_client.InvokeOptions): async.Operation<types.ChangePasswordOutput>
     completeWebAuthnRegistration: function(Client, types.CompleteWebAuthnRegistrationInput, ? base_client.InvokeOptions): async.Operation<types.CompleteWebAuthnRegistrationOutput>
@@ -95,6 +97,8 @@ local record Client
     describeUserPool: function(Client, types.DescribeUserPoolInput, ? base_client.InvokeOptions): async.Operation<types.DescribeUserPoolOutput>
     describeUserPoolClient: function(Client, types.DescribeUserPoolClientInput, ? base_client.InvokeOptions): async.Operation<types.DescribeUserPoolClientOutput>
     describeUserPoolDomain: function(Client, types.DescribeUserPoolDomainInput, ? base_client.InvokeOptions): async.Operation<types.DescribeUserPoolDomainOutput>
+    disassociateManagedLoginBranding: function(Client, types.DisassociateManagedLoginBrandingInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateManagedLoginBrandingOutput>
+    disassociateTerms: function(Client, types.DisassociateTermsInput, ? base_client.InvokeOptions): async.Operation<types.DisassociateTermsOutput>
     forgetDevice: function(Client, types.ForgetDeviceInput, ? base_client.InvokeOptions): async.Operation<types.ForgetDeviceOutput>
     forgotPassword: function(Client, types.ForgotPasswordInput, ? base_client.InvokeOptions): async.Operation<types.ForgotPasswordOutput>
     getClientToken: function(Client, types.GetClientTokenInput, ? base_client.InvokeOptions): async.Operation<types.GetClientTokenOutput>
@@ -122,10 +126,13 @@ local record Client
     listDevices: function(Client, types.ListDevicesInput, ? base_client.InvokeOptions): async.Operation<types.ListDevicesOutput>
     listGroups: function(Client, types.ListGroupsInput, ? base_client.InvokeOptions): async.Operation<types.ListGroupsOutput>
     listIdentityProviders: function(Client, types.ListIdentityProvidersInput, ? base_client.InvokeOptions): async.Operation<types.ListIdentityProvidersOutput>
+    listManagedLoginBrandingAssociations: function(Client, types.ListManagedLoginBrandingAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListManagedLoginBrandingAssociationsOutput>
+    listManagedLoginBrandings: function(Client, types.ListManagedLoginBrandingsInput, ? base_client.InvokeOptions): async.Operation<types.ListManagedLoginBrandingsOutput>
     listPointInTimeRecoveries: function(Client, types.ListPointInTimeRecoveriesInput, ? base_client.InvokeOptions): async.Operation<types.ListPointInTimeRecoveriesOutput>
     listResourceServers: function(Client, types.ListResourceServersInput, ? base_client.InvokeOptions): async.Operation<types.ListResourceServersOutput>
     listTagsForResource: function(Client, types.ListTagsForResourceInput, ? base_client.InvokeOptions): async.Operation<types.ListTagsForResourceOutput>
     listTerms: function(Client, types.ListTermsInput, ? base_client.InvokeOptions): async.Operation<types.ListTermsOutput>
+    listTermsAssociations: function(Client, types.ListTermsAssociationsInput, ? base_client.InvokeOptions): async.Operation<types.ListTermsAssociationsOutput>
     listUserImportJobs: function(Client, types.ListUserImportJobsInput, ? base_client.InvokeOptions): async.Operation<types.ListUserImportJobsOutput>
     listUserPoolClients: function(Client, types.ListUserPoolClientsInput, ? base_client.InvokeOptions): async.Operation<types.ListUserPoolClientsOutput>
     listUserPoolClientSecrets: function(Client, types.ListUserPoolClientSecretsInput, ? base_client.InvokeOptions): async.Operation<types.ListUserPoolClientSecretsOutput>
@@ -343,8 +350,16 @@ function C:adminUserGlobalSignOut(input: types.AdminUserGlobalSignOutInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AdminUserGlobalSignOut as schema.OperationSchema, input, options) as async.Operation<types.AdminUserGlobalSignOutOutput>
 end
 
+function C:associateManagedLoginBranding(input: types.AssociateManagedLoginBrandingInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateManagedLoginBrandingOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateManagedLoginBranding as schema.OperationSchema, input, options) as async.Operation<types.AssociateManagedLoginBrandingOutput>
+end
+
 function C:associateSoftwareToken(input: types.AssociateSoftwareTokenInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateSoftwareTokenOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateSoftwareToken as schema.OperationSchema, input, options) as async.Operation<types.AssociateSoftwareTokenOutput>
+end
+
+function C:associateTerms(input: types.AssociateTermsInput, options?: base_client.InvokeOptions): async.Operation<types.AssociateTermsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.AssociateTerms as schema.OperationSchema, input, options) as async.Operation<types.AssociateTermsOutput>
 end
 
 function C:cancelPointInTimeRecovery(input: types.CancelPointInTimeRecoveryInput, options?: base_client.InvokeOptions): async.Operation<types.CancelPointInTimeRecoveryOutput>
@@ -523,6 +538,14 @@ function C:describeUserPoolDomain(input: types.DescribeUserPoolDomainInput, opti
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DescribeUserPoolDomain as schema.OperationSchema, input, options) as async.Operation<types.DescribeUserPoolDomainOutput>
 end
 
+function C:disassociateManagedLoginBranding(input: types.DisassociateManagedLoginBrandingInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateManagedLoginBrandingOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateManagedLoginBranding as schema.OperationSchema, input, options) as async.Operation<types.DisassociateManagedLoginBrandingOutput>
+end
+
+function C:disassociateTerms(input: types.DisassociateTermsInput, options?: base_client.InvokeOptions): async.Operation<types.DisassociateTermsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.DisassociateTerms as schema.OperationSchema, input, options) as async.Operation<types.DisassociateTermsOutput>
+end
+
 function C:forgetDevice(input: types.ForgetDeviceInput, options?: base_client.InvokeOptions): async.Operation<types.ForgetDeviceOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ForgetDevice as schema.OperationSchema, input, options) as async.Operation<types.ForgetDeviceOutput>
 end
@@ -631,6 +654,14 @@ function C:listIdentityProviders(input: types.ListIdentityProvidersInput, option
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListIdentityProviders as schema.OperationSchema, input, options) as async.Operation<types.ListIdentityProvidersOutput>
 end
 
+function C:listManagedLoginBrandingAssociations(input: types.ListManagedLoginBrandingAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListManagedLoginBrandingAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListManagedLoginBrandingAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListManagedLoginBrandingAssociationsOutput>
+end
+
+function C:listManagedLoginBrandings(input: types.ListManagedLoginBrandingsInput, options?: base_client.InvokeOptions): async.Operation<types.ListManagedLoginBrandingsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListManagedLoginBrandings as schema.OperationSchema, input, options) as async.Operation<types.ListManagedLoginBrandingsOutput>
+end
+
 function C:listPointInTimeRecoveries(input: types.ListPointInTimeRecoveriesInput, options?: base_client.InvokeOptions): async.Operation<types.ListPointInTimeRecoveriesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListPointInTimeRecoveries as schema.OperationSchema, input, options) as async.Operation<types.ListPointInTimeRecoveriesOutput>
 end
@@ -645,6 +676,10 @@ end
 
 function C:listTerms(input: types.ListTermsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTermsOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTerms as schema.OperationSchema, input, options) as async.Operation<types.ListTermsOutput>
+end
+
+function C:listTermsAssociations(input: types.ListTermsAssociationsInput, options?: base_client.InvokeOptions): async.Operation<types.ListTermsAssociationsOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ListTermsAssociations as schema.OperationSchema, input, options) as async.Operation<types.ListTermsAssociationsOutput>
 end
 
 function C:listUserImportJobs(input: types.ListUserImportJobsInput, options?: base_client.InvokeOptions): async.Operation<types.ListUserImportJobsOutput>

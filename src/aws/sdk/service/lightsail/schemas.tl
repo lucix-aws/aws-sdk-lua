@@ -6561,6 +6561,12 @@ M.DiskSnapshot = schema.new({
             name = "isFromAutoSnapshot",
             target_id = prelude.Boolean.id,
         }),
+        fullSnapshotSizeInBytes = schema.new({
+            id = id.from(_N, "DiskSnapshot", "fullSnapshotSizeInBytes"),
+            type = "long",
+            name = "fullSnapshotSizeInBytes",
+            target_id = prelude.Long.id,
+        }),
     },
 })
 
@@ -9312,6 +9318,12 @@ M.InstanceSnapshot = schema.new({
             type = "integer",
             name = "sizeInGb",
             target_id = prelude.Integer.id,
+        }),
+        fullSnapshotSizeInBytes = schema.new({
+            id = id.from(_N, "InstanceSnapshot", "fullSnapshotSizeInBytes"),
+            type = "long",
+            name = "fullSnapshotSizeInBytes",
+            target_id = prelude.Long.id,
         }),
     },
 })

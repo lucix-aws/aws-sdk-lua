@@ -1043,6 +1043,12 @@ local record M
         "ml.g6e.16xlarge"
         "ml.g6e.24xlarge"
         "ml.g6e.48xlarge"
+        "ml.g7.2xlarge"
+        "ml.g7.4xlarge"
+        "ml.g7.8xlarge"
+        "ml.g7.12xlarge"
+        "ml.g7.24xlarge"
+        "ml.g7.48xlarge"
     end
 
     -- A structure of additional Inference Specification. Additional Inference Specification specifies details about inference jobs that can be run with models based on this model package
@@ -2274,7 +2280,7 @@ local record M
         InstanceCount: number
         -- The Amazon Web Services Key Management Service (Amazon Web Services KMS) key that Amazon SageMaker uses to encrypt model data on the storage volume attached to the ML compute instance(s) that run the batch transform job. Certain Nitro-based instances include local storage, dependent on the instance type. Local storage volumes are encrypted using a hardware module on the instance. You can't request a VolumeKmsKeyId when using an instance type with local storage. For a list of instance types that support local instance storage, see Instance Store Volumes. For more information about local instance storage encryption, see SSD Instance Store Volumes. The VolumeKmsKeyId can be any of the following formats: Key ID: 1234abcd-12ab-34cd-56ef-1234567890ab Key ARN: arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab Alias name: alias/ExampleAlias Alias name ARN: arn:aws:kms:us-west-2:111122223333:alias/ExampleAlias
         VolumeKmsKeyId: string
-        -- Specifies an option from a collection of preconfigured Amazon Machine Image (AMI) images. Each image is configured by Amazon Web Services with a set of software and driver versions. al2-ami-sagemaker-batch-gpu-470 Accelerator: GPU NVIDIA driver version: 470 al2-ami-sagemaker-batch-gpu-535 Accelerator: GPU NVIDIA driver version: 535
+        -- Specifies an option from a collection of preconfigured Amazon Machine Image (AMI) images. Each image is configured by Amazon Web Services with a set of software and driver versions. al2-ami-sagemaker-batch-gpu-470 Accelerator: GPU NVIDIA driver version: 470 al2-ami-sagemaker-batch-gpu-535 Accelerator: GPU NVIDIA driver version: 535 al2-ami-sagemaker-batch-gpu-580 Accelerator: GPU NVIDIA driver version: 580
         TransformAmiVersion: string
     end
 
@@ -3826,9 +3832,9 @@ local record M
     record BatchReplaceClusterNodesInput
         -- The name or Amazon Resource Name (ARN) of the SageMaker HyperPod cluster containing the nodes to replace.
         ClusterName: string
-        -- A list of EC2 instance IDs to replace with new hardware. You can specify between 1 and 25 instance IDs. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding. Either NodeIds or NodeLogicalIds must be provided (or both), but at least one is required. Each instance ID must follow the pattern i- followed by 17 hexadecimal characters (for example, i-0123456789abcdef0). For SageMaker HyperPod clusters using the Slurm workload manager, you cannot replace instances that are configured as Slurm controller nodes.
+        -- A list of EC2 instance IDs to replace with new instances. You can specify between 1 and 25 instance IDs. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding. Either NodeIds or NodeLogicalIds must be provided (or both), but at least one is required. Each instance ID must follow the pattern i- followed by 17 hexadecimal characters (for example, i-0123456789abcdef0). For SageMaker HyperPod clusters using the Slurm workload manager, you cannot replace instances that are configured as Slurm controller nodes.
         NodeIds: {string}
-        -- A list of logical node IDs to replace with new hardware. You can specify between 1 and 25 logical node IDs. The NodeLogicalId is a unique identifier that persists throughout the node's lifecycle and can be used to track nodes that are still being provisioned and don't yet have an EC2 instance ID assigned. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding. This parameter is only supported for clusters using Continuous as the NodeProvisioningMode. For clusters using the default provisioning mode, use NodeIds instead. Either NodeIds or NodeLogicalIds must be provided (or both), but at least one is required.
+        -- A list of logical node IDs to replace with new instances. You can specify between 1 and 25 logical node IDs. The NodeLogicalId is a unique identifier that persists throughout the node's lifecycle and can be used to track nodes that are still being provisioned and don't yet have an EC2 instance ID assigned. Replace operations destroy all instance volumes (root and secondary). Ensure you have backed up any important data before proceeding. This parameter is only supported for clusters using Continuous as the NodeProvisioningMode. For clusters using the default provisioning mode, use NodeIds instead. Either NodeIds or NodeLogicalIds must be provided (or both), but at least one is required.
         NodeLogicalIds: {string}
     end
 

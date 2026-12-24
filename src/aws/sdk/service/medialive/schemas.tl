@@ -1297,6 +1297,15 @@ M.AudioDescription = schema.new({
                 [traits.JSON_NAME] = { name = "dvbDashAccessibility" },
             },
         }),
+        AribDynamicAudioTrack = schema.new({
+            id = id.from(_N, "AudioDescription", "AribDynamicAudioTrack"),
+            type = "integer",
+            name = "AribDynamicAudioTrack",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "aribDynamicAudioTrack" },
+            },
+        }),
     },
 })
 

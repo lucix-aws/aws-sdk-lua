@@ -56,6 +56,10 @@ M.TimeRangeList = schema.new({ type = "list", list_member = M.TimeRange })
 
 M.Attributes = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
+M.TaskReferences = schema.new({ type = "map", map_key = prelude.String, map_value = M.TaskReference })
+
+M.SegmentAttributes = schema.new({ type = "map", map_key = prelude.String, map_value = M.SegmentAttributeValue })
+
 M.AbandonmentRatePacingConfig = schema.new({
     id = id.from(_N, "AbandonmentRatePacingConfig"),
     type = "structure",
@@ -303,6 +307,78 @@ M.SmsChannelSubtypeConfig = schema.new({
             name = "defaultOutboundConfig",
             target_id = id.from(_N, "SmsOutboundConfig"),
             target = M.SmsOutboundConfig,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.TaskOutboundConfig = schema.new({
+    id = id.from(_N, "TaskOutboundConfig"),
+    type = "structure",
+    members = {
+        contactFlowId = schema.new({
+            id = id.from(_N, "TaskOutboundConfig", "contactFlowId"),
+            type = "string",
+            name = "contactFlowId",
+            target_id = prelude.String.id,
+        }),
+        taskTemplateId = schema.new({
+            id = id.from(_N, "TaskOutboundConfig", "taskTemplateId"),
+            type = "string",
+            name = "taskTemplateId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.TaskOutboundMode = schema.new({
+    id = id.from(_N, "TaskOutboundMode"),
+    type = "union",
+    members = {
+        agentless = schema.new({
+            id = id.from(_N, "TaskOutboundMode", "agentless"),
+            type = "structure",
+            name = "agentless",
+            target_id = id.from(_N, "AgentlessConfig"),
+            target = M.AgentlessConfig,
+        }),
+    },
+})
+
+M.TaskChannelSubtypeConfig = schema.new({
+    id = id.from(_N, "TaskChannelSubtypeConfig"),
+    type = "structure",
+    members = {
+        capacity = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeConfig", "capacity"),
+            type = "double",
+            name = "capacity",
+            target_id = prelude.Double.id,
+        }),
+        connectQueueId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeConfig", "connectQueueId"),
+            type = "string",
+            name = "connectQueueId",
+            target_id = prelude.String.id,
+        }),
+        outboundMode = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeConfig", "outboundMode"),
+            type = "union",
+            name = "outboundMode",
+            target_id = id.from(_N, "TaskOutboundMode"),
+            target = M.TaskOutboundMode,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        defaultOutboundConfig = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeConfig", "defaultOutboundConfig"),
+            type = "structure",
+            name = "defaultOutboundConfig",
+            target_id = id.from(_N, "TaskOutboundConfig"),
+            target = M.TaskOutboundConfig,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -649,6 +725,13 @@ M.ChannelSubtypeConfig = schema.new({
             name = "whatsApp",
             target_id = id.from(_N, "WhatsAppChannelSubtypeConfig"),
             target = M.WhatsAppChannelSubtypeConfig,
+        }),
+        task = schema.new({
+            id = id.from(_N, "ChannelSubtypeConfig", "task"),
+            type = "structure",
+            name = "task",
+            target_id = id.from(_N, "TaskChannelSubtypeConfig"),
+            target = M.TaskChannelSubtypeConfig,
         }),
     },
 })
@@ -2636,6 +2719,31 @@ M.SmsChannelSubtypeParameters = schema.new({
     },
 })
 
+M.TaskReference = schema.new({
+    id = id.from(_N, "TaskReference"),
+    type = "structure",
+    members = {
+        value = schema.new({
+            id = id.from(_N, "TaskReference", "value"),
+            type = "string",
+            name = "value",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        type = schema.new({
+            id = id.from(_N, "TaskReference", "type"),
+            type = "string",
+            name = "type",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.TelephonyChannelSubtypeParameters = schema.new({
     id = id.from(_N, "TelephonyChannelSubtypeParameters"),
     type = "structure",
@@ -2714,107 +2822,6 @@ M.WhatsAppChannelSubtypeParameters = schema.new({
             target_id = prelude.Document.id,
             map_key = prelude.String,
             map_value = prelude.String,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.ChannelSubtypeParameters = schema.new({
-    id = id.from(_N, "ChannelSubtypeParameters"),
-    type = "union",
-    members = {
-        telephony = schema.new({
-            id = id.from(_N, "ChannelSubtypeParameters", "telephony"),
-            type = "structure",
-            name = "telephony",
-            target_id = id.from(_N, "TelephonyChannelSubtypeParameters"),
-            target = M.TelephonyChannelSubtypeParameters,
-        }),
-        sms = schema.new({
-            id = id.from(_N, "ChannelSubtypeParameters", "sms"),
-            type = "structure",
-            name = "sms",
-            target_id = id.from(_N, "SmsChannelSubtypeParameters"),
-            target = M.SmsChannelSubtypeParameters,
-        }),
-        email = schema.new({
-            id = id.from(_N, "ChannelSubtypeParameters", "email"),
-            type = "structure",
-            name = "email",
-            target_id = id.from(_N, "EmailChannelSubtypeParameters"),
-            target = M.EmailChannelSubtypeParameters,
-        }),
-        whatsApp = schema.new({
-            id = id.from(_N, "ChannelSubtypeParameters", "whatsApp"),
-            type = "structure",
-            name = "whatsApp",
-            target_id = id.from(_N, "WhatsAppChannelSubtypeParameters"),
-            target = M.WhatsAppChannelSubtypeParameters,
-        }),
-    },
-})
-
-M.OutboundRequest = schema.new({
-    id = id.from(_N, "OutboundRequest"),
-    type = "structure",
-    members = {
-        clientToken = schema.new({
-            id = id.from(_N, "OutboundRequest", "clientToken"),
-            type = "string",
-            name = "clientToken",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        expirationTime = schema.new({
-            id = id.from(_N, "OutboundRequest", "expirationTime"),
-            type = "timestamp",
-            name = "expirationTime",
-            target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
-            },
-            direct_traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-        channelSubtypeParameters = schema.new({
-            id = id.from(_N, "OutboundRequest", "channelSubtypeParameters"),
-            type = "union",
-            name = "channelSubtypeParameters",
-            target_id = id.from(_N, "ChannelSubtypeParameters"),
-            target = M.ChannelSubtypeParameters,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
-        }),
-    },
-})
-
-M.PutOutboundRequestBatchInput = schema.new({
-    id = id.from(_N, "PutOutboundRequestBatchRequest"),
-    type = "structure",
-    members = {
-        id = schema.new({
-            id = id.from(_N, "PutOutboundRequestBatchInput", "id"),
-            type = "string",
-            name = "id",
-            target_id = prelude.String.id,
-            traits = {
-                [traits.REQUIRED] = {},
-                [traits.HTTP_LABEL] = {},
-            },
-        }),
-        outboundRequests = schema.new({
-            id = id.from(_N, "PutOutboundRequestBatchInput", "outboundRequests"),
-            type = "list",
-            name = "outboundRequests",
-            target_id = prelude.Document.id,
-            list_member = M.OutboundRequest,
             traits = {
                 [traits.REQUIRED] = {},
             },
@@ -3460,6 +3467,226 @@ M.UpdateCampaignSourceInput = schema.new({
 })
 
 M.UpdateCampaignSourceOutput = prelude.Unit
+
+M.SegmentAttributeValue = schema.new({
+    id = id.from(_N, "SegmentAttributeValue"),
+    type = "structure",
+    members = {
+        valueString = schema.new({
+            id = id.from(_N, "SegmentAttributeValue", "valueString"),
+            type = "string",
+            name = "valueString",
+            target_id = prelude.String.id,
+        }),
+        valueInteger = schema.new({
+            id = id.from(_N, "SegmentAttributeValue", "valueInteger"),
+            type = "integer",
+            name = "valueInteger",
+            target_id = prelude.Integer.id,
+        }),
+        valueMap = schema.new({
+            id = id.from(_N, "SegmentAttributeValue", "valueMap"),
+            type = "map",
+            name = "valueMap",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.SegmentAttributeValue,
+        }),
+    },
+})
+
+M.TaskChannelSubtypeParameters = schema.new({
+    id = id.from(_N, "TaskChannelSubtypeParameters"),
+    type = "structure",
+    members = {
+        taskName = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "taskName"),
+            type = "string",
+            name = "taskName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        taskDescription = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "taskDescription"),
+            type = "string",
+            name = "taskDescription",
+            target_id = prelude.String.id,
+        }),
+        contactFlowId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "contactFlowId"),
+            type = "string",
+            name = "contactFlowId",
+            target_id = prelude.String.id,
+        }),
+        quickConnectId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "quickConnectId"),
+            type = "string",
+            name = "quickConnectId",
+            target_id = prelude.String.id,
+        }),
+        taskTemplateId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "taskTemplateId"),
+            type = "string",
+            name = "taskTemplateId",
+            target_id = prelude.String.id,
+        }),
+        attributes = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "attributes"),
+            type = "map",
+            name = "attributes",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        references = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "references"),
+            type = "map",
+            name = "references",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.TaskReference,
+        }),
+        scheduledTime = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "scheduledTime"),
+            type = "timestamp",
+            name = "scheduledTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+        }),
+        previousContactId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "previousContactId"),
+            type = "string",
+            name = "previousContactId",
+            target_id = prelude.String.id,
+        }),
+        relatedContactId = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "relatedContactId"),
+            type = "string",
+            name = "relatedContactId",
+            target_id = prelude.String.id,
+        }),
+        segmentAttributes = schema.new({
+            id = id.from(_N, "TaskChannelSubtypeParameters", "segmentAttributes"),
+            type = "map",
+            name = "segmentAttributes",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = M.SegmentAttributeValue,
+        }),
+    },
+})
+
+M.ChannelSubtypeParameters = schema.new({
+    id = id.from(_N, "ChannelSubtypeParameters"),
+    type = "union",
+    members = {
+        telephony = schema.new({
+            id = id.from(_N, "ChannelSubtypeParameters", "telephony"),
+            type = "structure",
+            name = "telephony",
+            target_id = id.from(_N, "TelephonyChannelSubtypeParameters"),
+            target = M.TelephonyChannelSubtypeParameters,
+        }),
+        sms = schema.new({
+            id = id.from(_N, "ChannelSubtypeParameters", "sms"),
+            type = "structure",
+            name = "sms",
+            target_id = id.from(_N, "SmsChannelSubtypeParameters"),
+            target = M.SmsChannelSubtypeParameters,
+        }),
+        email = schema.new({
+            id = id.from(_N, "ChannelSubtypeParameters", "email"),
+            type = "structure",
+            name = "email",
+            target_id = id.from(_N, "EmailChannelSubtypeParameters"),
+            target = M.EmailChannelSubtypeParameters,
+        }),
+        whatsApp = schema.new({
+            id = id.from(_N, "ChannelSubtypeParameters", "whatsApp"),
+            type = "structure",
+            name = "whatsApp",
+            target_id = id.from(_N, "WhatsAppChannelSubtypeParameters"),
+            target = M.WhatsAppChannelSubtypeParameters,
+        }),
+        task = schema.new({
+            id = id.from(_N, "ChannelSubtypeParameters", "task"),
+            type = "structure",
+            name = "task",
+            target_id = id.from(_N, "TaskChannelSubtypeParameters"),
+            target = M.TaskChannelSubtypeParameters,
+        }),
+    },
+})
+
+M.OutboundRequest = schema.new({
+    id = id.from(_N, "OutboundRequest"),
+    type = "structure",
+    members = {
+        clientToken = schema.new({
+            id = id.from(_N, "OutboundRequest", "clientToken"),
+            type = "string",
+            name = "clientToken",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        expirationTime = schema.new({
+            id = id.from(_N, "OutboundRequest", "expirationTime"),
+            type = "timestamp",
+            name = "expirationTime",
+            target_id = prelude.Timestamp.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.TIMESTAMP_FORMAT] = { format = "date-time" },
+            },
+            direct_traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        channelSubtypeParameters = schema.new({
+            id = id.from(_N, "OutboundRequest", "channelSubtypeParameters"),
+            type = "union",
+            name = "channelSubtypeParameters",
+            target_id = id.from(_N, "ChannelSubtypeParameters"),
+            target = M.ChannelSubtypeParameters,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.PutOutboundRequestBatchInput = schema.new({
+    id = id.from(_N, "PutOutboundRequestBatchRequest"),
+    type = "structure",
+    members = {
+        id = schema.new({
+            id = id.from(_N, "PutOutboundRequestBatchInput", "id"),
+            type = "string",
+            name = "id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+                [traits.HTTP_LABEL] = {},
+            },
+        }),
+        outboundRequests = schema.new({
+            id = id.from(_N, "PutOutboundRequestBatchInput", "outboundRequests"),
+            type = "list",
+            name = "outboundRequests",
+            target_id = prelude.Document.id,
+            list_member = M.OutboundRequest,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
 
 -- Fix forward references for recursive schemas
 for _, _s in pairs(M) do

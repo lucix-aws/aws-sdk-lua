@@ -173,9 +173,23 @@ local record M
         userJourneyIds: {string}
     end
 
+    -- A resource that a dependency's DNS queries are attributed to.
+    record AttributedResource
+        -- The identifier of the resource, such as its ARN. For a VPC, this is the VPC ID.
+        identifier: string
+        -- The CloudFormation resource type of the resource, such as AWS::Lambda::Function.
+        resourceType: string
+        -- The AWS Region of the resource.
+        awsRegion: string
+        -- The name of the resource. The response includes this member only for the following resource types: For an AWS::AutoScaling::AutoScalingGroup resource, this member contains the name of the Auto Scaling group. For an AWS::EC2::Instance resource, this member contains the ID of the Amazon EC2 instance. For an AWS::EC2::VPC resource, this member contains the ID of the VPC. For an AWS::Lambda::Function resource, this member contains the name of the AWS Lambda function.
+        name: string
+        -- The number of DNS queries for the dependency that are attributed to the resource over the query range.
+        queryCount: number
+    end
+
     -- Defines the availability service level objective (SLO) for a resilience policy.
     record AvailabilitySlo
-        -- The target availability percentage, expressed as a value between 0 and 100.
+        -- The target availability percentage. Choose the value that matches how much downtime your service can tolerate. There's no default value. Valid values: 99.9 - Allows about 8.8 hours of downtime per year. 99.95 - Allows about 4.4 hours of downtime per year. 99.99 - Allows about 53 minutes of downtime per year.
         target: number
     end
 
@@ -305,7 +319,7 @@ local record M
 
     -- Defines data recovery targets for a resilience policy.
     record DataRecoveryTargets
-        -- The target time between backups, in minutes.
+        -- Specifies the target time between backups, in minutes. This is the longest interval between backups that your workload can tolerate. Valid values are 0–129,600 (90 days).
         timeBetweenBackupsInMinutes: number
     end
 
@@ -319,9 +333,9 @@ local record M
 
     -- Defines the multi-AZ disaster recovery targets for a resilience policy.
     record MultiAzTargets
-        -- The recovery time objective (RTO) target for multi-AZ, in minutes.
+        -- Specifies the recovery time objective (RTO) target for multiple Availability Zones (multi-AZ), in minutes. This is the longest time that your workload can take to recover if an Availability Zone fails. Valid values are 0–129,600 (90 days).
         rtoInMinutes: number
-        -- The recovery point objective (RPO) target for multi-AZ, in minutes.
+        -- Specifies the recovery point objective (RPO) target for multiple Availability Zones (multi-AZ), in minutes. This is the most data loss, measured in time, that your workload can tolerate if an Availability Zone fails. Valid values are 0–129,600 (90 days).
         rpoInMinutes: number
         -- The disaster recovery approach for multi-AZ.
         disasterRecoveryApproach: string
@@ -337,9 +351,9 @@ local record M
 
     -- Defines the multi-Region disaster recovery targets for a resilience policy.
     record MultiRegionTargets
-        -- The recovery time objective (RTO) target for multi-Region, in minutes.
+        -- Specifies the recovery time objective (RTO) target for multi-Region, in minutes. This is the longest time that your workload can take to recover if a Region fails. Valid values are 0–129,600 (90 days).
         rtoInMinutes: number
-        -- The recovery point objective (RPO) target for multi-Region, in minutes.
+        -- Specifies the recovery point objective (RPO) target for multi-Region, in minutes. This is the most data loss, measured in time, that your workload can tolerate if a Region fails. Valid values are 0–129,600 (90 days).
         rpoInMinutes: number
         -- The disaster recovery approach for multi-Region.
         disasterRecoveryApproach: string
@@ -1326,6 +1340,8 @@ local record M
         timestamp: number
         -- The number of queries at this data point.
         queryCount: number
+        -- The number of distinct resources that the dependency's DNS queries are attributed to in the data point's period. For an hourly data point, the count is exact. For a daily data point, a count above 25 can be a lower bound.
+        attributedResourceCount: number
     end
 
     enum QueryGranularity
@@ -1368,6 +1384,10 @@ local record M
         criticality: string
         -- A user-provided comment about the dependency.
         comment: string
+        -- The resources with the most DNS queries for the dependency over the query range, up to three, in descending order of query count.
+        topAttributedResources: {AttributedResource}
+        -- The number of distinct resources that the dependency's DNS queries are attributed to over the query range. If more than 25 resources queried the dependency in any hour of the range, this is a lower bound.
+        attributedResourceCount: number
     end
 
     enum DevOpsAgentConfidence

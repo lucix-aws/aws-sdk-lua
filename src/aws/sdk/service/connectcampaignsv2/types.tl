@@ -76,6 +76,25 @@ local record M
         defaultOutboundConfig: SmsOutboundConfig
     end
 
+    -- Default Task Outbound config. At least one of contactFlowId or taskTemplateId must be provided at task creation time; a contact flow is not required when a task template is supplied.
+    record TaskOutboundConfig
+        contactFlowId: string
+        taskTemplateId: string
+    end
+
+    -- Task Outbound Mode
+    record TaskOutboundMode
+        agentless: AgentlessConfig
+    end
+
+    -- Task Channel Subtype config
+    record TaskChannelSubtypeConfig
+        capacity: number
+        connectQueueId: string
+        outboundMode: TaskOutboundMode
+        defaultOutboundConfig: TaskOutboundConfig
+    end
+
     -- Answering Machine Detection config
     record AnswerMachineDetectionConfig
         -- Enable or disable answering machine detection
@@ -161,6 +180,7 @@ local record M
         sms: SmsChannelSubtypeConfig
         email: EmailChannelSubtypeConfig
         whatsApp: WhatsAppChannelSubtypeConfig
+        task: TaskChannelSubtypeConfig
     end
 
     enum CommunicationLimitTimeUnit
@@ -675,6 +695,7 @@ local record M
         "Campaign-Orchestration"
         "Campaign-WhatsApp"
         "Campaign-WebNotification"
+        "Campaign-Task"
     end
 
     -- Customer Profiles integration summary
@@ -781,6 +802,19 @@ local record M
         templateParameters: {string : string}
     end
 
+    enum ReferenceType
+        "URL"
+        "NUMBER"
+        "STRING"
+        "DATE"
+        "EMAIL"
+    end
+
+    -- A reference attached to a task
+    record TaskReference
+        value: string
+    end
+
     -- Parameters for the Telephony Channel Subtype
     record TelephonyChannelSubtypeParameters
         destinationPhoneNumber: string
@@ -796,27 +830,6 @@ local record M
         connectSourcePhoneNumberArn: string
         templateArn: string
         templateParameters: {string : string}
-    end
-
-    -- ChannelSubtypeParameters for an outbound request
-    record ChannelSubtypeParameters
-        telephony: TelephonyChannelSubtypeParameters
-        sms: SmsChannelSubtypeParameters
-        email: EmailChannelSubtypeParameters
-        whatsApp: WhatsAppChannelSubtypeParameters
-    end
-
-    -- An outbound request for a campaign.
-    record OutboundRequest
-        clientToken: string
-        expirationTime: number
-        channelSubtypeParameters: ChannelSubtypeParameters
-    end
-
-    -- The request for PutOutboundRequestBatch API.
-    record PutOutboundRequestBatchInput
-        id: string
-        outboundRequests: {OutboundRequest}
     end
 
     enum FailureCode
@@ -1026,6 +1039,53 @@ local record M
     end
 
     record UpdateCampaignSourceOutput
+    end
+
+    -- A segment attribute value. valueMap enables nested values such as ContactExpiry.ExpiryDuration.
+    record SegmentAttributeValue
+        -- A string value.
+        valueString: string
+        -- An integer value, e.g. ContactExpiry.ExpiryDuration in minutes.
+        valueInteger: number
+        -- A nested map of segment attribute values.
+        valueMap: {string : SegmentAttributeValue}
+    end
+
+    -- Parameters for the Task Channel Subtype
+    record TaskChannelSubtypeParameters
+        taskName: string
+        taskDescription: string
+        contactFlowId: string
+        quickConnectId: string
+        taskTemplateId: string
+        attributes: {string : string}
+        references: {string : TaskReference}
+        scheduledTime: number
+        previousContactId: string
+        relatedContactId: string
+        segmentAttributes: {string : SegmentAttributeValue}
+    end
+
+    -- ChannelSubtypeParameters for an outbound request
+    record ChannelSubtypeParameters
+        telephony: TelephonyChannelSubtypeParameters
+        sms: SmsChannelSubtypeParameters
+        email: EmailChannelSubtypeParameters
+        whatsApp: WhatsAppChannelSubtypeParameters
+        task: TaskChannelSubtypeParameters
+    end
+
+    -- An outbound request for a campaign.
+    record OutboundRequest
+        clientToken: string
+        expirationTime: number
+        channelSubtypeParameters: ChannelSubtypeParameters
+    end
+
+    -- The request for PutOutboundRequestBatch API.
+    record PutOutboundRequestBatchInput
+        id: string
+        outboundRequests: {OutboundRequest}
     end
 
 end

@@ -130,6 +130,8 @@ M.TestTemplateActionParameters = schema.new({ type = "map", map_key = prelude.St
 
 M.TestTemplateActionStartAfterList = schema.new({ type = "list", list_member = prelude.String })
 
+M.TopAttributedResourceList = schema.new({ type = "list", list_member = M.AttributedResource })
+
 M.ResolvedTargetInformation = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
 M.EdgePropertyList = schema.new({ type = "list", list_member = M.EdgePropertySummary })
@@ -477,6 +479,55 @@ M.AssociatedSystem = schema.new({
             name = "userJourneyIds",
             target_id = prelude.Document.id,
             list_member = prelude.String,
+        }),
+    },
+})
+
+M.AttributedResource = schema.new({
+    id = id.from(_N, "AttributedResource"),
+    type = "structure",
+    members = {
+        identifier = schema.new({
+            id = id.from(_N, "AttributedResource", "identifier"),
+            type = "string",
+            name = "identifier",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        resourceType = schema.new({
+            id = id.from(_N, "AttributedResource", "resourceType"),
+            type = "string",
+            name = "resourceType",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        awsRegion = schema.new({
+            id = id.from(_N, "AttributedResource", "awsRegion"),
+            type = "string",
+            name = "awsRegion",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        name = schema.new({
+            id = id.from(_N, "AttributedResource", "name"),
+            type = "string",
+            name = "name",
+            target_id = prelude.String.id,
+        }),
+        queryCount = schema.new({
+            id = id.from(_N, "AttributedResource", "queryCount"),
+            type = "long",
+            name = "queryCount",
+            target_id = prelude.Long.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -3873,6 +3924,12 @@ M.QueryDataPoint = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        attributedResourceCount = schema.new({
+            id = id.from(_N, "QueryDataPoint", "attributedResourceCount"),
+            type = "integer",
+            name = "attributedResourceCount",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -4018,6 +4075,19 @@ M.DependencySummary = schema.new({
             type = "string",
             name = "comment",
             target_id = prelude.String.id,
+        }),
+        topAttributedResources = schema.new({
+            id = id.from(_N, "DependencySummary", "topAttributedResources"),
+            type = "list",
+            name = "topAttributedResources",
+            target_id = prelude.Document.id,
+            list_member = M.AttributedResource,
+        }),
+        attributedResourceCount = schema.new({
+            id = id.from(_N, "DependencySummary", "attributedResourceCount"),
+            type = "integer",
+            name = "attributedResourceCount",
+            target_id = prelude.Integer.id,
         }),
     },
 })

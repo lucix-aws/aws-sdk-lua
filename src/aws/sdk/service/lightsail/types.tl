@@ -1805,6 +1805,9 @@ local record M
         -- the highest numbered version of the registered container image.
         -- Container images sourced from a public registry like Docker Hub don't start with a colon.
         -- For example, nginx:latest or nginx.
+        -- The container image must be built for the linux/amd64 platform, because
+        -- Amazon Lightsail container services run on the x86_64 architecture. An image
+        -- built for another platform fails to start, and the deployment fails.
         image: string
         -- The launch command for the container.
         command: {string}
@@ -4145,6 +4148,14 @@ local record M
         -- A Boolean value indicating whether the snapshot was created from an automatic
         -- snapshot.
         isFromAutoSnapshot: boolean
+        -- The full size of the disk snapshot, in bytes. This is the total amount of data stored
+        -- for the snapshot, including the data that it references from earlier snapshots of the same
+        -- disk.
+        -- This is not the incremental size of the snapshot. This
+        -- is the full snapshot size and represents the size of all the blocks that were written to the
+        -- source volume at the time the snapshot was created.
+        -- This value is not returned while the snapshot is being created.
+        fullSnapshotSizeInBytes: number
     end
 
     -- Describes a disk snapshot.
@@ -5902,6 +5913,15 @@ local record M
         isFromAutoSnapshot: boolean
         -- The size in GB of the SSD.
         sizeInGb: number
+        -- The full size of the instance snapshot, in bytes. This is the sum of the full snapshot
+        -- sizes of the instance's system disk and any attached disks included in the snapshot. Each full
+        -- snapshot size includes the data that the snapshot references from earlier snapshots of the
+        -- same disk.
+        -- This is not the incremental size of the snapshot. This
+        -- is the full snapshot size and represents the size of all the blocks that were written to the
+        -- source volume at the time the snapshot was created.
+        -- This value is not returned while the snapshot is being created.
+        fullSnapshotSizeInBytes: number
     end
 
     record GetInstanceSnapshotOutput
