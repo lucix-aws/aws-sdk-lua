@@ -188,6 +188,8 @@ M.DeletableCertificateBasedAuthPropertiesList = schema.new({ type = "list", list
 
 M.DeletableSamlPropertiesList = schema.new({ type = "list", list_member = prelude.String })
 
+M.DeletableIamPropertiesList = schema.new({ type = "list", list_member = prelude.String })
+
 M.RebootWorkspaceRequests = schema.new({ type = "list", list_member = M.RebootRequest })
 
 M.FailedRebootWorkspaceRequests = schema.new({ type = "list", list_member = M.FailedWorkspaceChangeRequest })
@@ -4390,6 +4392,19 @@ M.CreateWorkspaceImageOutput = schema.new({
     },
 })
 
+M.IamProperties = schema.new({
+    id = id.from(_N, "IamProperties"),
+    type = "structure",
+    members = {
+        WorkspaceIamRoleArn = schema.new({
+            id = id.from(_N, "IamProperties", "WorkspaceIamRoleArn"),
+            type = "string",
+            name = "WorkspaceIamRoleArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.GlobalAcceleratorForWorkSpace = schema.new({
     id = id.from(_N, "GlobalAcceleratorForWorkSpace"),
     type = "structure",
@@ -4555,6 +4570,13 @@ M.WorkspaceRequest = schema.new({
             type = "string",
             name = "AgenticPersonaConfigurationId",
             target_id = prelude.String.id,
+        }),
+        IamProperties = schema.new({
+            id = id.from(_N, "WorkspaceRequest", "IamProperties"),
+            type = "structure",
+            name = "IamProperties",
+            target_id = id.from(_N, "IamProperties"),
+            target = M.IamProperties,
         }),
     },
 })
@@ -4789,6 +4811,13 @@ M.Workspace = schema.new({
             type = "string",
             name = "WorkspaceName",
             target_id = prelude.String.id,
+        }),
+        IamProperties = schema.new({
+            id = id.from(_N, "Workspace", "IamProperties"),
+            type = "structure",
+            name = "IamProperties",
+            target_id = id.from(_N, "IamProperties"),
+            target = M.IamProperties,
         }),
         WorkspaceProperties = schema.new({
             id = id.from(_N, "Workspace", "WorkspaceProperties"),
@@ -7163,6 +7192,13 @@ M.WorkspaceDirectory = schema.new({
             name = "WorkspaceOsUserMode",
             target_id = prelude.String.id,
         }),
+        IamProperties = schema.new({
+            id = id.from(_N, "WorkspaceDirectory", "IamProperties"),
+            type = "structure",
+            name = "IamProperties",
+            target_id = id.from(_N, "IamProperties"),
+            target = M.IamProperties,
+        }),
         ErrorMessage = schema.new({
             id = id.from(_N, "WorkspaceDirectory", "ErrorMessage"),
             type = "string",
@@ -9517,6 +9553,40 @@ M.ModifyWorkspaceCreationPropertiesOutput = schema.new({
     type = "structure",
 })
 
+M.ModifyWorkspaceIamPropertiesInput = schema.new({
+    id = id.from(_N, "ModifyWorkspaceIamPropertiesRequest"),
+    type = "structure",
+    members = {
+        ResourceId = schema.new({
+            id = id.from(_N, "ModifyWorkspaceIamPropertiesInput", "ResourceId"),
+            type = "string",
+            name = "ResourceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        WorkspaceIamRoleArn = schema.new({
+            id = id.from(_N, "ModifyWorkspaceIamPropertiesInput", "WorkspaceIamRoleArn"),
+            type = "string",
+            name = "WorkspaceIamRoleArn",
+            target_id = prelude.String.id,
+        }),
+        PropertiesToDelete = schema.new({
+            id = id.from(_N, "ModifyWorkspaceIamPropertiesInput", "PropertiesToDelete"),
+            type = "list",
+            name = "PropertiesToDelete",
+            target_id = prelude.Document.id,
+            list_member = prelude.String,
+        }),
+    },
+})
+
+M.ModifyWorkspaceIamPropertiesOutput = schema.new({
+    id = id.from(_N, "ModifyWorkspaceIamPropertiesResult"),
+    type = "structure",
+})
+
 M.ModifyWorkspacePropertiesInput = schema.new({
     id = id.from(_N, "ModifyWorkspacePropertiesRequest"),
     type = "structure",
@@ -11640,6 +11710,17 @@ M.ModifyWorkspaceCreationProperties = schema.operation({
     id = id.from("com.amazonaws.workspaces", "ModifyWorkspaceCreationProperties"),
     input = M.ModifyWorkspaceCreationPropertiesInput,
     output = M.ModifyWorkspaceCreationPropertiesOutput,
+    traits = {
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.ModifyWorkspaceIamProperties = schema.operation({
+    id = id.from("com.amazonaws.workspaces", "ModifyWorkspaceIamProperties"),
+    input = M.ModifyWorkspaceIamPropertiesInput,
+    output = M.ModifyWorkspaceIamPropertiesOutput,
     traits = {
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },

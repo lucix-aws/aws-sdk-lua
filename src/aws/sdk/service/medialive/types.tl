@@ -2,6 +2,34 @@
 
 local record M
 
+    enum Ac4BitstreamMode
+        "COMPLETE_MAIN"
+        "EMERGENCY"
+    end
+
+    enum Ac4CodingMode
+        "CODING_MODE_2_0"
+        "CODING_MODE_5_1"
+        "CODING_MODE_5_1_4"
+    end
+
+    -- The bed of an AC-4 presentation: the channel-based audio the program is built on. Its coding mode sets the number
+    -- and arrangement of channels, and its bitstream mode indicates the audio service the program carries.
+    record Ac4Bed
+        -- The bitstream mode, which indicates the audio service the program carries, such as a complete main program.
+        BitstreamMode: string
+        -- AC-4 coding mode. Determines the number of output channels.
+        CodingMode: string
+    end
+
+    -- A single AC-4 presentation: a complete audio program that a playback device renders, built on a bed.
+    record Ac4Presentation
+        -- The bed (channel program) this presentation selects for playback.
+        Bed: Ac4Bed
+        -- The presentation name.
+        Name: string
+    end
+
     -- Reference to an OutputDestination ID defined in the channel
     record OutputLocationRef
         DestinationRefId: string
@@ -292,6 +320,97 @@ local record M
         AttenuationControl: string
     end
 
+    enum Ac4DrcProfile
+        "AUTO"
+        "FILM_LIGHT"
+        "FILM_STANDARD"
+        "MUSIC_LIGHT"
+        "MUSIC_STANDARD"
+        "NONE"
+        "SPEECH"
+    end
+
+    enum Ac4HeightDownmixGain
+        "AUTO"
+        "GAIN_0_0"
+        "GAIN_MINUS_12_0"
+        "GAIN_MINUS_1_5"
+        "GAIN_MINUS_3_0"
+        "GAIN_MINUS_4_5"
+        "GAIN_MINUS_6_0"
+        "GAIN_MINUS_9_0"
+        "GAIN_MINUS_INF"
+    end
+
+    enum Ac4HeightDownmixTarget
+        "AUTO"
+        "FRONT"
+        "FRONT_AND_SURROUND"
+        "SURROUND"
+    end
+
+    enum Ac4CenterMixLevel
+        "AUTO"
+        "LEVEL_0_0"
+        "LEVEL_MINUS_1_5"
+        "LEVEL_MINUS_3_0"
+        "LEVEL_MINUS_4_5"
+        "LEVEL_MINUS_6_0"
+        "LEVEL_PLUS_1_5"
+        "LEVEL_PLUS_3_0"
+    end
+
+    enum Ac4SurroundMixLevel
+        "AUTO"
+        "LEVEL_0_0"
+        "LEVEL_MINUS_1_5"
+        "LEVEL_MINUS_3_0"
+        "LEVEL_MINUS_4_5"
+        "LEVEL_MINUS_6_0"
+        "LEVEL_MINUS_INF"
+    end
+
+    enum Ac4StereoDownmix
+        "AUTO"
+        "LO_RO"
+        "LT_RT"
+    end
+
+    -- Ac4 Settings
+    record Ac4Settings
+        -- Average bitrate in bits/second. A single bitrate is shared across all presentations and must be valid for each
+        -- presentation's coding mode. Leave blank to use the default bitrate for your configuration.
+        Bitrate: number
+        -- Maximum gain that a decoder may apply for dialogue enhancement, in dB.
+        DialogueEnhancementMaxGain: number
+        -- Dolby dynamic range compression profile presented to flat-panel-TV playback devices.
+        DynamicRangeCompressionFlatPanelTv: string
+        -- Dolby dynamic range compression profile presented to home-theater playback devices.
+        DynamicRangeCompressionHomeTheater: string
+        -- Dolby dynamic range compression profile presented to portable-headphone playback devices.
+        DynamicRangeCompressionPortableHeadphones: string
+        -- Dolby dynamic range compression profile presented to portable-speaker playback devices.
+        DynamicRangeCompressionPortableSpeakers: string
+        -- Attenuation applied to the height channels when they are folded down, in dB.
+        HeightDownmixGain: string
+        -- Selects which channels the height content is folded into when downmixing.
+        HeightDownmixTarget: string
+        -- Left only/Right only center mix level, in dB.
+        LoRoCenterMixLevel: string
+        -- Left only/Right only surround mix level, in dB.
+        LoRoSurroundMixLevel: string
+        -- Left total/Right total center mix level, in dB.
+        LtRtCenterMixLevel: string
+        -- Left total/Right total surround mix level, in dB.
+        LtRtSurroundMixLevel: string
+        -- The AC-4 presentations. A presentation is the complete audio program that playback devices render; it is built
+        -- on a bed, the program's channel-based audio whose coding mode determines the number and arrangement of channels.
+        -- Exactly one presentation is supported.
+        Presentations: {Ac4Presentation}
+        -- Preferred stereo downmix mode.
+        StereoDownmix: string
+    end
+
     enum Eac3AtmosCodingMode
         "CODING_MODE_5_1_4"
         "CODING_MODE_7_1_4"
@@ -509,6 +628,7 @@ local record M
         Mp2Settings: Mp2Settings
         PassThroughSettings: PassThroughSettings
         WavSettings: WavSettings
+        Ac4Settings: Ac4Settings
     end
 
     enum DvbDashAccessibility
@@ -3353,6 +3473,8 @@ local record M
     record CmafIngestOutputSettings
         -- String concatenated to the end of the destination filename. Required for multiple outputs of the same type.
         NameModifier: string
+        -- Identifies the switching set (alternative encodings of the same content) that this output belongs to. Outputs that share an ID must conform to the CMAF switching set constraints.
+        SwitchingSetId: string
     end
 
     -- Frame Capture Output Settings

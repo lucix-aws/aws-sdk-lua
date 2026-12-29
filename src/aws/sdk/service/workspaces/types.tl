@@ -1791,6 +1791,14 @@ local record M
         OwnerAccountId: string
     end
 
+    -- Describes the IAM role that a WorkSpace uses to obtain short-lived
+    -- credentials.
+    record IamProperties
+        -- The ARN of the IAM role that the WorkSpace assumes to obtain short-lived
+        -- credentials.
+        WorkspaceIamRoleArn: string
+    end
+
     -- Describes the Global Accelerator for WorkSpaces.
     record GlobalAcceleratorForWorkSpace
         -- Indicates if Global Accelerator for WorkSpaces is enabled, disabled,
@@ -1914,6 +1922,9 @@ local record M
         -- If the persona configuration isn't found or your account can't use it, the request is listed in FailedRequests with the error code AgenticWorkspaceInvalidPersona, and the WorkSpace isn't created. An unsupported bundle is also listed in FailedRequests, and the WorkSpace isn't created.
         -- A WorkSpace that you create with a persona configuration has the AGENTIC category. If you delete the persona configuration before the WorkSpace is provisioned, the WorkSpace goes to the ERROR state with the error code AgenticConfiguration.PersonaNotFound.
         AgenticPersonaConfigurationId: string
+        -- The IAM role to associate with the WorkSpace. Omit this member to have
+        -- the WorkSpace use the default role of its directory.
+        IamProperties: IamProperties
     end
 
     record CreateWorkspacesInput
@@ -2055,6 +2066,10 @@ local record M
         RootVolumeEncryptionEnabled: boolean
         -- The name of the user-decoupled WorkSpace.
         WorkspaceName: string
+        -- The IAM role that is associated with the WorkSpace. This member is absent
+        -- when the WorkSpace has no role of its own, in which case it uses the default role of its
+        -- directory.
+        IamProperties: IamProperties
         -- The properties of the WorkSpace.
         WorkspaceProperties: WorkspaceProperties
         -- The modification states of the WorkSpace.
@@ -2353,6 +2368,10 @@ local record M
 
     enum DeletableCertificateBasedAuthProperty
         "CERTIFICATE_BASED_AUTH_PROPERTIES_CERTIFICATE_AUTHORITY_ARN"
+    end
+
+    enum DeletableIamProperty
+        "WORKSPACE_IAM_ROLE_ARN"
     end
 
     enum DeletableSamlProperty
@@ -3206,6 +3225,11 @@ local record M
         StreamingProperties: StreamingProperties
         -- Indicates how users are set up on the WorkSpace operating system.
         WorkspaceOsUserMode: string
+        -- The default IAM role for the WorkSpaces in the directory. A WorkSpace
+        -- that has a role of its own uses that role instead. This is not the role that
+        -- Amazon WorkSpaces itself assumes to call other services on your behalf, which is
+        -- reported by IamRoleId.
+        IamProperties: IamProperties
         -- The error message returned.
         ErrorMessage: string
     end
@@ -4243,6 +4267,19 @@ local record M
     end
 
     record ModifyWorkspaceCreationPropertiesOutput
+    end
+
+    record ModifyWorkspaceIamPropertiesInput
+        -- The identifier of the WorkSpace or of the WorkSpace directory.
+        ResourceId: string
+        -- The ARN of the IAM role to associate. Omit this member when you are
+        -- removing the role with PropertiesToDelete.
+        WorkspaceIamRoleArn: string
+        -- The IAM properties to remove.
+        PropertiesToDelete: {string}
+    end
+
+    record ModifyWorkspaceIamPropertiesOutput
     end
 
     record ModifyWorkspacePropertiesInput

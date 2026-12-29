@@ -224,6 +224,8 @@ M.__listOfPipelinePauseStateSettings = schema.new({ type = "list", list_member =
 
 M.__listOfScte35Descriptor = schema.new({ type = "list", list_member = M.Scte35Descriptor })
 
+M.__listOfAc4Presentation = schema.new({ type = "list", list_member = M.Ac4Presentation })
+
 M.__listOfHlsAdMarkers = schema.new({ type = "list", list_member = prelude.String })
 
 M.__listOfCaptionLanguageMapping = schema.new({ type = "list", list_member = M.CaptionLanguageMapping })
@@ -245,6 +247,57 @@ M.__listOfAudioPid = schema.new({ type = "list", list_member = M.AudioPid })
 M.__listOfAudioTrack = schema.new({ type = "list", list_member = M.AudioTrack })
 
 M.__listOfOutputUsage = schema.new({ type = "list", list_member = prelude.String })
+
+M.Ac4Bed = schema.new({
+    id = id.from(_N, "Ac4Bed"),
+    type = "structure",
+    members = {
+        BitstreamMode = schema.new({
+            id = id.from(_N, "Ac4Bed", "BitstreamMode"),
+            type = "string",
+            name = "BitstreamMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "bitstreamMode" },
+            },
+        }),
+        CodingMode = schema.new({
+            id = id.from(_N, "Ac4Bed", "CodingMode"),
+            type = "string",
+            name = "CodingMode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "codingMode" },
+            },
+        }),
+    },
+})
+
+M.Ac4Presentation = schema.new({
+    id = id.from(_N, "Ac4Presentation"),
+    type = "structure",
+    members = {
+        Bed = schema.new({
+            id = id.from(_N, "Ac4Presentation", "Bed"),
+            type = "structure",
+            name = "Bed",
+            target_id = id.from(_N, "Ac4Bed"),
+            target = M.Ac4Bed,
+            traits = {
+                [traits.JSON_NAME] = { name = "bed" },
+            },
+        }),
+        Name = schema.new({
+            id = id.from(_N, "Ac4Presentation", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "name" },
+            },
+        }),
+    },
+})
 
 M.OutputLocationRef = schema.new({
     id = id.from(_N, "OutputLocationRef"),
@@ -726,6 +779,140 @@ M.Ac3Settings = schema.new({
     },
 })
 
+M.Ac4Settings = schema.new({
+    id = id.from(_N, "Ac4Settings"),
+    type = "structure",
+    members = {
+        Bitrate = schema.new({
+            id = id.from(_N, "Ac4Settings", "Bitrate"),
+            type = "double",
+            name = "Bitrate",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "bitrate" },
+            },
+        }),
+        DialogueEnhancementMaxGain = schema.new({
+            id = id.from(_N, "Ac4Settings", "DialogueEnhancementMaxGain"),
+            type = "double",
+            name = "DialogueEnhancementMaxGain",
+            target_id = prelude.Double.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "dialogueEnhancementMaxGain" },
+            },
+        }),
+        DynamicRangeCompressionFlatPanelTv = schema.new({
+            id = id.from(_N, "Ac4Settings", "DynamicRangeCompressionFlatPanelTv"),
+            type = "string",
+            name = "DynamicRangeCompressionFlatPanelTv",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "dynamicRangeCompressionFlatPanelTv" },
+            },
+        }),
+        DynamicRangeCompressionHomeTheater = schema.new({
+            id = id.from(_N, "Ac4Settings", "DynamicRangeCompressionHomeTheater"),
+            type = "string",
+            name = "DynamicRangeCompressionHomeTheater",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "dynamicRangeCompressionHomeTheater" },
+            },
+        }),
+        DynamicRangeCompressionPortableHeadphones = schema.new({
+            id = id.from(_N, "Ac4Settings", "DynamicRangeCompressionPortableHeadphones"),
+            type = "string",
+            name = "DynamicRangeCompressionPortableHeadphones",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "dynamicRangeCompressionPortableHeadphones" },
+            },
+        }),
+        DynamicRangeCompressionPortableSpeakers = schema.new({
+            id = id.from(_N, "Ac4Settings", "DynamicRangeCompressionPortableSpeakers"),
+            type = "string",
+            name = "DynamicRangeCompressionPortableSpeakers",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "dynamicRangeCompressionPortableSpeakers" },
+            },
+        }),
+        HeightDownmixGain = schema.new({
+            id = id.from(_N, "Ac4Settings", "HeightDownmixGain"),
+            type = "string",
+            name = "HeightDownmixGain",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "heightDownmixGain" },
+            },
+        }),
+        HeightDownmixTarget = schema.new({
+            id = id.from(_N, "Ac4Settings", "HeightDownmixTarget"),
+            type = "string",
+            name = "HeightDownmixTarget",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "heightDownmixTarget" },
+            },
+        }),
+        LoRoCenterMixLevel = schema.new({
+            id = id.from(_N, "Ac4Settings", "LoRoCenterMixLevel"),
+            type = "string",
+            name = "LoRoCenterMixLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "loRoCenterMixLevel" },
+            },
+        }),
+        LoRoSurroundMixLevel = schema.new({
+            id = id.from(_N, "Ac4Settings", "LoRoSurroundMixLevel"),
+            type = "string",
+            name = "LoRoSurroundMixLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "loRoSurroundMixLevel" },
+            },
+        }),
+        LtRtCenterMixLevel = schema.new({
+            id = id.from(_N, "Ac4Settings", "LtRtCenterMixLevel"),
+            type = "string",
+            name = "LtRtCenterMixLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "ltRtCenterMixLevel" },
+            },
+        }),
+        LtRtSurroundMixLevel = schema.new({
+            id = id.from(_N, "Ac4Settings", "LtRtSurroundMixLevel"),
+            type = "string",
+            name = "LtRtSurroundMixLevel",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "ltRtSurroundMixLevel" },
+            },
+        }),
+        Presentations = schema.new({
+            id = id.from(_N, "Ac4Settings", "Presentations"),
+            type = "list",
+            name = "Presentations",
+            target_id = prelude.Document.id,
+            list_member = M.Ac4Presentation,
+            traits = {
+                [traits.JSON_NAME] = { name = "presentations" },
+            },
+        }),
+        StereoDownmix = schema.new({
+            id = id.from(_N, "Ac4Settings", "StereoDownmix"),
+            type = "string",
+            name = "StereoDownmix",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "stereoDownmix" },
+            },
+        }),
+    },
+})
+
 M.Eac3AtmosSettings = schema.new({
     id = id.from(_N, "Eac3AtmosSettings"),
     type = "structure",
@@ -1128,6 +1315,16 @@ M.AudioCodecSettings = schema.new({
             target = M.WavSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "wavSettings" },
+            },
+        }),
+        Ac4Settings = schema.new({
+            id = id.from(_N, "AudioCodecSettings", "Ac4Settings"),
+            type = "structure",
+            name = "Ac4Settings",
+            target_id = id.from(_N, "Ac4Settings"),
+            target = M.Ac4Settings,
+            traits = {
+                [traits.JSON_NAME] = { name = "ac4Settings" },
             },
         }),
     },
@@ -8603,6 +8800,15 @@ M.CmafIngestOutputSettings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "nameModifier" },
+            },
+        }),
+        SwitchingSetId = schema.new({
+            id = id.from(_N, "CmafIngestOutputSettings", "SwitchingSetId"),
+            type = "string",
+            name = "SwitchingSetId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "switchingSetId" },
             },
         }),
     },

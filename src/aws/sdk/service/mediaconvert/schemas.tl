@@ -5865,6 +5865,24 @@ M.MotionImageInserter = schema.new({
     id = id.from(_N, "MotionImageInserter"),
     type = "structure",
     members = {
+        Duration = schema.new({
+            id = id.from(_N, "MotionImageInserter", "Duration"),
+            type = "integer",
+            name = "Duration",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "duration" },
+            },
+        }),
+        EndTime = schema.new({
+            id = id.from(_N, "MotionImageInserter", "EndTime"),
+            type = "string",
+            name = "EndTime",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "endTime" },
+            },
+        }),
         Framerate = schema.new({
             id = id.from(_N, "MotionImageInserter", "Framerate"),
             type = "structure",
@@ -6591,6 +6609,15 @@ M.CmafGroupSettings = schema.new({
                 [traits.JSON_NAME] = { name = "encryption" },
             },
         }),
+        FinalSegmentFill = schema.new({
+            id = id.from(_N, "CmafGroupSettings", "FinalSegmentFill"),
+            type = "string",
+            name = "FinalSegmentFill",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "finalSegmentFill" },
+            },
+        }),
         FragmentLength = schema.new({
             id = id.from(_N, "CmafGroupSettings", "FragmentLength"),
             type = "integer",
@@ -7004,6 +7031,15 @@ M.DashIsoGroupSettings = schema.new({
             target = M.DashIsoEncryptionSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "encryption" },
+            },
+        }),
+        FinalSegmentFill = schema.new({
+            id = id.from(_N, "DashIsoGroupSettings", "FinalSegmentFill"),
+            type = "string",
+            name = "FinalSegmentFill",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "finalSegmentFill" },
             },
         }),
         FragmentLength = schema.new({
@@ -7429,6 +7465,15 @@ M.HlsGroupSettings = schema.new({
             target = M.HlsEncryptionSettings,
             traits = {
                 [traits.JSON_NAME] = { name = "encryption" },
+            },
+        }),
+        FinalSegmentFill = schema.new({
+            id = id.from(_N, "HlsGroupSettings", "FinalSegmentFill"),
+            type = "string",
+            name = "FinalSegmentFill",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "finalSegmentFill" },
             },
         }),
         ImageBasedTrickPlay = schema.new({
@@ -8990,6 +9035,22 @@ M.MpdSettings = schema.new({
     },
 })
 
+M.MxfAs10ProfileSettings = schema.new({
+    id = id.from(_N, "MxfAs10ProfileSettings"),
+    type = "structure",
+    members = {
+        ShimName = schema.new({
+            id = id.from(_N, "MxfAs10ProfileSettings", "ShimName"),
+            type = "string",
+            name = "ShimName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "shimName" },
+            },
+        }),
+    },
+})
+
 M.MxfXavcProfileSettings = schema.new({
     id = id.from(_N, "MxfXavcProfileSettings"),
     type = "structure",
@@ -9026,6 +9087,16 @@ M.MxfSettings = schema.new({
             target_id = prelude.String.id,
             traits = {
                 [traits.JSON_NAME] = { name = "afdSignaling" },
+            },
+        }),
+        As10ProfileSettings = schema.new({
+            id = id.from(_N, "MxfSettings", "As10ProfileSettings"),
+            type = "structure",
+            name = "As10ProfileSettings",
+            target_id = id.from(_N, "MxfAs10ProfileSettings"),
+            target = M.MxfAs10ProfileSettings,
+            traits = {
+                [traits.JSON_NAME] = { name = "as10ProfileSettings" },
             },
         }),
         Profile = schema.new({
@@ -12198,6 +12269,15 @@ M.DynamicMultiviewSettings = schema.new({
     id = id.from(_N, "DynamicMultiviewSettings"),
     type = "structure",
     members = {
+        BorderWidth = schema.new({
+            id = id.from(_N, "DynamicMultiviewSettings", "BorderWidth"),
+            type = "integer",
+            name = "BorderWidth",
+            target_id = prelude.Integer.id,
+            traits = {
+                [traits.JSON_NAME] = { name = "borderWidth" },
+            },
+        }),
         Enabled = schema.new({
             id = id.from(_N, "DynamicMultiviewSettings", "Enabled"),
             type = "string",

@@ -795,7 +795,7 @@ local record M
         artifact: RegistryRecordArtifactUpload
         -- The version of the registry record
         recordVersion: string
-        -- Client token for idempotency
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. The Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you. If you call the API directly, you must provide one. If you retry a request with the same client token and the same parameters, the service returns the original record instead of creating a new one.
         clientToken: string
         -- The provenance lineage entries for the registry record. This field is reserved for the Amazon Web Services Agent Registry auto-detection service principal. Requests that include this field from other callers are rejected.
         provenance: {Provenance}
@@ -1564,7 +1564,7 @@ local record M
         encryptionConfiguration: EncryptionConfiguration
         -- Discovery configuration for the registry
         discoveryConfiguration: DiscoveryConfiguration
-        -- A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+        -- A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. The Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you. If you call the API directly, you must provide one. If you retry a request with the same client token and the same parameters, the service returns the original registry instead of creating a new one.
         clientToken: string
         -- Tags to associate with the registry
         tags: {string : string}

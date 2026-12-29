@@ -1030,13 +1030,19 @@ M.AfterContactWorkConfig = schema.new({
     id = id.from(_N, "AfterContactWorkConfig"),
     type = "structure",
     members = {
+        AfterContactWorkMode = schema.new({
+            id = id.from(_N, "AfterContactWorkConfig", "AfterContactWorkMode"),
+            type = "string",
+            name = "AfterContactWorkMode",
+            target_id = prelude.String.id,
+        }),
         AfterContactWorkTimeLimit = schema.new({
             id = id.from(_N, "AfterContactWorkConfig", "AfterContactWorkTimeLimit"),
             type = "integer",
             name = "AfterContactWorkTimeLimit",
             target_id = prelude.Integer.id,
             traits = {
-                [traits.DEFAULT] = { value = 0 },
+                [traits.DEFAULT] = { value = nil },
             },
         }),
     },
@@ -1114,6 +1120,19 @@ M.AgentConfig = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
+        }),
+    },
+})
+
+M.AgentContactHandlingConfig = schema.new({
+    id = id.from(_N, "AgentContactHandlingConfig"),
+    type = "structure",
+    members = {
+        AfterContactWorkHandling = schema.new({
+            id = id.from(_N, "AgentContactHandlingConfig", "AfterContactWorkHandling"),
+            type = "string",
+            name = "AfterContactWorkHandling",
+            target_id = prelude.String.id,
         }),
     },
 })
@@ -46365,6 +46384,13 @@ M.UpdateContactInput = schema.new({
             target_id = id.from(_N, "NullableAdditionalRecipients"),
             target = M.NullableAdditionalRecipients,
         }),
+        AgentContactHandlingConfig = schema.new({
+            id = id.from(_N, "UpdateContactInput", "AgentContactHandlingConfig"),
+            type = "structure",
+            name = "AgentContactHandlingConfig",
+            target_id = id.from(_N, "AgentContactHandlingConfig"),
+            target = M.AgentContactHandlingConfig,
+        }),
     },
 })
 
@@ -47100,6 +47126,13 @@ M.Contact = schema.new({
             name = "VoicemailInfo",
             target_id = id.from(_N, "VoicemailInfo"),
             target = M.VoicemailInfo,
+        }),
+        AgentContactHandlingConfig = schema.new({
+            id = id.from(_N, "Contact", "AgentContactHandlingConfig"),
+            type = "structure",
+            name = "AgentContactHandlingConfig",
+            target_id = id.from(_N, "AgentContactHandlingConfig"),
+            target = M.AgentContactHandlingConfig,
         }),
     },
 })

@@ -123,6 +123,7 @@ local record Client
     modifyStreamingProperties: function(Client, types.ModifyStreamingPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyStreamingPropertiesOutput>
     modifyWorkspaceAccessProperties: function(Client, types.ModifyWorkspaceAccessPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceAccessPropertiesOutput>
     modifyWorkspaceCreationProperties: function(Client, types.ModifyWorkspaceCreationPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceCreationPropertiesOutput>
+    modifyWorkspaceIamProperties: function(Client, types.ModifyWorkspaceIamPropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceIamPropertiesOutput>
     modifyWorkspaceProperties: function(Client, types.ModifyWorkspacePropertiesInput, ? base_client.InvokeOptions): async.Operation<types.ModifyWorkspacePropertiesOutput>
     modifyWorkspaceState: function(Client, types.ModifyWorkspaceStateInput, ? base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceStateOutput>
     rebootWorkspaces: function(Client, types.RebootWorkspacesInput, ? base_client.InvokeOptions): async.Operation<types.RebootWorkspacesOutput>
@@ -608,6 +609,10 @@ end
 
 function C:modifyWorkspaceCreationProperties(input: types.ModifyWorkspaceCreationPropertiesInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceCreationPropertiesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyWorkspaceCreationProperties as schema.OperationSchema, input, options) as async.Operation<types.ModifyWorkspaceCreationPropertiesOutput>
+end
+
+function C:modifyWorkspaceIamProperties(input: types.ModifyWorkspaceIamPropertiesInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyWorkspaceIamPropertiesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.ModifyWorkspaceIamProperties as schema.OperationSchema, input, options) as async.Operation<types.ModifyWorkspaceIamPropertiesOutput>
 end
 
 function C:modifyWorkspaceProperties(input: types.ModifyWorkspacePropertiesInput, options?: base_client.InvokeOptions): async.Operation<types.ModifyWorkspacePropertiesOutput>
