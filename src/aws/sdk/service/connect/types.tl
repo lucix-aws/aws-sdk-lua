@@ -546,6 +546,22 @@ local record M
         LastModifiedRegion: string
     end
 
+    -- A named aggregate computed over the rows of a related event source.
+    record EventAggregate
+        -- The name of the AWS-managed metric on the related event source to aggregate, specified without an Alias prefix. Stat must be one of the metric's SupportedStats.
+        MetricName: string
+        -- The alias for the aggregated value, which must be unique within this related event source. The aggregated value is exposed as a named attribute qualified by the related event source's Alias, for example ..
+        Alias: string
+        -- The aggregate statistic to apply. Valid values: SUM | AVG | MIN | MAX.
+        Stat: string
+    end
+
+    -- A cardinality reduction that reduces the related rows to a single row of named aggregate values.
+    record AggregateReduction
+        -- The aggregates computed over the related rows. Beyond $EXISTS, the metric can read only the aliases defined here from the related event source. Each Alias must be unique within the list.
+        Aggregates: {EventAggregate}
+    end
+
     enum AIAgentType
         "THIRD_PARTY"
     end
@@ -1840,7 +1856,7 @@ local record M
 
     -- A condition on a boolean value.
     record AnalyticsBooleanFilterCondition
-        -- The filter key.
+        -- The filter key. Valid values: Q_CONNECT_ENABLED.
         Key: string
         -- The comparison operator. Valid values: IS_TRUE | IS_FALSE.
         Comparison: string
@@ -1858,6 +1874,9 @@ local record M
     -- A condition on a metric value.
     record AnalyticsMetricFilterCondition
         -- The alias of the metric.
+        -- Valid metrics for filtering include: CURRENT_ACTIVE_SLOTS |
+        -- CURRENT_AGENT_ADHERENCE_STATUS_DURATION | CURRENT_AGENT_SCHEDULE_ADHERENCE |
+        -- CURRENT_SLOTS_ACTIVE.
         MetricAlias: string
         -- The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | EQUAL | NOT_APPLICABLE.
         Comparison: string
@@ -1883,13 +1902,13 @@ local record M
 
     -- A condition on a number value.
     record AnalyticsNumberFilterCondition
-        -- The filter key.
+        -- The filter key. Valid values are a predefined attribute key, followed by a double colon and a value. An example is Language::English.
         Key: string
         -- The comparison operator. Valid values: LESSER | LESSER_OR_EQUAL | GREATER | GREATER_OR_EQUAL | BETWEEN | EQUAL.
         Comparison: string
         -- The values to compare against.
         Values: {number}
-        -- The type of the filter key.
+        -- The type of the filter key. Valid values: PROFICIENCY.
         FilterKeyType: string
         -- The unit of the values. Valid values: SECONDS | MINUTES | HOURS | DAYS.
         Unit: string
@@ -1903,12 +1922,34 @@ local record M
     -- A condition on a string value.
     record AnalyticsStringFilterCondition
         -- The filter key.
+        -- Valid filter keys:
+        -- AGENT | AGENT_STATUS | AI_AGENT_NAME | AI_AGENT_TYPE |
+        -- AI_PROMPT_TYPE | AI_TOOL_NAME | AI_USE_CASE |
+        -- AGENT_HIERARCHY_LEVEL_ONE | AGENT_HIERARCHY_LEVEL_TWO |
+        -- AGENT_HIERARCHY_LEVEL_THREE | AGENT_HIERARCHY_LEVEL_FOUR |
+        -- AGENT_HIERARCHY_LEVEL_FIVE | ASSIGNED_USER | BOT_ID |
+        -- BOT_LOCALE | BOT_VERSION | CAMPAIGN |
+        -- CAMPAIGN_DELIVERY_EVENT_TYPE | CASE_STATUS | CASE_TEMPLATE_ARN |
+        -- CHANNEL | CONTACT_CATEGORY | CONTACT_STATE |
+        -- contact/segmentAttributes/connect:Subtype | contact/segmentAttributes/connect:ValidationTestType |
+        -- contact/segmentAttributes/connect:WorkloadType |
+        -- CURRENT_AGENT_ADHERENCE_STATUS | CURRENT_AGENT_SCHEDULED_ACTIVITY |
+        -- DELIVERY_DISPOSITION | EMAIL_ADDRESS |
+        -- EVALUATED_PARTICIPANT_ID | EVALUATED_PARTICIPANT_TYPE | EVALUATION_FORM |
+        -- EVALUATION_QUESTION | EVALUATION_SECTION | EVALUATION_SOURCE |
+        -- EVALUATOR_ID | FLOW_TYPE | FLOWS_MODULE_RESOURCE_ID |
+        -- FLOWS_RESOURCE_ID | INITIATING_FLOW | LAST_UPDATED_USER |
+        -- LIFETIME_VALUE | PERFORMED_BY_USER_ARN | QUEUE | REPEAT_CALLER |
+        -- ROUTING_PROFILE | ROUTING_STEP_EXPRESSION |
+        -- SLA_NAME | SLA_STATUS | TELEPHONE_NUMBER |
+        -- TEST_CASE | TEST_CASE_EXECUTION_RESULT |
+        -- Other valid values include user defined predefined attribute keys that have been enabled to be used for analytics.
         Key: string
         -- The comparison operator. Valid values: MATCHES_ANY | NOT_EXISTS.
         Comparison: string
         -- The values to compare against.
         Values: {string}
-        -- The type of the filter key.
+        -- The type of the filter key. Valid values: PROFICIENCY.
         FilterKeyType: string
     end
 
@@ -1923,6 +1964,10 @@ local record M
     -- A condition on resource tags.
     record AnalyticsTagFilterCondition
         -- The resource type that the tags belong to.
+        -- Valid resource types:
+        -- AGENT | CONTACT_CATEGORY | EVALUATION_FORM |
+        -- EVALUATOR_ID | FLOWS_RESOURCE_ID | FLOWS_MODULE_RESOURCE_ID |
+        -- INITIATING_FLOW | QUEUE | ROUTING_PROFILE | TEST_CASE |
         ResourceType: string
         -- The tags to match.
         Values: {AnalyticsTagFilterValue}
@@ -3559,7 +3604,12 @@ local record M
 
     -- A filter condition applied to a metric component in a calculation. Filters restrict the data included in the metric computation.
     record MetricFilter
-        -- The key identifying the field to filter on.
+        -- The key identifying the field to filter on. Without RelatedEventSources, use a filter key that the component's metric supports. When the metric has RelatedEventSources, use one of these forms:
+        -- To filter on an attribute of the primary event source, use a filter key that the component's metric supports. These filters are supported only when PrimaryEventSource is contact_record.
+        -- . filters on an attribute of a related event source that has a TO_ONE relationship or uses SingleEventSelection.
+        -- . filters on an aggregate Alias of a related event source that uses AggregateReduction. Use a NumberCondition.
+        -- .$COUNT filters on the number of related rows. Use a NumberCondition. The related event source must have a TO_MANY relationship and no RelationshipCardinalityReduction.
+        -- .$EXISTS filters on whether any related row exists. Use a BooleanCondition.
         MetricFilterKey: string
         -- Specifies whether the filter condition is negated. When set to true, the filter excludes matching data instead of including it.
         Negate: boolean
@@ -3575,7 +3625,12 @@ local record M
     record CalculationComponent
         -- The alias used to reference this component in the calculation expression.
         Alias: string
-        -- The name of an AWS-managed metric used in this calculation component (for example, CONTACTS_HANDLED). Mutually exclusive with MetricId.
+        -- The name of an AWS-managed metric used in this calculation component (for example, CONTACTS_HANDLED). Mutually exclusive with MetricId. When the metric has RelatedEventSources, every component must use MetricName, not MetricId, in one of these forms:
+        -- The name of an AWS-managed metric of the primary event source, such as FLOW_DURATION_MS, reads that metric.
+        -- . reads an AWS-managed metric of a related event source that has a TO_ONE relationship or uses SingleEventSelection, for example CONTACT.CONTACTS_HANDLED.
+        -- . reads an aggregate Alias of a related event source that uses AggregateReduction.
+        -- .$COUNT returns the number of related rows of a related event source that has a TO_MANY relationship and no RelationshipCardinalityReduction.
+        -- A bare $COUNT isn't supported. .$EXISTS is valid only as a metric filter key, not as a component.
         MetricName: string
         -- The ARN of an AWS-managed metric used in this calculation component. Mutually exclusive with MetricName.
         MetricId: string
@@ -3588,6 +3643,12 @@ local record M
         -- The list of component metrics referenced in the calculation formula. Each component has an alias used in the formula expression.
         CalculationComponents: {CalculationComponent}
         -- The formula expression that defines how the metric is calculated. Uses component aliases (for example, 100 * SUM(M1) / SUM(M2)).
+        -- When the metric has RelatedEventSources, the formula must follow these rules:
+        -- Wrap every component in a statistic, for example SUM(M1).
+        -- Use every declared component.
+        -- Comparisons aren't allowed inside a statistic.
+        -- COUNT and DISTINCT_COUNT take exactly one component.
+        -- A statistic applies to a component or an arithmetic expression of components. Don't wrap a single component in extra parentheses, for example use SUM(M1), not SUM((M1)).
         Calculation: string
     end
 
@@ -3595,6 +3656,66 @@ local record M
         "POSITIVE"
         "NEGATIVE"
         "NEUTRAL"
+    end
+
+    -- A condition applied to an attribute of a related event source.
+    record RelatedEventSourceAttributeCondition
+        -- A numeric comparison condition.
+        NumberCondition: MetricFilterNumberCondition
+        -- A string comparison condition.
+        StringCondition: MetricFilterStringCondition
+        -- A boolean comparison condition.
+        BooleanCondition: MetricFilterBooleanCondition
+    end
+
+    -- A condition on an attribute of a related event source. Conditions determine which related rows belong to each row of the primary event source.
+    record RelatedEventSourceCondition
+        -- An attribute of the related event source, specified without an Alias prefix.
+        Attribute: string
+        -- The condition that the attribute's value must meet.
+        Condition: RelatedEventSourceAttributeCondition
+    end
+
+    enum RelationshipCardinality
+        "TO_ONE"
+        "TO_MANY"
+    end
+
+    enum EventPosition
+        "FIRST"
+        "LAST"
+    end
+
+    -- A cardinality reduction that keeps a single related row, chosen by its position.
+    record SingleEventSelection
+        -- The position of the related row to keep, in ascending order of PositionAttribute. Valid values: FIRST | LAST.
+        SelectedPosition: string
+        -- The attribute that orders the rows of the related event source. Omit this field, or specify the related event source's default timestamp attribute. If you omit it, the rows are ordered by that default timestamp.
+        PositionAttribute: string
+    end
+
+    -- How the metric reduces a TO_MANY related event source to a single value for each row of the primary event source.
+    record RelationshipCardinalityReduction
+        -- Keep a single related row, chosen by its position.
+        SingleEventSelection: SingleEventSelection
+        -- Reduce the related rows to a single row of named aggregate values.
+        AggregateReduction: AggregateReduction
+    end
+
+    -- An event source that the metric joins onto its primary event source, or onto another related event source, to add attributes to the metric. Calculation components and metric filters read these attributes, qualified by the related event source's Alias.
+    record RelatedEventSource
+        -- The identifier for this related event source. This value qualifies the attributes contributed by the source, so it must be unique within the metric definition and distinct from the attribute names of the primary event source. Later related event sources can refer to this source by setting their ParentAlias to this value.
+        Alias: string
+        -- The Alias of an earlier related event source to join from. If omitted, the source is joined onto the metric's primary event source.
+        ParentAlias: string
+        -- The relationship that joins this related event source. For example, FLOW_EVENT.CONTACT joins a flow event to its contact. Valid values: CONTACT.EVALUATIONS, CONTACT.FLOW_EVENTS, EVALUATION.CONTACT, and FLOW_EVENT.CONTACT. The relationship starts from the primary event source, or from the parent related event source if you provide ParentAlias. Several related event sources can use the same relationship, and each one is joined separately under its own Alias.
+        Relationship: string
+        -- The cardinality of the relationship, derived from Relationship. Amazon Connect returns this value in responses and ignores it if you provide it in a request. Valid values: TO_ONE | TO_MANY.
+        RelationshipCardinality: string
+        -- The conditions on the related event source's attributes that determine which related rows belong to each row of the primary event source.
+        Conditions: {RelatedEventSourceCondition}
+        -- How the metric reduces the related rows to a single value for each row of the primary event source. You can't provide this field for a TO_ONE relationship. It is optional for a TO_MANY relationship. If you don't provide it, the metric can read only .$COUNT and .$EXISTS from the related event source.
+        RelationshipCardinalityReduction: RelationshipCardinalityReduction
     end
 
     enum MetricStatus
@@ -3620,6 +3741,10 @@ local record M
         Unit: string
         -- The publish status of the metric. Set to PUBLISHED to make the metric available for use in dashboards and reports, or SAVED to keep it in draft state.
         Status: string
+        -- The related event sources that the metric joins onto its primary event source. Each related event source adds data to the metric. Calculation components and metric filters refer to that data with the related event source's Alias as a prefix. A metric can use at most three related event sources, and each related event source can be at most two relationships away from the primary event source. If you omit this field, the metric uses only its primary event source. When you provide related event sources, each calculation component must name its metric with MetricName, not MetricId.
+        RelatedEventSources: {RelatedEventSource}
+        -- The event source whose rows the metric computes values for. Valid values: contact_record, contact_evaluation_record, and contact_flow_events. You must provide it if RelatedEventSources is non-empty, and you can't provide it otherwise. If you omit it, Amazon Connect infers the primary event source from the first calculation component.
+        PrimaryEventSource: string
         -- A unique, case-sensitive identifier that you provide to ensure the idempotency of the
         -- request. If not provided, the Amazon Web Services
         -- SDK populates this field. For more information about idempotency, see
@@ -7486,7 +7611,7 @@ local record M
     record DescribeMetricInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
-        -- The identifier of the metric to describe. Adding the $SAVED qualifier will describe the saved version of the metric. Adding $LATEST or omitting a qualifier will describe the published version.
+        -- The identifier of the metric to describe. Add the $SAVED qualifier to describe the saved version of the metric. Add the $LATEST qualifier or omit a qualifier to describe the published version.
         MetricId: string
     end
 
@@ -7549,12 +7674,14 @@ local record M
         SupportedStats: {string}
         -- The default stat aggregation for the metric.
         DefaultStat: string
-        -- Specifies whether the metric can be used inside aggregating statistical functions (SUM, AVG, etc.) in custom metric calculations.
+        -- Specifies whether the metric can be used inside aggregating statistical functions, such as SUM and AVG, in custom metric calculations.
         SupportsPreaggregateCalculation: boolean
         -- Specifies whether the metric can be used as a component of custom metrics.
         SupportsCustomCalculation: boolean
-        -- The primary event source for the metric data.
+        -- The primary event source for the metric data. For a custom metric with non-empty RelatedEventSources, this is the value that you specified. For other custom metrics, Amazon Connect infers it from the first calculation component.
         PrimaryEventSource: string
+        -- The related event sources that the metric joins onto its primary event source. Calculation components and metric filters can read a related event source's attributes, qualified by its Alias, alongside the primary event source's own attributes.
+        RelatedEventSources: {RelatedEventSource}
         -- The timestamp type that determines where the metric appears on a time series.
         PrimaryEventSourceEffectiveTimestampType: string
         -- The timestamp of when the metric was created.
@@ -10055,13 +10182,23 @@ local record M
         -- The timestamp, in UNIX Epoch time format, at which to start the reporting interval for the retrieval of
         -- historical metrics data. The time must be before the end time timestamp. The start and end time depends on the
         -- IntervalPeriod selected. By default the time range between start and end time is 35 days. Historical
-        -- metrics are available for 3 months.
+        -- metrics are available for 3 months. Required unless you specify SnapshotTimes.
         StartTime: number
         -- The timestamp, in UNIX Epoch time format, at which to end the reporting interval for the retrieval of historical
         -- metrics data. The time must be later than the start time timestamp. It cannot be later than the current
-        -- timestamp.
+        -- timestamp. Required unless you specify SnapshotTimes.
         EndTime: number
-        -- The interval period and timezone to apply to returned metrics.
+        -- A list of timestamps, in UNIX Epoch time format, at which to return the value of each metric. Specify
+        -- SnapshotTimes instead of StartTime, EndTime, and Interval. The
+        -- list must contain 1 to 100 timestamps. A timestamp cannot be in the future, and the earliest timestamp must be within
+        -- the last 30 days. Duplicate timestamps are removed. The response contains one result for each timestamp, and each
+        -- result has a MetricResultType of SNAPSHOT.
+        -- The following metrics support SnapshotTimes: CONTACTS_IN_QUEUE_OBSERVED,
+        -- CONTACTS_CONNECTED_TO_AGENT_OBSERVED, and CONTACTS_ON_PAUSE_OBSERVED. A request that includes
+        -- any other metric returns an error.
+        SnapshotTimes: {number}
+        -- The interval period and timezone to apply to returned metrics. You cannot specify Interval with
+        -- SnapshotTimes.
         -- IntervalPeriod: An aggregated grouping applied to request metrics. Valid
         -- IntervalPeriod values are: FIFTEEN_MIN | THIRTY_MIN | HOUR |
         -- DAY | WEEK | TOTAL.
@@ -10306,6 +10443,11 @@ local record M
         -- Valid groupings and filters: CASE_TEMPLATE_ARN, CASE_STATUS
         -- UI name: Average case resolution
         -- time
+        -- AVG_CONNECTED_TO_AGENT_TIME_OBSERVED
+        -- Unit: Seconds
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Average connected to
+        -- agent time (observed)
         -- AVG_CONTACT_DURATION
         -- Unit: Seconds
         -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, Agent Hierarchy, Feature,
@@ -10621,6 +10763,16 @@ local record M
         -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, Agent Hierarchy,
         -- contact/segmentAttributes/connect:Subtype, Q in Connect
         -- UI name: Average non-talk time
+        -- AVG_PAUSE_TIME_OBSERVED
+        -- Unit: Seconds
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Average pause time
+        -- (observed)
+        -- AVG_QUEUE_TIME_OBSERVED
+        -- Unit: Seconds
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Average queue time
+        -- (observed)
         -- AVG_QUEUE_ANSWER_TIME
         -- Unit: Seconds
         -- Valid groupings and filters: Queue, Channel, Routing Profile, Feature, contact/segmentAttributes/connect:Subtype,
@@ -10757,6 +10909,20 @@ local record M
         -- Q in Connect
         -- UI name: Contacts created
         -- Feature is a valid filter but not a valid grouping.
+        -- CONTACTS_CONNECTED_TO_AGENT_OBSERVED
+        -- Unit: Count
+        -- Supports SnapshotTimes. A request with SnapshotTimes returns the number of contacts connected to an agent at each timestamp.
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Contacts connected
+        -- to agent (observed)
+        -- CONTACTS_DEFERRED_SERVICE_LEVEL_OBSERVED
+        -- Unit: Percent
+        -- Threshold: For ThresholdValue, enter any whole number from 1 to 604800 (inclusive), in seconds.
+        -- For Comparison, you can use LT (for "Less than") or LTE (for "Less than
+        -- equal").
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Contacts deferred
+        -- service level (observed)
         -- CONTACTS_HANDLED
         -- Unit: Count
         -- Valid metric filter key: INITIATION_METHOD, DISCONNECT_REASON
@@ -10770,12 +10936,30 @@ local record M
         -- Valid groupings and filters: Queue, Channel, Agent, Agent Hierarchy, contact/segmentAttributes/connect:Subtype,
         -- Q in Connect
         -- UI name: Contacts handled (connected to agent timestamp)
+        -- CONTACTS_INITIATED_OBSERVED
+        -- Unit: Count
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Contacts initiated
+        -- (observed)
+        -- CONTACTS_IN_QUEUE_OBSERVED
+        -- Unit: Count
+        -- Supports SnapshotTimes. A request with SnapshotTimes returns the number of contacts in queue at each timestamp.
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Contacts in queue
+        -- (observed)
         -- CONTACTS_HOLD_ABANDONS
         -- Unit: Count
         -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, Agent Hierarchy,
         -- contact/segmentAttributes/connect:Subtype, Q in Connect
         -- UI name: Contacts hold
         -- disconnect
+        -- CONTACTS_ON_PAUSE_OBSERVED
+        -- Unit: Count
+        -- Applies to tasks only.
+        -- Supports SnapshotTimes. A request with SnapshotTimes returns the number of contacts on pause at each timestamp.
+        -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, contact/segmentAttributes/connect:Subtype
+        -- UI name: Contacts on pause
+        -- (observed)
         -- CONTACTS_ON_HOLD_AGENT_DISCONNECT
         -- Unit: Count
         -- Valid groupings and filters: Queue, Channel, Routing Profile, Agent, Agent Hierarchy, Q in Connect
@@ -11286,11 +11470,23 @@ local record M
         EndTime: number
     end
 
+    enum MetricResultType
+        "INTERVAL"
+        "SNAPSHOT"
+    end
+
     -- Contains information about the metric results.
     record MetricResultV2
+        -- The type of the result. INTERVAL means that the result covers the time range from
+        -- StartTime to EndTime. SNAPSHOT means that the result is the value at one
+        -- timestamp from SnapshotTimes.
+        -- Valid values: INTERVAL | SNAPSHOT
+        MetricResultType: string
         -- The dimension for the metrics.
         Dimensions: {string : string}
-        -- The interval period with the start and end time for the metrics.
+        -- The interval period with the start and end time for the metrics. For a result with a
+        -- MetricResultType of SNAPSHOT, StartTime and EndTime both equal the
+        -- snapshot time.
         MetricInterval: MetricInterval
         -- The set of metrics.
         Collections: {MetricDataV2}
@@ -17709,7 +17905,7 @@ local record M
     record UpdateMetricContentInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
-        -- The identifier of the metric to update. Adding the $SAVED qualifier will update the saved version of the metric. Adding $LATEST or omitting a qualifier will update the published version.
+        -- The identifier of the metric to update. Add the $SAVED qualifier to update the saved version of the metric. Add the $LATEST qualifier or omit a qualifier to update the published version.
         MetricId: string
         -- The updated calculation definition for the metric.
         MetricCalculation: MetricCalculation
@@ -17717,6 +17913,10 @@ local record M
         Unit: string
         -- How an increase in the metric value should be interpreted. Valid values: POSITIVE, NEUTRAL, NEGATIVE.
         PositiveTrendIndicator: string
+        -- The related event sources that the metric joins onto its primary event source. Each related event source contributes attributes to the metric, qualified by its Alias. If you omit this field, the existing related event sources remain unchanged. An empty list removes all related event sources.
+        RelatedEventSources: {RelatedEventSource}
+        -- The event source whose rows the metric computes values for, for example contact_record. You must provide it if RelatedEventSources in the request is non-empty, and you can't provide it otherwise. If you omit both this field and RelatedEventSources, the primary event source remains unchanged.
+        PrimaryEventSource: string
     end
 
     record UpdateMetricContentOutput
@@ -17725,7 +17925,7 @@ local record M
     record UpdateMetricMetadataInput
         -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
         InstanceId: string
-        -- The identifier of the metric to update. Adding the $SAVED qualifier will update the saved version of the metric. Adding $LATEST or omitting a qualifier will update the published version.
+        -- The identifier of the metric to update. Add the $SAVED qualifier to update the saved version of the metric. Add the $LATEST qualifier or omit a qualifier to update the published version.
         MetricId: string
         -- The updated name of the metric.
         Name: string
@@ -18753,6 +18953,7 @@ local record M
         AndConditions: {MetricSearchCriteria}
         StringCondition: StringCondition
         BooleanCondition: BooleanCondition
+        DateTimeCondition: DateTimeCondition
     end
 
     -- The search criteria to be used to return notifications.
@@ -19904,6 +20105,10 @@ local record M
         -- The filters applied to the widget data.
         Filters: AnalyticsFilterSearchCriteria
         -- The default resource type of the widget.
+        -- Valid resource types:
+        -- AGENT | CONTACT_CATEGORY | EVALUATION_FORM |
+        -- EVALUATOR_ID | FLOWS_RESOURCE_ID | FLOWS_MODULE_RESOURCE_ID |
+        -- INITIATING_FLOW | QUEUE | ROUTING_PROFILE | TEST_CASE |
         DefaultResourceType: string
     end
 
@@ -20312,6 +20517,29 @@ local record M
         -- Required: No
         Presentation: string
         -- The filters that users viewing an inline widget can change.
+        -- Valid filter options:
+        -- AGENT | AGENT_STATUS | AI_AGENT_NAME | AI_AGENT_TYPE |
+        -- AI_PROMPT_TYPE | AI_TOOL_NAME | AI_USE_CASE |
+        -- AGENT_HIERARCHY_LEVEL_ONE | AGENT_HIERARCHY_LEVEL_TWO |
+        -- AGENT_HIERARCHY_LEVEL_THREE | AGENT_HIERARCHY_LEVEL_FOUR |
+        -- AGENT_HIERARCHY_LEVEL_FIVE | ASSIGNED_USER | BOT_ID |
+        -- BOT_LOCALE | BOT_VERSION | CAMPAIGN |
+        -- CAMPAIGN_DELIVERY_EVENT_TYPE | CASE_STATUS | CASE_TEMPLATE_ARN |
+        -- CHANNEL | CONTACT_CATEGORY | CONTACT_STATE |
+        -- contact/segmentAttributes/connect:Subtype | contact/segmentAttributes/connect:ValidationTestType |
+        -- contact/segmentAttributes/connect:WorkloadType | CURRENT_ACTIVE_SLOTS |
+        -- CURRENT_AGENT_ADHERENCE_STATUS | CURRENT_AGENT_SCHEDULED_ACTIVITY |
+        -- CURRENT_AGENT_ADHERENCE_STATUS_DURATION | CURRENT_AGENT_SCHEDULE_ADHERENCE |
+        -- CURRENT_SLOTS_ACTIVE | DELIVERY_DISPOSITION | EMAIL_ADDRESS |
+        -- EVALUATED_PARTICIPANT_ID | EVALUATED_PARTICIPANT_TYPE | EVALUATION_FORM |
+        -- EVALUATION_QUESTION | EVALUATION_SECTION | EVALUATION_SOURCE |
+        -- EVALUATOR_ID | FLOW_TYPE | FLOWS_MODULE_RESOURCE_ID |
+        -- FLOWS_RESOURCE_ID | INITIATING_FLOW | LAST_UPDATED_USER |
+        -- LIFETIME_VALUE | PERFORMED_BY_USER_ARN | PROFICIENCY |
+        -- Q_CONNECT_ENABLED | QUEUE | REPEAT_CALLER |
+        -- ROUTING_PROFILE | ROUTING_STEP_EXPRESSION |
+        -- SLA_NAME | SLA_STATUS | TELEPHONE_NUMBER |
+        -- TEST_CASE | TEST_CASE_EXECUTION_RESULT |
         FilterOptions: {AnalyticsFilterOption}
         -- The metric configuration of the widget. For an inline widget, this defines the metrics. For a linked widget, set only Overrides.
         MetricConfiguration: AnalyticsDashboardMetricConfiguration
@@ -20521,6 +20749,29 @@ local record M
         -- The data segments of the dashboard.
         DataSegments: {AnalyticsDataSegment}
         -- The filters that users viewing the dashboard can change.
+        -- Valid filter options:
+        -- AGENT | AGENT_STATUS | AI_AGENT_NAME | AI_AGENT_TYPE |
+        -- AI_PROMPT_TYPE | AI_TOOL_NAME | AI_USE_CASE |
+        -- AGENT_HIERARCHY_LEVEL_ONE | AGENT_HIERARCHY_LEVEL_TWO |
+        -- AGENT_HIERARCHY_LEVEL_THREE | AGENT_HIERARCHY_LEVEL_FOUR |
+        -- AGENT_HIERARCHY_LEVEL_FIVE | ASSIGNED_USER | BOT_ID |
+        -- BOT_LOCALE | BOT_VERSION | CAMPAIGN |
+        -- CAMPAIGN_DELIVERY_EVENT_TYPE | CASE_STATUS | CASE_TEMPLATE_ARN |
+        -- CHANNEL | CONTACT_CATEGORY | CONTACT_STATE |
+        -- contact/segmentAttributes/connect:Subtype | contact/segmentAttributes/connect:ValidationTestType |
+        -- contact/segmentAttributes/connect:WorkloadType | CURRENT_ACTIVE_SLOTS |
+        -- CURRENT_AGENT_ADHERENCE_STATUS | CURRENT_AGENT_SCHEDULED_ACTIVITY |
+        -- CURRENT_AGENT_ADHERENCE_STATUS_DURATION | CURRENT_AGENT_SCHEDULE_ADHERENCE |
+        -- CURRENT_SLOTS_ACTIVE | DELIVERY_DISPOSITION | EMAIL_ADDRESS |
+        -- EVALUATED_PARTICIPANT_ID | EVALUATED_PARTICIPANT_TYPE | EVALUATION_FORM |
+        -- EVALUATION_QUESTION | EVALUATION_SECTION | EVALUATION_SOURCE |
+        -- EVALUATOR_ID | FLOW_TYPE | FLOWS_MODULE_RESOURCE_ID |
+        -- FLOWS_RESOURCE_ID | INITIATING_FLOW | LAST_UPDATED_USER |
+        -- LIFETIME_VALUE | PERFORMED_BY_USER_ARN | PROFICIENCY |
+        -- Q_CONNECT_ENABLED | QUEUE | REPEAT_CALLER |
+        -- ROUTING_PROFILE | ROUTING_STEP_EXPRESSION |
+        -- SLA_NAME | SLA_STATUS | TELEPHONE_NUMBER |
+        -- TEST_CASE | TEST_CASE_EXECUTION_RESULT |
         FilterOptions: {AnalyticsFilterOption}
         -- The filters applied to all widgets on the dashboard.
         Filters: AnalyticsFilterSearchCriteria
@@ -20557,6 +20808,29 @@ local record M
         -- The filters applied to all widgets on the dashboard.
         Filters: AnalyticsFilterSearchCriteria
         -- The filters that users viewing the dashboard can change.
+        -- Valid filter options:
+        -- AGENT | AGENT_STATUS | AI_AGENT_NAME | AI_AGENT_TYPE |
+        -- AI_PROMPT_TYPE | AI_TOOL_NAME | AI_USE_CASE |
+        -- AGENT_HIERARCHY_LEVEL_ONE | AGENT_HIERARCHY_LEVEL_TWO |
+        -- AGENT_HIERARCHY_LEVEL_THREE | AGENT_HIERARCHY_LEVEL_FOUR |
+        -- AGENT_HIERARCHY_LEVEL_FIVE | ASSIGNED_USER | BOT_ID |
+        -- BOT_LOCALE | BOT_VERSION | CAMPAIGN |
+        -- CAMPAIGN_DELIVERY_EVENT_TYPE | CASE_STATUS | CASE_TEMPLATE_ARN |
+        -- CHANNEL | CONTACT_CATEGORY | CONTACT_STATE |
+        -- contact/segmentAttributes/connect:Subtype | contact/segmentAttributes/connect:ValidationTestType |
+        -- contact/segmentAttributes/connect:WorkloadType | CURRENT_ACTIVE_SLOTS |
+        -- CURRENT_AGENT_ADHERENCE_STATUS | CURRENT_AGENT_SCHEDULED_ACTIVITY |
+        -- CURRENT_AGENT_ADHERENCE_STATUS_DURATION | CURRENT_AGENT_SCHEDULE_ADHERENCE |
+        -- CURRENT_SLOTS_ACTIVE | DELIVERY_DISPOSITION | EMAIL_ADDRESS |
+        -- EVALUATED_PARTICIPANT_ID | EVALUATED_PARTICIPANT_TYPE | EVALUATION_FORM |
+        -- EVALUATION_QUESTION | EVALUATION_SECTION | EVALUATION_SOURCE |
+        -- EVALUATOR_ID | FLOW_TYPE | FLOWS_MODULE_RESOURCE_ID |
+        -- FLOWS_RESOURCE_ID | INITIATING_FLOW | LAST_UPDATED_USER |
+        -- LIFETIME_VALUE | PERFORMED_BY_USER_ARN | PROFICIENCY |
+        -- Q_CONNECT_ENABLED | QUEUE | REPEAT_CALLER |
+        -- ROUTING_PROFILE | ROUTING_STEP_EXPRESSION |
+        -- SLA_NAME | SLA_STATUS | TELEPHONE_NUMBER |
+        -- TEST_CASE | TEST_CASE_EXECUTION_RESULT |
         FilterOptions: {AnalyticsFilterOption}
         -- The template type that the dashboard is created from.
         TemplateType: string
@@ -20584,6 +20858,29 @@ local record M
         -- The updated filters applied to all widgets on the dashboard.
         Filters: AnalyticsFilterSearchCriteria
         -- The updated filters that users viewing the dashboard can change.
+        -- Valid filter options:
+        -- AGENT | AGENT_STATUS | AI_AGENT_NAME | AI_AGENT_TYPE |
+        -- AI_PROMPT_TYPE | AI_TOOL_NAME | AI_USE_CASE |
+        -- AGENT_HIERARCHY_LEVEL_ONE | AGENT_HIERARCHY_LEVEL_TWO |
+        -- AGENT_HIERARCHY_LEVEL_THREE | AGENT_HIERARCHY_LEVEL_FOUR |
+        -- AGENT_HIERARCHY_LEVEL_FIVE | ASSIGNED_USER | BOT_ID |
+        -- BOT_LOCALE | BOT_VERSION | CAMPAIGN |
+        -- CAMPAIGN_DELIVERY_EVENT_TYPE | CASE_STATUS | CASE_TEMPLATE_ARN |
+        -- CHANNEL | CONTACT_CATEGORY | CONTACT_STATE |
+        -- contact/segmentAttributes/connect:Subtype | contact/segmentAttributes/connect:ValidationTestType |
+        -- contact/segmentAttributes/connect:WorkloadType | CURRENT_ACTIVE_SLOTS |
+        -- CURRENT_AGENT_ADHERENCE_STATUS | CURRENT_AGENT_SCHEDULED_ACTIVITY |
+        -- CURRENT_AGENT_ADHERENCE_STATUS_DURATION | CURRENT_AGENT_SCHEDULE_ADHERENCE |
+        -- CURRENT_SLOTS_ACTIVE | DELIVERY_DISPOSITION | EMAIL_ADDRESS |
+        -- EVALUATED_PARTICIPANT_ID | EVALUATED_PARTICIPANT_TYPE | EVALUATION_FORM |
+        -- EVALUATION_QUESTION | EVALUATION_SECTION | EVALUATION_SOURCE |
+        -- EVALUATOR_ID | FLOW_TYPE | FLOWS_MODULE_RESOURCE_ID |
+        -- FLOWS_RESOURCE_ID | INITIATING_FLOW | LAST_UPDATED_USER |
+        -- LIFETIME_VALUE | PERFORMED_BY_USER_ARN | PROFICIENCY |
+        -- Q_CONNECT_ENABLED | QUEUE | REPEAT_CALLER |
+        -- ROUTING_PROFILE | ROUTING_STEP_EXPRESSION |
+        -- SLA_NAME | SLA_STATUS | TELEPHONE_NUMBER |
+        -- TEST_CASE | TEST_CASE_EXECUTION_RESULT |
         FilterOptions: {AnalyticsFilterOption}
         -- The updated template type of the dashboard.
         TemplateType: string

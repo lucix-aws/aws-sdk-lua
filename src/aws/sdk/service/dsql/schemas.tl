@@ -28,6 +28,8 @@ M.MetricGroupResponseList = schema.new({ type = "list", list_member = M.MetricGr
 
 M.VersionEntryResponseList = schema.new({ type = "list", list_member = M.VersionEntryResponse })
 
+M.VersionEntryRequestList = schema.new({ type = "list", list_member = M.VersionEntryRequest })
+
 M.StreamList = schema.new({ type = "list", list_member = M.StreamSummary })
 
 M.ClusterArnList = schema.new({ type = "list", list_member = prelude.String })
@@ -1356,6 +1358,31 @@ M.PutClusterPolicyOutput = schema.new({
     },
 })
 
+M.VersionEntryRequest = schema.new({
+    id = id.from(_N, "VersionEntryRequest"),
+    type = "structure",
+    members = {
+        version = schema.new({
+            id = id.from(_N, "VersionEntryRequest", "version"),
+            type = "string",
+            name = "version",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        action = schema.new({
+            id = id.from(_N, "VersionEntryRequest", "action"),
+            type = "string",
+            name = "action",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.UpdateClusterInput = schema.new({
     id = id.from(_N, "UpdateClusterInput"),
     type = "structure",
@@ -1410,6 +1437,13 @@ M.UpdateClusterInput = schema.new({
             name = "metricGroups",
             target_id = prelude.Document.id,
             list_member = M.MetricGroupRequest,
+        }),
+        versions = schema.new({
+            id = id.from(_N, "UpdateClusterInput", "versions"),
+            type = "list",
+            name = "versions",
+            target_id = prelude.Document.id,
+            list_member = M.VersionEntryRequest,
         }),
     },
 })

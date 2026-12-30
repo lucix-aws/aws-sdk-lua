@@ -717,6 +717,9 @@ M.CreateGraphInput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -782,6 +785,9 @@ M.CreateGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "CreateGraphOutput", "endpoint"),
@@ -966,6 +972,9 @@ M.DeleteGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "DeleteGraphOutput", "endpoint"),
@@ -1097,6 +1106,9 @@ M.GetGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "GetGraphOutput", "endpoint"),
@@ -1254,6 +1266,9 @@ M.GraphSummary = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -1368,6 +1383,9 @@ M.ResetGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "ResetGraphOutput", "endpoint"),
@@ -1456,6 +1474,9 @@ M.RestoreGraphFromSnapshotInput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         deletionProtection = schema.new({
             id = id.from(_N, "RestoreGraphFromSnapshotInput", "deletionProtection"),
@@ -1547,6 +1568,9 @@ M.RestoreGraphFromSnapshotOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "RestoreGraphFromSnapshotOutput", "endpoint"),
@@ -1678,6 +1702,9 @@ M.StartGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "StartGraphOutput", "endpoint"),
@@ -1809,6 +1836,9 @@ M.StopGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "StopGraphOutput", "endpoint"),
@@ -1901,6 +1931,12 @@ M.UpdateGraphInput = schema.new({
             name = "deletionProtection",
             target_id = prelude.Boolean.id,
         }),
+        replicaCount = schema.new({
+            id = id.from(_N, "UpdateGraphInput", "replicaCount"),
+            type = "integer",
+            name = "replicaCount",
+            target_id = prelude.Integer.id,
+        }),
     },
 })
 
@@ -1965,6 +2001,9 @@ M.UpdateGraphOutput = schema.new({
             name = "computeConfiguration",
             target_id = id.from(_N, "ComputeConfiguration"),
             target = M.ComputeConfiguration,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
         endpoint = schema.new({
             id = id.from(_N, "UpdateGraphOutput", "endpoint"),

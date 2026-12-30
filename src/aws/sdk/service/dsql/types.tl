@@ -108,7 +108,7 @@ local record M
         bypassPolicyLockoutSafetyCheck: boolean
         -- The amount of time that the cluster exists before Aurora DSQL deletes it automatically, as an ISO 8601 duration such as PT12H or P3D. The maximum is 7 days (P7D). If you omit this parameter, the cluster isn't ephemeral. If you specify ephemeral, you must also specify at least one feature in earlyAccess. You can't create an ephemeral multi-Region cluster, and you can't change how long an ephemeral cluster exists after you create it. You can't recover an ephemeral cluster to an earlier point in time. Its recovery period is 0, even if you create it from a source cluster that has a recovery period. If you specify ephemeral and a recoveryPeriodInDays greater than 0, the request fails.
         ephemeral: string
-        -- The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, use the Aurora DSQL console. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral: To create an ephemeral cluster on a preview version, specify ephemeral, preview-versions in earlyAccess, and one preview version in versions. To create an ephemeral cluster from a source, specify ephemeral and version-upgrades in earlyAccess, and omit versions. You can't specify preview-versions together with source. You can't add or remove early-access features after you create the cluster.
+        -- The early-access features to enable for the cluster. Each feature can appear only once. For example: version-upgrades Makes the cluster eligible for a major version upgrade. To upgrade the cluster, specify versions in UpdateCluster or use the Aurora DSQL console. For more information, see Upgrading cluster versions in Aurora DSQL in the Aurora DSQL User Guide. preview-versions You can create the cluster on a preview major version. You must specify the preview version in versions. Both version-upgrades and preview-versions require an ephemeral cluster, so you must also specify ephemeral: To create an ephemeral cluster on a preview version, specify ephemeral, preview-versions in earlyAccess, and one preview version in versions. To create an ephemeral cluster from a source, specify ephemeral and version-upgrades in earlyAccess, and omit versions. You can't specify preview-versions together with source. You can't add or remove early-access features after you create the cluster. For more information, see Early-access features and ephemeral clusters in Aurora DSQL in the Aurora DSQL User Guide.
         earlyAccess: {string}
         -- The major version to create the cluster on. Specify one version. If you omit this parameter, Aurora DSQL chooses the version. To create a cluster on a preview version, such as MVR.2026.1, also specify preview-versions in earlyAccess and a duration in ephemeral. You can't specify versions together with source. A cluster that you create from a source uses the source cluster's version.
         versions: {CreateClusterVersionEntry}
@@ -456,6 +456,14 @@ local record M
         policyVersion: string
     end
 
+    -- A major version of a cluster and the action for that version, in an UpdateCluster request.
+    record VersionEntryRequest
+        -- The major version, such as MVR.2026.1.
+        version: string
+        -- The action for the version. You can specify the following actions: DEFAULT The version accepts connections and is the default for new connections. Exactly one version in the list must have this action. ALLOW The version accepts connections that request it, but isn't the default. DRAIN The version stops accepting new connections and ends existing connections. DECOMMISSION Aurora DSQL retires the version permanently. You can't undo this action. You can't specify CANCEL, which appears only in responses. To cancel an upgrade, omit the new version from the list.
+        action: string
+    end
+
     record UpdateClusterInput
         -- The ID of the cluster you want to update.
         identifier: string
@@ -471,6 +479,8 @@ local record M
         recoveryPeriodInDays: number
         -- The complete set of metric groups to enable for advanced monitoring on the cluster. This list replaces the current set, so any metric group that you don't include is disabled. To disable all metric groups, specify an empty list ([]). If you omit this parameter, the current setting doesn't change. To view the metric groups enabled on a cluster, use GetCluster.
         metricGroups: {MetricGroupRequest}
+        -- The complete list of major versions for the cluster, with the action for each version. This list replaces the current list. If you omit this parameter, the versions don't change. You can specify versions only for a cluster that has the version-upgrades early-access feature. To enable this feature, specify it in earlyAccess when you create the cluster with CreateCluster. You can't add it later. For more information, see Early-access features and ephemeral clusters in Aurora DSQL in the Aurora DSQL User Guide. The list can contain at most two versions. Each version can appear only once, and exactly one version must have the DEFAULT action. Use this parameter to do the following: To start an upgrade, keep the current version as DEFAULT and add the new version with the ALLOW action. You can't add a new version as DEFAULT. To make the new version the default for new connections, specify DEFAULT for the new version and ALLOW for the previous version. To retire the previous version, specify DRAIN for it. After the drain is complete, specify DECOMMISSION. You can't undo DECOMMISSION. After the decommission is complete, GetCluster continues to return the most recently decommissioned version, with the DECOMMISSION action and the COMPLETE status. To cancel an upgrade, omit the new version from the list. You can't specify CANCEL. UpdateCluster returns before the change is complete. To view the action and status of each version, use GetCluster. For more information, see Upgrading cluster versions in Aurora DSQL in the Aurora DSQL User Guide.
+        versions: {VersionEntryRequest}
     end
 
     -- The details of the cluster after it has been updated.

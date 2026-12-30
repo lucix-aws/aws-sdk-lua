@@ -4479,6 +4479,12 @@ M.CompleteResourceTokenAuthInput = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        completionCode = schema.new({
+            id = id.from(_N, "CompleteResourceTokenAuthInput", "completionCode"),
+            type = "string",
+            name = "completionCode",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

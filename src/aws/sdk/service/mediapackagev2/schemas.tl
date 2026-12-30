@@ -1962,6 +1962,19 @@ M.Scte = schema.new({
     },
 })
 
+M.TsId3Configuration = schema.new({
+    id = id.from(_N, "TsId3Configuration"),
+    type = "structure",
+    members = {
+        SampleAesAudioSetupInformationTag = schema.new({
+            id = id.from(_N, "TsId3Configuration", "SampleAesAudioSetupInformationTag"),
+            type = "string",
+            name = "SampleAesAudioSetupInformationTag",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.Segment = schema.new({
     id = id.from(_N, "Segment"),
     type = "structure",
@@ -2015,6 +2028,13 @@ M.Segment = schema.new({
             type = "string",
             name = "OutputTimestampMode",
             target_id = prelude.String.id,
+        }),
+        TsId3Configuration = schema.new({
+            id = id.from(_N, "Segment", "TsId3Configuration"),
+            type = "structure",
+            name = "TsId3Configuration",
+            target_id = id.from(_N, "TsId3Configuration"),
+            target = M.TsId3Configuration,
         }),
     },
 })

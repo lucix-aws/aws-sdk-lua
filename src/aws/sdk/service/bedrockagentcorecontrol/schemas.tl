@@ -30380,6 +30380,12 @@ M.McpLambdaTargetConfiguration = schema.new({
                 [traits.REQUIRED] = {},
             },
         }),
+        propagatedHeadersEncoding = schema.new({
+            id = id.from(_N, "McpLambdaTargetConfiguration", "propagatedHeadersEncoding"),
+            type = "string",
+            name = "propagatedHeadersEncoding",
+            target_id = prelude.String.id,
+        }),
     },
 })
 

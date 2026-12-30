@@ -96,6 +96,8 @@ M.HoursOfOperationConfigList = schema.new({ type = "list", list_member = M.Hours
 
 M.HoursOfOperationOverrideConfigList = schema.new({ type = "list", list_member = M.HoursOfOperationOverrideConfig })
 
+M.RelatedEventSourceList = schema.new({ type = "list", list_member = M.RelatedEventSource })
+
 M.RecipientList = schema.new({ type = "list", list_member = prelude.String })
 
 M.NotificationContent = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
@@ -177,6 +179,8 @@ M.EvaluationFormValidationFindingList = schema.new({ type = "list", list_member 
 M.HistoricalMetrics = schema.new({ type = "list", list_member = M.HistoricalMetric })
 
 M.HistoricalMetricResults = schema.new({ type = "list", list_member = M.HistoricalMetricResult })
+
+M.SnapshotTimesList = schema.new({ type = "list", list_member = prelude.Timestamp })
 
 M.FiltersV2List = schema.new({ type = "list", list_member = M.FilterV2 })
 
@@ -608,6 +612,8 @@ M.MonthDayList = schema.new({ type = "list", list_member = prelude.Integer })
 
 M.WeekdayOccurrenceList = schema.new({ type = "list", list_member = prelude.Integer })
 
+M.RelatedEventSourceConditionList = schema.new({ type = "list", list_member = M.RelatedEventSourceCondition })
+
 M.WorkloadTypeConcurrencies = schema.new({ type = "list", list_member = M.WorkloadTypeConcurrency })
 
 M.ApplicationPermissions = schema.new({ type = "list", list_member = prelude.String })
@@ -735,6 +741,8 @@ M.EvaluationAnswerDataStringValueList = schema.new({ type = "list", list_member 
 M.AnalyticsMetricExpressionComponentsList = schema.new({ type = "list", list_member = M.AnalyticsMetricExpressionComponent })
 
 M.MetricThresholdList = schema.new({ type = "list", list_member = M.MetricThreshold })
+
+M.EventAggregateList = schema.new({ type = "list", list_member = M.EventAggregate })
 
 M.UserTagMap = schema.new({ type = "map", map_key = prelude.String, map_value = prelude.String })
 
@@ -1833,6 +1841,57 @@ M.AgentStatusSummary = schema.new({
             type = "string",
             name = "LastModifiedRegion",
             target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.EventAggregate = schema.new({
+    id = id.from(_N, "EventAggregate"),
+    type = "structure",
+    members = {
+        MetricName = schema.new({
+            id = id.from(_N, "EventAggregate", "MetricName"),
+            type = "string",
+            name = "MetricName",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Alias = schema.new({
+            id = id.from(_N, "EventAggregate", "Alias"),
+            type = "string",
+            name = "Alias",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Stat = schema.new({
+            id = id.from(_N, "EventAggregate", "Stat"),
+            type = "string",
+            name = "Stat",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.AggregateReduction = schema.new({
+    id = id.from(_N, "AggregateReduction"),
+    type = "structure",
+    members = {
+        Aggregates = schema.new({
+            id = id.from(_N, "AggregateReduction", "Aggregates"),
+            type = "list",
+            name = "Aggregates",
+            target_id = prelude.Document.id,
+            list_member = M.EventAggregate,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
         }),
     },
 })
@@ -8557,6 +8616,154 @@ M.MetricCalculation = schema.new({
     },
 })
 
+M.RelatedEventSourceAttributeCondition = schema.new({
+    id = id.from(_N, "RelatedEventSourceAttributeCondition"),
+    type = "union",
+    members = {
+        NumberCondition = schema.new({
+            id = id.from(_N, "RelatedEventSourceAttributeCondition", "NumberCondition"),
+            type = "structure",
+            name = "NumberCondition",
+            target_id = id.from(_N, "MetricFilterNumberCondition"),
+            target = M.MetricFilterNumberCondition,
+        }),
+        StringCondition = schema.new({
+            id = id.from(_N, "RelatedEventSourceAttributeCondition", "StringCondition"),
+            type = "structure",
+            name = "StringCondition",
+            target_id = id.from(_N, "MetricFilterStringCondition"),
+            target = M.MetricFilterStringCondition,
+        }),
+        BooleanCondition = schema.new({
+            id = id.from(_N, "RelatedEventSourceAttributeCondition", "BooleanCondition"),
+            type = "structure",
+            name = "BooleanCondition",
+            target_id = id.from(_N, "MetricFilterBooleanCondition"),
+            target = M.MetricFilterBooleanCondition,
+        }),
+    },
+})
+
+M.RelatedEventSourceCondition = schema.new({
+    id = id.from(_N, "RelatedEventSourceCondition"),
+    type = "structure",
+    members = {
+        Attribute = schema.new({
+            id = id.from(_N, "RelatedEventSourceCondition", "Attribute"),
+            type = "string",
+            name = "Attribute",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Condition = schema.new({
+            id = id.from(_N, "RelatedEventSourceCondition", "Condition"),
+            type = "union",
+            name = "Condition",
+            target_id = id.from(_N, "RelatedEventSourceAttributeCondition"),
+            target = M.RelatedEventSourceAttributeCondition,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
+M.SingleEventSelection = schema.new({
+    id = id.from(_N, "SingleEventSelection"),
+    type = "structure",
+    members = {
+        SelectedPosition = schema.new({
+            id = id.from(_N, "SingleEventSelection", "SelectedPosition"),
+            type = "string",
+            name = "SelectedPosition",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        PositionAttribute = schema.new({
+            id = id.from(_N, "SingleEventSelection", "PositionAttribute"),
+            type = "string",
+            name = "PositionAttribute",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.RelationshipCardinalityReduction = schema.new({
+    id = id.from(_N, "RelationshipCardinalityReduction"),
+    type = "union",
+    members = {
+        SingleEventSelection = schema.new({
+            id = id.from(_N, "RelationshipCardinalityReduction", "SingleEventSelection"),
+            type = "structure",
+            name = "SingleEventSelection",
+            target_id = id.from(_N, "SingleEventSelection"),
+            target = M.SingleEventSelection,
+        }),
+        AggregateReduction = schema.new({
+            id = id.from(_N, "RelationshipCardinalityReduction", "AggregateReduction"),
+            type = "structure",
+            name = "AggregateReduction",
+            target_id = id.from(_N, "AggregateReduction"),
+            target = M.AggregateReduction,
+        }),
+    },
+})
+
+M.RelatedEventSource = schema.new({
+    id = id.from(_N, "RelatedEventSource"),
+    type = "structure",
+    members = {
+        Alias = schema.new({
+            id = id.from(_N, "RelatedEventSource", "Alias"),
+            type = "string",
+            name = "Alias",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        ParentAlias = schema.new({
+            id = id.from(_N, "RelatedEventSource", "ParentAlias"),
+            type = "string",
+            name = "ParentAlias",
+            target_id = prelude.String.id,
+        }),
+        Relationship = schema.new({
+            id = id.from(_N, "RelatedEventSource", "Relationship"),
+            type = "string",
+            name = "Relationship",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        RelationshipCardinality = schema.new({
+            id = id.from(_N, "RelatedEventSource", "RelationshipCardinality"),
+            type = "string",
+            name = "RelationshipCardinality",
+            target_id = prelude.String.id,
+        }),
+        Conditions = schema.new({
+            id = id.from(_N, "RelatedEventSource", "Conditions"),
+            type = "list",
+            name = "Conditions",
+            target_id = prelude.Document.id,
+            list_member = M.RelatedEventSourceCondition,
+        }),
+        RelationshipCardinalityReduction = schema.new({
+            id = id.from(_N, "RelatedEventSource", "RelationshipCardinalityReduction"),
+            type = "union",
+            name = "RelationshipCardinalityReduction",
+            target_id = id.from(_N, "RelationshipCardinalityReduction"),
+            target = M.RelationshipCardinalityReduction,
+        }),
+    },
+})
+
 M.CreateMetricInput = schema.new({
     id = id.from(_N, "CreateMetricRequest"),
     type = "structure",
@@ -8603,6 +8810,19 @@ M.CreateMetricInput = schema.new({
             id = id.from(_N, "CreateMetricInput", "Status"),
             type = "string",
             name = "Status",
+            target_id = prelude.String.id,
+        }),
+        RelatedEventSources = schema.new({
+            id = id.from(_N, "CreateMetricInput", "RelatedEventSources"),
+            type = "list",
+            name = "RelatedEventSources",
+            target_id = prelude.Document.id,
+            list_member = M.RelatedEventSource,
+        }),
+        PrimaryEventSource = schema.new({
+            id = id.from(_N, "CreateMetricInput", "PrimaryEventSource"),
+            type = "string",
+            name = "PrimaryEventSource",
             target_id = prelude.String.id,
         }),
         ClientToken = schema.new({
@@ -18220,6 +18440,13 @@ M.MetricDefinition = schema.new({
             name = "PrimaryEventSource",
             target_id = prelude.String.id,
         }),
+        RelatedEventSources = schema.new({
+            id = id.from(_N, "MetricDefinition", "RelatedEventSources"),
+            type = "list",
+            name = "RelatedEventSources",
+            target_id = prelude.Document.id,
+            list_member = M.RelatedEventSource,
+        }),
         PrimaryEventSourceEffectiveTimestampType = schema.new({
             id = id.from(_N, "MetricDefinition", "PrimaryEventSourceEffectiveTimestampType"),
             type = "string",
@@ -23138,18 +23365,19 @@ M.GetMetricDataV2Input = schema.new({
             type = "timestamp",
             name = "StartTime",
             target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
         }),
         EndTime = schema.new({
             id = id.from(_N, "GetMetricDataV2Input", "EndTime"),
             type = "timestamp",
             name = "EndTime",
             target_id = prelude.Timestamp.id,
-            traits = {
-                [traits.REQUIRED] = {},
-            },
+        }),
+        SnapshotTimes = schema.new({
+            id = id.from(_N, "GetMetricDataV2Input", "SnapshotTimes"),
+            type = "list",
+            name = "SnapshotTimes",
+            target_id = prelude.Document.id,
+            list_member = prelude.Timestamp,
         }),
         Interval = schema.new({
             id = id.from(_N, "GetMetricDataV2Input", "Interval"),
@@ -23249,6 +23477,12 @@ M.MetricResultV2 = schema.new({
     id = id.from(_N, "MetricResultV2"),
     type = "structure",
     members = {
+        MetricResultType = schema.new({
+            id = id.from(_N, "MetricResultV2", "MetricResultType"),
+            type = "string",
+            name = "MetricResultType",
+            target_id = prelude.String.id,
+        }),
         Dimensions = schema.new({
             id = id.from(_N, "MetricResultV2", "Dimensions"),
             type = "map",
@@ -40879,6 +41113,19 @@ M.UpdateMetricContentInput = schema.new({
             name = "PositiveTrendIndicator",
             target_id = prelude.String.id,
         }),
+        RelatedEventSources = schema.new({
+            id = id.from(_N, "UpdateMetricContentInput", "RelatedEventSources"),
+            type = "list",
+            name = "RelatedEventSources",
+            target_id = prelude.Document.id,
+            list_member = M.RelatedEventSource,
+        }),
+        PrimaryEventSource = schema.new({
+            id = id.from(_N, "UpdateMetricContentInput", "PrimaryEventSource"),
+            type = "string",
+            name = "PrimaryEventSource",
+            target_id = prelude.String.id,
+        }),
     },
 })
 
@@ -43854,6 +44101,13 @@ M.MetricSearchCriteria = schema.new({
             name = "BooleanCondition",
             target_id = id.from(_N, "BooleanCondition"),
             target = M.BooleanCondition,
+        }),
+        DateTimeCondition = schema.new({
+            id = id.from(_N, "MetricSearchCriteria", "DateTimeCondition"),
+            type = "structure",
+            name = "DateTimeCondition",
+            target_id = id.from(_N, "DateTimeCondition"),
+            target = M.DateTimeCondition,
         }),
     },
 })

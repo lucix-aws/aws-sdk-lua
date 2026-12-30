@@ -1723,6 +1723,18 @@ local record M
         securityGroupRule: SecurityGroupRuleConfiguration
     end
 
+    -- Details of a subnet construct.
+    record SubnetConfiguration
+        -- The ID of the subnet's Availability Zone.
+        availabilityZoneID: string
+    end
+
+    -- Details of the AWS resource that a mapper segment construct represents.
+    record ResourceConfiguration
+        -- Details of the subnet, if the construct is a subnet.
+        subnet: SubnetConfiguration
+    end
+
     -- Represents a construct within a mapper segment. A construct is an individual infrastructure component such as a VPC, subnet, security group, route table, or other network resource that is part of the network migration.
     record NetworkMigrationMapperSegmentConstruct
         -- The unique identifier of the construct.
@@ -1747,6 +1759,8 @@ local record M
         enrichedProperties: {string : any}
         -- The construct-type-specific behavioral configuration. Returned by Get, and by List when includeConfiguration is true.
         configuration: OperationConfigurationUnion
+        -- Details of the AWS resource that the construct represents.
+        resourceConfiguration: ResourceConfiguration
     end
 
     record GetNetworkMigrationMapperSegmentConstructOutput

@@ -4841,6 +4841,33 @@ M.OperationConfigurationUnion = schema.new({
     },
 })
 
+M.SubnetConfiguration = schema.new({
+    id = id.from(_N, "SubnetConfiguration"),
+    type = "structure",
+    members = {
+        availabilityZoneID = schema.new({
+            id = id.from(_N, "SubnetConfiguration", "availabilityZoneID"),
+            type = "string",
+            name = "availabilityZoneID",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
+M.ResourceConfiguration = schema.new({
+    id = id.from(_N, "ResourceConfiguration"),
+    type = "structure",
+    members = {
+        subnet = schema.new({
+            id = id.from(_N, "ResourceConfiguration", "subnet"),
+            type = "structure",
+            name = "subnet",
+            target_id = id.from(_N, "SubnetConfiguration"),
+            target = M.SubnetConfiguration,
+        }),
+    },
+})
+
 M.NetworkMigrationMapperSegmentConstruct = schema.new({
     id = id.from(_N, "NetworkMigrationMapperSegmentConstruct"),
     type = "structure",
@@ -4915,6 +4942,13 @@ M.NetworkMigrationMapperSegmentConstruct = schema.new({
             name = "configuration",
             target_id = id.from(_N, "OperationConfigurationUnion"),
             target = M.OperationConfigurationUnion,
+        }),
+        resourceConfiguration = schema.new({
+            id = id.from(_N, "NetworkMigrationMapperSegmentConstruct", "resourceConfiguration"),
+            type = "structure",
+            name = "resourceConfiguration",
+            target_id = id.from(_N, "ResourceConfiguration"),
+            target = M.ResourceConfiguration,
         }),
     },
 })

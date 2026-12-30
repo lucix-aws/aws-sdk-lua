@@ -635,6 +635,8 @@ local record M
         computeConfiguration: ComputeConfiguration
         -- A value that indicates whether the graph has deletion protection enabled. The graph can't be deleted when deletion protection is enabled.
         deletionProtection: boolean
+        -- The number of replicas to run for the graph in other Availability Zones. For example, set this to 2 to run two replicas alongside the primary. Additional charges equivalent to the m-NCUs selected for the graph apply for each replica.
+        replicaCount: number
     end
 
     record UpdateGraphOutput

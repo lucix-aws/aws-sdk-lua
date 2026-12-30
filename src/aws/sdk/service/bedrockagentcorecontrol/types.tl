@@ -4576,6 +4576,11 @@ local record M
         configurations: {ConnectorConfiguration}
     end
 
+    enum PropagatedHeadersEncoding
+        "JSON_NESTED"
+        "JSON_STRING"
+    end
+
     enum SchemaType
         "string"
         "number"
@@ -9638,6 +9643,8 @@ local record M
         lambdaArn: string
         -- The tool schema for the Lambda function. This schema defines the structure of the tools that the Lambda function provides.
         toolSchema: ToolSchema
+        -- Specifies how the gateway encodes propagated headers and query parameters in the Lambda context object. The gateway adds propagated headers and query parameters to the context object as the bedrockAgentCorePropagatedHeaders and bedrockAgentCorePropagatedQueryParameters fields. If you don't specify a value, the gateway uses JSON_NESTED. If your Lambda function uses a strongly typed runtime, such as the Java managed runtime, you must set this value to JSON_STRING so that your function can parse each propagated field into a typed object. If you use JSON_NESTED with a strongly typed runtime, the function fails before your handler runs. To resolve the failure, update the target and set this value to JSON_STRING. When you update the target and include the Lambda configuration, omitting this field resets the encoding to JSON_NESTED. For more information about propagated headers and query parameters encoding, see Propagated headers and query parameters encoding.
+        propagatedHeadersEncoding: string
     end
 
     -- The Model Context Protocol (MCP) configuration for a target. This structure defines how the gateway uses MCP to communicate with the target.
