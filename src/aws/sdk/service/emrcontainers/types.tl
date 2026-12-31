@@ -126,12 +126,22 @@ local record M
         logStreamNamePrefix: string
     end
 
+    -- The entity that provides configuration control over managed logs.
+    record ManagedLogs
+        -- Determines whether Amazon Web Services can retain logs.
+        allowAWSToRetainLogs: string
+        -- The Amazon resource name (ARN) of the encryption key for logs.
+        encryptionKeyArn: string
+    end
+
     -- Amazon S3 configuration for monitoring log publishing. You can configure your jobs to
     -- send log information to Amazon S3. This data type allows job template parameters to be
     -- specified within.
     record ParametricS3MonitoringConfiguration
         -- Amazon S3 destination URI for log publishing.
         logUri: string
+        -- The Amazon Resource Name (ARN) of the encryption key used to encrypt the logs stored in Amazon S3, specified using job template parameters.
+        encryptionKeyArn: string
     end
 
     -- Configuration setting for monitoring. This data type allows job template parameters to
@@ -143,6 +153,8 @@ local record M
         cloudWatchMonitoringConfiguration: ParametricCloudWatchMonitoringConfiguration
         -- Amazon S3 configuration for monitoring log publishing.
         s3MonitoringConfiguration: ParametricS3MonitoringConfiguration
+        -- The managed logs configuration for the job run. Use this parameter to configure managed logs settings, such as whether logs can be retained by Amazon Web Services and the encryption key to use, through job template parameters.
+        managedLogs: ManagedLogs
     end
 
     -- The job driver for job type.
@@ -214,14 +226,6 @@ local record M
         rotationSize: string
         -- The number of files to keep in container after rotation.
         maxFilesToKeep: number
-    end
-
-    -- The entity that provides configuration control over managed logs.
-    record ManagedLogs
-        -- Determines whether Amazon Web Services can retain logs.
-        allowAWSToRetainLogs: string
-        -- The Amazon resource name (ARN) of the encryption key for logs.
-        encryptionKeyArn: string
     end
 
     enum PersistentAppUI

@@ -483,6 +483,7 @@ local record M
         "STARTS_WITH"
         "CONTAINS"
         "EXACT"
+        "RELEVANCE"
     end
 
     -- A leaf node condition which can be used to specify a string condition.
@@ -1193,7 +1194,9 @@ local record M
         -- The value of user's proficiency. You must use value of predefined attribute present in the Connect Customer
         -- instance.
         AttributeValue: string
-        -- The level of the proficiency. The valid values are 1, 2, 3, 4 and 5.
+        -- The level of the proficiency. Valid values are whole numbers from 0 to 10:
+        -- 0 - The lowest proficiency level.
+        -- 10 - The highest proficiency level.
         Level: number
     end
 
@@ -4817,6 +4820,8 @@ local record M
         -- SDK populates this field. For more information about idempotency, see
         -- Making retries safe with idempotent APIs.
         ClientToken: string
+        -- The tags used to organize, track, or control access for this resource. For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+        Tags: {string : string}
     end
 
     record CreateTaskTemplateOutput
@@ -15882,6 +15887,75 @@ local record M
         ApproximateTotalCount: number
     end
 
+    -- A list of conditions which would be applied together with an AND condition.
+    record TaskTemplateAttributeAndCondition
+        -- A leaf node condition which can be used to specify a tag condition.
+        TagConditions: {TagCondition}
+    end
+
+    -- An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an
+    -- OR of AND input, expressed as a list of lists, where:
+    -- The top level list specifies conditions that need to be applied with OR operator.
+    -- The inner list specifies conditions that need to be applied with AND operator.
+    record TaskTemplateAttributeFilter
+        -- A list of conditions which would be applied together with an OR condition.
+        OrConditions: {TaskTemplateAttributeAndCondition}
+        -- A list of conditions which would be applied together with an AND condition.
+        AndCondition: TaskTemplateAttributeAndCondition
+        TagCondition: TagCondition
+    end
+
+    -- Filters to be applied to search results.
+    record TaskTemplateSearchFilter
+        AttributeFilter: ControlPlaneAttributeFilter
+        -- An object that can be used to specify Tag conditions inside the SearchFilter.
+        -- This accepts an OR of AND input, expressed as a list of lists, where:
+        -- The top level list specifies conditions that need to be applied with OR operator.
+        -- The inner list specifies conditions that need to be applied with AND operator.
+        -- Only one of AttributeFilter or TaskTemplateAttributeFilter can be specified in the
+        -- SearchFilter. A combination of both is not supported.
+        TaskTemplateAttributeFilter: TaskTemplateAttributeFilter
+    end
+
+    -- Contains summary information about the task template.
+    record TaskTemplateSearchSummary
+        -- A unique identifier for the task template.
+        Id: string
+        -- The Amazon Resource Name (ARN) of the task template.
+        Arn: string
+        -- The identifier of the Connect Customer instance.
+        InstanceId: string
+        -- The name of the task template.
+        Name: string
+        -- The description of the task template.
+        Description: string
+        -- Marks a template as ACTIVE or INACTIVE for a task to refer to it.
+        -- Tasks can only be created from ACTIVE templates.
+        -- If a template is marked as INACTIVE, then a task that refers to this template cannot be created.
+        Status: string
+        -- The identifier of the flow that runs by default when a task is created by referencing this template.
+        ContactFlowId: string
+        -- The ContactFlowId for the flow that will be run if this template is used to create a self-assigned task.
+        SelfAssignFlowId: string
+        -- Fields that are part of the template.
+        Fields: {TaskTemplateField}
+        -- The tags used to organize, track, or control access for this resource.
+        Tags: {string : string}
+        -- The timestamp when the task template was last modified.
+        LastModifiedTime: number
+        -- The timestamp when the task template was created.
+        CreatedTime: number
+    end
+
+    record SearchTaskTemplatesOutput
+        -- Information about the task templates.
+        TaskTemplates: {TaskTemplateSearchSummary}
+        -- If there are additional results, this is the token for the next set of results.
+        NextToken: string
+        -- The total number of task templates which matched your search query.
+        ApproximateTotalCount: number
+    end
+
     -- Filters to be applied to search results.
     record TestCaseSearchFilter
         -- An object that can be used to specify Tag conditions inside the SearchFilter. This accepts an OR of AND (List of List) input where: Top level list specifies conditions that need to be applied with OR operator. Inner list specifies conditions that need to be applied with AND operator.
@@ -19083,6 +19157,15 @@ local record M
         OptionRefId: string
     end
 
+    -- The search criteria to be used to return task templates.
+    record TaskTemplateSearchCriteria
+        -- A list of conditions which would be applied together with an OR condition.
+        OrConditions: {TaskTemplateSearchCriteria}
+        -- A list of conditions which would be applied together with an AND condition.
+        AndConditions: {TaskTemplateSearchCriteria}
+        StringCondition: StringCondition
+    end
+
     -- The search criteria to be used to return test cases.
     record TestCaseSearchCriteria
         -- A list of conditions which would be applied together with an OR condition.
@@ -19489,6 +19572,30 @@ local record M
         SearchCriteria: SecurityProfileSearchCriteria
         -- Filters to be applied to search results.
         SearchFilter: SecurityProfilesSearchFilter
+    end
+
+    record SearchTaskTemplatesInput
+        -- The identifier of the Connect Customer instance. You can find the instance ID in the Amazon Resource Name (ARN) of the instance.
+        InstanceId: string
+        -- The token for the next set of results. Use the value returned in the previous
+        -- response in the next request to retrieve the next set of results.
+        NextToken: string
+        -- The maximum number of results to return per page.
+        MaxResults: number
+        -- Filters to be applied to search results.
+        SearchFilter: TaskTemplateSearchFilter
+        -- The search criteria to be used to return task templates. Supports
+        -- STARTS_WITH, CONTAINS, EXACT, and RELEVANCE comparison types.
+        -- The name and description fields support "contains" queries with
+        -- a minimum of 2 characters and a maximum of 25 characters. Any queries with character lengths
+        -- outside of this range will throw invalid results.
+        -- The RELEVANCE comparison type cannot find words that are not separated by a supported
+        -- delimiter. Supported delimiters include space, tab, newline, hyphen, forward slash, and backslash. They also
+        -- include pipe, parentheses, brackets, and curly braces. Other supported delimiters are ,
+        -- >, ", !, ?, #, @,
+        -- &, *, +, =, %, ^,
+        -- ~, comma, and semicolon.
+        SearchCriteria: TaskTemplateSearchCriteria
     end
 
     record SearchTestCasesInput

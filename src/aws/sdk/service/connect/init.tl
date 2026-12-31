@@ -323,6 +323,7 @@ local record Client
     searchRoutingProfiles: function(Client, types.SearchRoutingProfilesInput, ? base_client.InvokeOptions): async.Operation<types.SearchRoutingProfilesOutput>
     searchRules: function(Client, types.SearchRulesInput, ? base_client.InvokeOptions): async.Operation<types.SearchRulesOutput>
     searchSecurityProfiles: function(Client, types.SearchSecurityProfilesInput, ? base_client.InvokeOptions): async.Operation<types.SearchSecurityProfilesOutput>
+    searchTaskTemplates: function(Client, types.SearchTaskTemplatesInput, ? base_client.InvokeOptions): async.Operation<types.SearchTaskTemplatesOutput>
     searchTestCases: function(Client, types.SearchTestCasesInput, ? base_client.InvokeOptions): async.Operation<types.SearchTestCasesOutput>
     searchUserHierarchyGroups: function(Client, types.SearchUserHierarchyGroupsInput, ? base_client.InvokeOptions): async.Operation<types.SearchUserHierarchyGroupsOutput>
     searchUsers: function(Client, types.SearchUsersInput, ? base_client.InvokeOptions): async.Operation<types.SearchUsersOutput>
@@ -1699,6 +1700,10 @@ end
 
 function C:searchSecurityProfiles(input: types.SearchSecurityProfilesInput, options?: base_client.InvokeOptions): async.Operation<types.SearchSecurityProfilesOutput>
     return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchSecurityProfiles as schema.OperationSchema, input, options) as async.Operation<types.SearchSecurityProfilesOutput>
+end
+
+function C:searchTaskTemplates(input: types.SearchTaskTemplatesInput, options?: base_client.InvokeOptions): async.Operation<types.SearchTaskTemplatesOutput>
+    return self:invokeOperation(schemas.Service as schema.ServiceSchema, schemas.SearchTaskTemplates as schema.OperationSchema, input, options) as async.Operation<types.SearchTaskTemplatesOutput>
 end
 
 function C:searchTestCases(input: types.SearchTestCasesInput, options?: base_client.InvokeOptions): async.Operation<types.SearchTestCasesOutput>

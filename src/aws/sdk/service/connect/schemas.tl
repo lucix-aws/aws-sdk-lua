@@ -400,6 +400,8 @@ M.RuleSearchSummaryList = schema.new({ type = "list", list_member = M.RuleSearch
 
 M.SecurityProfilesSearchSummaryList = schema.new({ type = "list", list_member = M.SecurityProfileSearchSummary })
 
+M.TaskTemplateSearchSummaryList = schema.new({ type = "list", list_member = M.TaskTemplateSearchSummary })
+
 M.TestCaseSearchSummaryList = schema.new({ type = "list", list_member = M.TestCase })
 
 M.UserHierarchyGroupList = schema.new({ type = "list", list_member = M.HierarchyGroup })
@@ -570,6 +572,8 @@ M.RulesSearchConditionList = schema.new({ type = "list", list_member = M.RulesSe
 
 M.SecurityProfileSearchConditionList = schema.new({ type = "list", list_member = M.SecurityProfileSearchCriteria })
 
+M.TaskTemplateSearchConditionList = schema.new({ type = "list", list_member = M.TaskTemplateSearchCriteria })
+
 M.TestCaseSearchConditionList = schema.new({ type = "list", list_member = M.TestCaseSearchCriteria })
 
 M.UserHierarchyGroupSearchConditionList = schema.new({ type = "list", list_member = M.UserHierarchyGroupSearchCriteria })
@@ -695,6 +699,8 @@ M.ContactSearchSummarySegmentAttributes = schema.new({ type = "map", map_key = p
 M.ContactSearchSummaryAiAgentInfoList = schema.new({ type = "list", list_member = M.ContactSearchSummaryAiAgentInfo })
 
 M.RuleAttributeOrConditionList = schema.new({ type = "list", list_member = M.RuleAttributeAndCondition })
+
+M.TaskTemplateAttributeOrConditionList = schema.new({ type = "list", list_member = M.TaskTemplateAttributeAndCondition })
 
 M.AttributeOrConditionList = schema.new({ type = "list", list_member = M.AttributeAndCondition })
 
@@ -11175,6 +11181,14 @@ M.CreateTaskTemplateInput = schema.new({
             traits = {
                 [traits.IDEMPOTENCY_TOKEN] = {},
             },
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "CreateTaskTemplateInput", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
         }),
     },
 })
@@ -35808,6 +35822,189 @@ M.SearchSecurityProfilesOutput = schema.new({
     },
 })
 
+M.TaskTemplateAttributeAndCondition = schema.new({
+    id = id.from(_N, "TaskTemplateAttributeAndCondition"),
+    type = "structure",
+    members = {
+        TagConditions = schema.new({
+            id = id.from(_N, "TaskTemplateAttributeAndCondition", "TagConditions"),
+            type = "list",
+            name = "TagConditions",
+            target_id = prelude.Document.id,
+            list_member = M.TagCondition,
+        }),
+    },
+})
+
+M.TaskTemplateAttributeFilter = schema.new({
+    id = id.from(_N, "TaskTemplateAttributeFilter"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "TaskTemplateAttributeFilter", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = M.TaskTemplateAttributeAndCondition,
+        }),
+        AndCondition = schema.new({
+            id = id.from(_N, "TaskTemplateAttributeFilter", "AndCondition"),
+            type = "structure",
+            name = "AndCondition",
+            target_id = id.from(_N, "TaskTemplateAttributeAndCondition"),
+            target = M.TaskTemplateAttributeAndCondition,
+        }),
+        TagCondition = schema.new({
+            id = id.from(_N, "TaskTemplateAttributeFilter", "TagCondition"),
+            type = "structure",
+            name = "TagCondition",
+            target_id = id.from(_N, "TagCondition"),
+            target = M.TagCondition,
+        }),
+    },
+})
+
+M.TaskTemplateSearchFilter = schema.new({
+    id = id.from(_N, "TaskTemplateSearchFilter"),
+    type = "structure",
+    members = {
+        AttributeFilter = schema.new({
+            id = id.from(_N, "TaskTemplateSearchFilter", "AttributeFilter"),
+            type = "structure",
+            name = "AttributeFilter",
+            target_id = id.from(_N, "ControlPlaneAttributeFilter"),
+            target = M.ControlPlaneAttributeFilter,
+        }),
+        TaskTemplateAttributeFilter = schema.new({
+            id = id.from(_N, "TaskTemplateSearchFilter", "TaskTemplateAttributeFilter"),
+            type = "structure",
+            name = "TaskTemplateAttributeFilter",
+            target_id = id.from(_N, "TaskTemplateAttributeFilter"),
+            target = M.TaskTemplateAttributeFilter,
+        }),
+    },
+})
+
+M.TaskTemplateSearchSummary = schema.new({
+    id = id.from(_N, "TaskTemplateSearchSummary"),
+    type = "structure",
+    members = {
+        Id = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Id"),
+            type = "string",
+            name = "Id",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Arn = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Arn"),
+            type = "string",
+            name = "Arn",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        InstanceId = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+        }),
+        Name = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Name"),
+            type = "string",
+            name = "Name",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        Description = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Description"),
+            type = "string",
+            name = "Description",
+            target_id = prelude.String.id,
+        }),
+        Status = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Status"),
+            type = "string",
+            name = "Status",
+            target_id = prelude.String.id,
+        }),
+        ContactFlowId = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "ContactFlowId"),
+            type = "string",
+            name = "ContactFlowId",
+            target_id = prelude.String.id,
+        }),
+        SelfAssignFlowId = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "SelfAssignFlowId"),
+            type = "string",
+            name = "SelfAssignFlowId",
+            target_id = prelude.String.id,
+        }),
+        Fields = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Fields"),
+            type = "list",
+            name = "Fields",
+            target_id = prelude.Document.id,
+            list_member = M.TaskTemplateField,
+        }),
+        Tags = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "Tags"),
+            type = "map",
+            name = "Tags",
+            target_id = prelude.Document.id,
+            map_key = prelude.String,
+            map_value = prelude.String,
+        }),
+        LastModifiedTime = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "LastModifiedTime"),
+            type = "timestamp",
+            name = "LastModifiedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+        CreatedTime = schema.new({
+            id = id.from(_N, "TaskTemplateSearchSummary", "CreatedTime"),
+            type = "timestamp",
+            name = "CreatedTime",
+            target_id = prelude.Timestamp.id,
+        }),
+    },
+})
+
+M.SearchTaskTemplatesOutput = schema.new({
+    id = id.from(_N, "SearchTaskTemplatesResponse"),
+    type = "structure",
+    members = {
+        TaskTemplates = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesOutput", "TaskTemplates"),
+            type = "list",
+            name = "TaskTemplates",
+            target_id = prelude.Document.id,
+            list_member = M.TaskTemplateSearchSummary,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesOutput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        ApproximateTotalCount = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesOutput", "ApproximateTotalCount"),
+            type = "long",
+            name = "ApproximateTotalCount",
+            target_id = prelude.Long.id,
+        }),
+    },
+})
+
 M.TestCaseSearchFilter = schema.new({
     id = id.from(_N, "TestCaseSearchFilter"),
     type = "structure",
@@ -44408,6 +44605,34 @@ M.SingleSelectQuestionAutomationRule = schema.new({
     },
 })
 
+M.TaskTemplateSearchCriteria = schema.new({
+    id = id.from(_N, "TaskTemplateSearchCriteria"),
+    type = "structure",
+    members = {
+        OrConditions = schema.new({
+            id = id.from(_N, "TaskTemplateSearchCriteria", "OrConditions"),
+            type = "list",
+            name = "OrConditions",
+            target_id = prelude.Document.id,
+            list_member = M.TaskTemplateSearchCriteria,
+        }),
+        AndConditions = schema.new({
+            id = id.from(_N, "TaskTemplateSearchCriteria", "AndConditions"),
+            type = "list",
+            name = "AndConditions",
+            target_id = prelude.Document.id,
+            list_member = M.TaskTemplateSearchCriteria,
+        }),
+        StringCondition = schema.new({
+            id = id.from(_N, "TaskTemplateSearchCriteria", "StringCondition"),
+            type = "structure",
+            name = "StringCondition",
+            target_id = id.from(_N, "StringCondition"),
+            target = M.StringCondition,
+        }),
+    },
+})
+
 M.TestCaseSearchCriteria = schema.new({
     id = id.from(_N, "TestCaseSearchCriteria"),
     type = "structure",
@@ -45527,6 +45752,48 @@ M.SearchSecurityProfilesInput = schema.new({
             name = "SearchFilter",
             target_id = id.from(_N, "SecurityProfilesSearchFilter"),
             target = M.SecurityProfilesSearchFilter,
+        }),
+    },
+})
+
+M.SearchTaskTemplatesInput = schema.new({
+    id = id.from(_N, "SearchTaskTemplatesRequest"),
+    type = "structure",
+    members = {
+        InstanceId = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesInput", "InstanceId"),
+            type = "string",
+            name = "InstanceId",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+        NextToken = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesInput", "NextToken"),
+            type = "string",
+            name = "NextToken",
+            target_id = prelude.String.id,
+        }),
+        MaxResults = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesInput", "MaxResults"),
+            type = "integer",
+            name = "MaxResults",
+            target_id = prelude.Integer.id,
+        }),
+        SearchFilter = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesInput", "SearchFilter"),
+            type = "structure",
+            name = "SearchFilter",
+            target_id = id.from(_N, "TaskTemplateSearchFilter"),
+            target = M.TaskTemplateSearchFilter,
+        }),
+        SearchCriteria = schema.new({
+            id = id.from(_N, "SearchTaskTemplatesInput", "SearchCriteria"),
+            type = "structure",
+            name = "SearchCriteria",
+            target_id = id.from(_N, "TaskTemplateSearchCriteria"),
+            target = M.TaskTemplateSearchCriteria,
         }),
     },
 })
@@ -52563,6 +52830,18 @@ M.SearchSecurityProfiles = schema.operation({
     output = M.SearchSecurityProfilesOutput,
     traits = {
         [traits.HTTP] = { method = "POST", path = "/search-security-profiles" },
+        [traits.AUTH] = {
+            { scheme_id = "aws.auth#sigv4" },
+        },
+    },
+})
+
+M.SearchTaskTemplates = schema.operation({
+    id = id.from("com.amazonaws.connect", "SearchTaskTemplates"),
+    input = M.SearchTaskTemplatesInput,
+    output = M.SearchTaskTemplatesOutput,
+    traits = {
+        [traits.HTTP] = { method = "POST", path = "/search-task-templates" },
         [traits.AUTH] = {
             { scheme_id = "aws.auth#sigv4" },
         },

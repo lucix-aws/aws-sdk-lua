@@ -1582,6 +1582,24 @@ function M.items_search_security_profiles(client, input)
     })
 end
 
+--- Returns a page iterator for searchTaskTemplates.
+function M.pages_search_task_templates(client, input)
+    return paginator.pages(client, "searchTaskTemplates", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "TaskTemplates",
+    })
+end
+
+--- Returns an item iterator for searchTaskTemplates.
+function M.items_search_task_templates(client, input)
+    return paginator.items(client, "searchTaskTemplates", input, {
+        input_token = "NextToken",
+        output_token = "NextToken",
+        items = "TaskTemplates",
+    })
+end
+
 --- Returns a page iterator for searchTestCases.
 function M.pages_search_test_cases(client, input)
     return paginator.pages(client, "searchTestCases", input, {

@@ -10008,6 +10008,22 @@ M.InferenceConfiguration = schema.new({
     },
 })
 
+M.PromptCachingConfiguration = schema.new({
+    id = id.from(_N, "PromptCachingConfiguration"),
+    type = "structure",
+    members = {
+        mode = schema.new({
+            id = id.from(_N, "PromptCachingConfiguration", "mode"),
+            type = "string",
+            name = "mode",
+            target_id = prelude.String.id,
+            traits = {
+                [traits.REQUIRED] = {},
+            },
+        }),
+    },
+})
+
 M.BedrockEvaluatorModelConfig = schema.new({
     id = id.from(_N, "BedrockEvaluatorModelConfig"),
     type = "structure",
@@ -10033,6 +10049,13 @@ M.BedrockEvaluatorModelConfig = schema.new({
             type = "document",
             name = "additionalModelRequestFields",
             target_id = prelude.Document.id,
+        }),
+        promptCachingConfig = schema.new({
+            id = id.from(_N, "BedrockEvaluatorModelConfig", "promptCachingConfig"),
+            type = "structure",
+            name = "promptCachingConfig",
+            target_id = id.from(_N, "PromptCachingConfiguration"),
+            target = M.PromptCachingConfiguration,
         }),
     },
 })
@@ -10087,6 +10110,13 @@ M.OpenResponsesEvaluatorModelConfig = schema.new({
             name = "reasoning",
             target_id = id.from(_N, "ReasoningConfiguration"),
             target = M.ReasoningConfiguration,
+        }),
+        promptCachingConfig = schema.new({
+            id = id.from(_N, "OpenResponsesEvaluatorModelConfig", "promptCachingConfig"),
+            type = "structure",
+            name = "promptCachingConfig",
+            target_id = id.from(_N, "PromptCachingConfiguration"),
+            target = M.PromptCachingConfiguration,
         }),
     },
 })

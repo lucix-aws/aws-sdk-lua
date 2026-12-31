@@ -8170,6 +8170,12 @@ local record M
         S3OutputPath: string
     end
 
+    -- The security settings for a hub, such as the customer managed key that encrypts hub content.
+    record HubSecurityConfig
+        -- The Key Management Service (KMS) customer managed key that encrypts hub content. The key must be an enabled, symmetric encryption, customer managed key in the same Amazon Web Services Region as the hub. In a CreateHub request, you can specify a key ID, key ARN, alias name, or alias ARN. For a key in another account, specify a key ARN or an alias ARN. DescribeHub returns the key ARN. For more information about key identifiers, see Key identifiers (KeyId).
+        KmsKeyId: string
+    end
+
     record CreateHubInput
         -- The name of the hub to create.
         HubName: string
@@ -8181,6 +8187,8 @@ local record M
         HubSearchKeywords: {string}
         -- The Amazon S3 storage configuration for the hub.
         S3StorageConfig: HubS3StorageConfig
+        -- The security configuration for the hub, including the customer managed key that encrypts hub content. If you don't specify a customer managed key, an Amazon Web Services owned key encrypts hub content. You can't add, change, or remove the key after you create the hub.
+        SecurityConfig: HubSecurityConfig
         -- Any tags to associate with the hub.
         Tags: {Tag}
     end
@@ -13989,6 +13997,8 @@ local record M
         HubSearchKeywords: {string}
         -- The Amazon S3 storage configuration for the hub.
         S3StorageConfig: HubS3StorageConfig
+        -- The security configuration used to protect hub content, including the customer managed key that encrypts it. If the hub uses an Amazon Web Services owned key, the response doesn't include SecurityConfig.
+        SecurityConfig: HubSecurityConfig
         -- The status of the hub.
         HubStatus: string
         -- The failure reason if importing hub content failed.
@@ -14003,6 +14013,11 @@ local record M
         LastModifiedBy: UserContext
     end
 
+    enum IncludedData
+        "AllData"
+        "MetadataOnly"
+    end
+
     record DescribeHubContentInput
         -- The name of the hub that contains the content to describe.
         HubName: string
@@ -14012,6 +14027,8 @@ local record M
         HubContentName: string
         -- The version of the content to describe.
         HubContentVersion: string
+        -- The hub content data to include in the response. Use this parameter to call DescribeHubContent without kms:Decrypt permission on the hub's customer managed key in KMS. AllData: Returns the full hub content, including the full HubContentDocument and HubContentMarkdown. If the hub uses a customer managed key, you need kms:Decrypt permission on the key. This is the default. MetadataOnly: Returns a HubContentDocument that holds only the document fields that a customer managed key doesn't protect, and no HubContentMarkdown. For hub content encrypted with a customer managed key, it also returns no HubContentDependencies. The response includes every other member that AllData returns. This option makes no call to the key, so you don't need any KMS permission. For the document fields that it returns, see HubContentDocument. If you don't specify a value, SageMaker returns AllData. If a hub that another account shares with you uses a customer managed key, SageMaker doesn't support MetadataOnly for DataSet content in that hub and returns a ValidationException. To read that content, set IncludedData to AllData. For that read, you need kms:Decrypt permission on the hub's customer managed key.
+        IncludedData: string
     end
 
     -- Any dependencies related to hub content, such as scripts, model artifacts, datasets, or notebooks.
@@ -14059,7 +14076,7 @@ local record M
         HubContentDescription: string
         -- A string that provides a description of the hub content. This string can include links, tables, and standard markdown formating.
         HubContentMarkdown: string
-        -- The hub content document that describes information about the hub content such as type, associated containers, scripts, and more.
+        -- The hub content document that describes information about the hub content such as type, associated containers, scripts, and more. When you set IncludedData to MetadataOnly in the request, HubContentDocument holds only the document fields that a customer managed key doesn't protect, and can be an empty JSON object ({}). For JsonDoc content, SageMaker returns SubType, ArtifactType, and Metadata, and doesn't return JsonContent. For other content types, SageMaker returns at most the top-level Metadata object. To retrieve the complete document, set IncludedData to AllData or omit the parameter.
         HubContentDocument: string
         -- The ARN of the public hub content.
         SageMakerPublicHubContentArn: string
@@ -15095,11 +15112,6 @@ local record M
         -- The Amazon Resource Name (ARN) of the IAM role that has read permission to the input data location and write permission to the output data location in Amazon S3.
         RoleArn: string
         StoppingCondition: MonitoringStoppingCondition
-    end
-
-    enum IncludedData
-        "AllData"
-        "MetadataOnly"
     end
 
     record DescribeModelCardInput

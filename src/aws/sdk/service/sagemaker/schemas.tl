@@ -17878,6 +17878,19 @@ M.HubS3StorageConfig = schema.new({
     },
 })
 
+M.HubSecurityConfig = schema.new({
+    id = id.from(_N, "HubSecurityConfig"),
+    type = "structure",
+    members = {
+        KmsKeyId = schema.new({
+            id = id.from(_N, "HubSecurityConfig", "KmsKeyId"),
+            type = "string",
+            name = "KmsKeyId",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.CreateHubInput = schema.new({
     id = id.from(_N, "CreateHubRequest"),
     type = "structure",
@@ -17919,6 +17932,13 @@ M.CreateHubInput = schema.new({
             name = "S3StorageConfig",
             target_id = id.from(_N, "HubS3StorageConfig"),
             target = M.HubS3StorageConfig,
+        }),
+        SecurityConfig = schema.new({
+            id = id.from(_N, "CreateHubInput", "SecurityConfig"),
+            type = "structure",
+            name = "SecurityConfig",
+            target_id = id.from(_N, "HubSecurityConfig"),
+            target = M.HubSecurityConfig,
         }),
         Tags = schema.new({
             id = id.from(_N, "CreateHubInput", "Tags"),
@@ -33981,6 +34001,13 @@ M.DescribeHubOutput = schema.new({
             target_id = id.from(_N, "HubS3StorageConfig"),
             target = M.HubS3StorageConfig,
         }),
+        SecurityConfig = schema.new({
+            id = id.from(_N, "DescribeHubOutput", "SecurityConfig"),
+            type = "structure",
+            name = "SecurityConfig",
+            target_id = id.from(_N, "HubSecurityConfig"),
+            target = M.HubSecurityConfig,
+        }),
         HubStatus = schema.new({
             id = id.from(_N, "DescribeHubOutput", "HubStatus"),
             type = "string",
@@ -34066,6 +34093,12 @@ M.DescribeHubContentInput = schema.new({
             id = id.from(_N, "DescribeHubContentInput", "HubContentVersion"),
             type = "string",
             name = "HubContentVersion",
+            target_id = prelude.String.id,
+        }),
+        IncludedData = schema.new({
+            id = id.from(_N, "DescribeHubContentInput", "IncludedData"),
+            type = "string",
+            name = "IncludedData",
             target_id = prelude.String.id,
         }),
     },

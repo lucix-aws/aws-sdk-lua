@@ -325,6 +325,25 @@ M.ParametricCloudWatchMonitoringConfiguration = schema.new({
     },
 })
 
+M.ManagedLogs = schema.new({
+    id = id.from(_N, "ManagedLogs"),
+    type = "structure",
+    members = {
+        allowAWSToRetainLogs = schema.new({
+            id = id.from(_N, "ManagedLogs", "allowAWSToRetainLogs"),
+            type = "string",
+            name = "allowAWSToRetainLogs",
+            target_id = prelude.String.id,
+        }),
+        encryptionKeyArn = schema.new({
+            id = id.from(_N, "ManagedLogs", "encryptionKeyArn"),
+            type = "string",
+            name = "encryptionKeyArn",
+            target_id = prelude.String.id,
+        }),
+    },
+})
+
 M.ParametricS3MonitoringConfiguration = schema.new({
     id = id.from(_N, "ParametricS3MonitoringConfiguration"),
     type = "structure",
@@ -333,6 +352,12 @@ M.ParametricS3MonitoringConfiguration = schema.new({
             id = id.from(_N, "ParametricS3MonitoringConfiguration", "logUri"),
             type = "string",
             name = "logUri",
+            target_id = prelude.String.id,
+        }),
+        encryptionKeyArn = schema.new({
+            id = id.from(_N, "ParametricS3MonitoringConfiguration", "encryptionKeyArn"),
+            type = "string",
+            name = "encryptionKeyArn",
             target_id = prelude.String.id,
         }),
     },
@@ -361,6 +386,13 @@ M.ParametricMonitoringConfiguration = schema.new({
             name = "s3MonitoringConfiguration",
             target_id = id.from(_N, "ParametricS3MonitoringConfiguration"),
             target = M.ParametricS3MonitoringConfiguration,
+        }),
+        managedLogs = schema.new({
+            id = id.from(_N, "ParametricMonitoringConfiguration", "managedLogs"),
+            type = "structure",
+            name = "managedLogs",
+            target_id = id.from(_N, "ManagedLogs"),
+            target = M.ManagedLogs,
         }),
     },
 })
@@ -546,25 +578,6 @@ M.ContainerLogRotationConfiguration = schema.new({
             traits = {
                 [traits.REQUIRED] = {},
             },
-        }),
-    },
-})
-
-M.ManagedLogs = schema.new({
-    id = id.from(_N, "ManagedLogs"),
-    type = "structure",
-    members = {
-        allowAWSToRetainLogs = schema.new({
-            id = id.from(_N, "ManagedLogs", "allowAWSToRetainLogs"),
-            type = "string",
-            name = "allowAWSToRetainLogs",
-            target_id = prelude.String.id,
-        }),
-        encryptionKeyArn = schema.new({
-            id = id.from(_N, "ManagedLogs", "encryptionKeyArn"),
-            type = "string",
-            name = "encryptionKeyArn",
-            target_id = prelude.String.id,
         }),
     },
 })
